@@ -36,7 +36,7 @@ const {
 } = useDashboardStatus()
 
 const serverTabItems = computed(() =>
-	servers.value.map((server) => ({
+	servers.map((server) => ({
 		key: server.id,
 		label: t(server.nameKey),
 		description: server.description,
