@@ -72,7 +72,7 @@ function applyThemeToDom(pref, effective) {
 	})
 }
 
-export function runWithViewTransition(updateFn, enabled = true) {
+export function runWithViewTransition(updateFn, enabled = true, origin = null) {
 	if (typeof document === 'undefined') {
 		updateFn()
 		return
@@ -82,11 +82,49 @@ export function runWithViewTransition(updateFn, enabled = true) {
 		updateFn()
 		return
 	}
+	const root = document.documentElement
+	const useReveal =
+		origin &&
+		typeof origin.x === 'number' &&
+		typeof origin.y === 'number' &&
+		root.dataset.ui === 'modern'
 	try {
-		document.startViewTransition(() => {
+		if (useReveal) {
+			root.dataset.vt = 'reveal'
+		}
+		const transition = document.startViewTransition(() => {
 			updateFn()
 		})
+		if (useReveal) {
+			const radius = Math.hypot(
+				Math.max(origin.x, window.innerWidth - origin.x),
+				Math.max(origin.y, window.innerHeight - origin.y)
+			)
+			transition.ready
+				.then(() => {
+					root.animate(
+						{
+							clipPath: [
+								`circle(0px at ${origin.x}px ${origin.y}px)`,
+								`circle(${radius}px at ${origin.x}px ${origin.y}px)`,
+							],
+						},
+						{
+							duration: 560,
+							easing: 'cubic-bezier(0.2, 0, 0, 1)',
+							pseudoElement: '::view-transition-new(root)',
+						}
+					)
+				})
+				.catch(() => {})
+			transition.finished.finally(() => {
+				delete root.dataset.vt
+			})
+		}
 	} catch {
+		if (useReveal) {
+			delete root.dataset.vt
+		}
 		updateFn()
 	}
 }
@@ -112,7 +150,7 @@ export function toggleUiMode({ animate = true } = {}) {
 	setUiMode(uiMode.value === 'modern' ? 'classic' : 'modern', { animate })
 }
 
-export function setThemePreference(nextPref, { animate = false } = {}) {
+export function setThemePreference(nextPref, { animate = false, origin = null } = {}) {
 	const normalized = nextPref === 'light' || nextPref === 'dark' ? nextPref : 'system'
 
 	const apply = () => {
@@ -129,14 +167,14 @@ export function setThemePreference(nextPref, { animate = false } = {}) {
 		applyThemeToDom(normalized, resolvedTheme.value)
 	}
 
-	runWithViewTransition(apply, animate)
+	runWithViewTransition(apply, animate, origin)
 }
 
-export function toggleResolvedTheme({ animate = false } = {}) {
+export function toggleResolvedTheme({ animate = false, origin = null } = {}) {
 	// Two-state chrome toggle: swap opposite to currently rendered theme, reverting to system if it matches OS.
 	const target = resolvedTheme.value === 'dark' ? 'light' : 'dark'
 	const osScheme = osPrefersDark.value ? 'dark' : 'light'
-	setThemePreference(target === osScheme ? 'system' : target, { animate })
+	setThemePreference(target === osScheme ? 'system' : target, { animate, origin })
 }
 
 let initialized = false

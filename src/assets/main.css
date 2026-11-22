@@ -310,6 +310,30 @@ a {
   animation-delay: 50ms;
 }
 
+:root[data-ui="modern"] :where(.query-page, .dashboard, .advancement-page, .misc-page, .register-page, .chat, .guides-page, .news-page, .account, .transport-page, .server-intro-page) > :where(header, section, main, .page-header, .chat-header, .chat-body, .composer) {
+  animation: app-section-in-m3 var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized-decelerate) both;
+}
+
+:root[data-ui="modern"] :where(.query-page, .dashboard, .advancement-page, .misc-page, .register-page, .chat, .guides-page, .news-page, .account, .transport-page, .server-intro-page) > :where(header, section, main, .page-header, .chat-header, .chat-body, .composer):nth-child(2) {
+  animation-delay: 40ms;
+}
+
+:root[data-ui="modern"] :where(.query-page, .dashboard, .advancement-page, .misc-page, .register-page, .chat, .guides-page, .news-page, .account, .transport-page, .server-intro-page) > :where(header, section, main, .page-header, .chat-header, .chat-body, .composer):nth-child(3) {
+  animation-delay: 80ms;
+}
+
+:root[data-ui="modern"] :where(.query-page, .dashboard, .advancement-page, .misc-page, .register-page, .chat, .guides-page, .news-page, .account, .transport-page, .server-intro-page) > :where(header, section, main, .page-header, .chat-header, .chat-body, .composer):nth-child(4) {
+  animation-delay: 120ms;
+}
+
+:root[data-ui="modern"] :where(.query-page, .dashboard, .advancement-page, .misc-page, .register-page, .chat, .guides-page, .news-page, .account, .transport-page, .server-intro-page) > :where(header, section, main, .page-header, .chat-header, .chat-body, .composer):nth-child(5) {
+  animation-delay: 160ms;
+}
+
+:root[data-ui="modern"] :where(.query-page, .dashboard, .advancement-page, .misc-page, .register-page, .chat, .guides-page, .news-page, .account, .transport-page, .server-intro-page) > :where(header, section, main, .page-header, .chat-header, .chat-body, .composer):nth-child(6) {
+  animation-delay: 200ms;
+}
+
 :where(button, a, [role="button"]) {
   transition-duration: var(--motion-fast);
   transition-timing-function: var(--ease-out);
@@ -323,6 +347,19 @@ a {
 @keyframes app-section-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes app-section-in-m3 {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 
 @media (max-width: 640px) {

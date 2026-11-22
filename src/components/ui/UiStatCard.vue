@@ -1,5 +1,6 @@
 <script setup>
 import { useUiPreferences } from '@/composables/useUiPreferences.js'
+import UiRollingNumber from './UiRollingNumber.vue'
 
 defineProps({
 	label: {
@@ -57,7 +58,10 @@ const { isModernUi } = useUiPreferences()
 				{{ icon }}
 			</span>
 		</div>
-		<strong class="ui-stat-card__value">{{ value }}</strong>
+		<strong class="ui-stat-card__value">
+			<UiRollingNumber v-if="isModernUi" :value="value" />
+			<template v-else>{{ value }}</template>
+		</strong>
 		<span v-if="helper" class="ui-stat-card__helper">{{ helper }}</span>
 		<slot />
 	</button>
@@ -77,7 +81,10 @@ const { isModernUi } = useUiPreferences()
 				{{ icon }}
 			</span>
 		</div>
-		<strong class="ui-stat-card__value">{{ value }}</strong>
+		<strong class="ui-stat-card__value">
+			<UiRollingNumber v-if="isModernUi" :value="value" />
+			<template v-else>{{ value }}</template>
+		</strong>
 		<span v-if="helper" class="ui-stat-card__helper">{{ helper }}</span>
 		<slot />
 	</article>

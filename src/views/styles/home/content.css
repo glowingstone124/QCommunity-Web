@@ -211,3 +211,34 @@
 	background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container));
 	box-shadow: var(--md-sys-elevation-level2);
 }
+
+:global(:root[data-ui="modern"] .home .home-hero h1) {
+	animation: none;
+}
+
+:global(:root[data-ui="modern"] .home .hero-word) {
+	display: inline-block;
+	white-space: normal;
+}
+
+:global(:root[data-ui="modern"]:lang(zh-CN) .home .hero-word) {
+	display: inline;
+}
+
+:global(:root[data-ui="modern"] .home .hero-char) {
+	display: inline-block;
+	animation: hero-char-rise 760ms var(--md-sys-motion-easing-emphasized-decelerate) calc(120ms + var(--ci, 0) * 22ms) both;
+}
+
+@keyframes hero-char-rise {
+	from {
+		opacity: 0;
+		transform: translateY(0.45em) rotate(4deg);
+		filter: blur(6px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+}

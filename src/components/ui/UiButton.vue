@@ -278,7 +278,37 @@ const tag = computed(() => {
 		background-color 160ms var(--md-sys-motion-easing-standard),
 		border-color 160ms var(--md-sys-motion-easing-standard),
 		color 160ms var(--md-sys-motion-easing-standard),
-		box-shadow 180ms var(--md-sys-motion-easing-emphasized);
+		box-shadow 180ms var(--md-sys-motion-easing-emphasized),
+		border-radius 260ms var(--md-sys-motion-spring-fast);
+}
+
+:global(:root[data-ui="modern"] .ui-btn:active:not(:disabled):not(.is-disabled)) {
+	border-radius: var(--md-sys-shape-corner-medium);
+	transform: none;
+}
+
+:global(:root[data-ui="modern"] .ui-btn__icon--trailing) {
+	transition: transform 240ms var(--md-sys-motion-spring-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:global(:root[data-ui="modern"] .ui-btn:hover:not(:disabled):not(.is-disabled) .ui-btn__icon--trailing) {
+		transform: translateX(3px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:global(:root[data-ui="modern"] .ui-btn:active:not(:disabled):not(.is-disabled)) {
+		border-radius: var(--md-sys-shape-corner-full);
+	}
+
+	:global(:root[data-ui="modern"] .ui-btn__icon--trailing) {
+		transition: none;
+	}
+
+	:global(:root[data-ui="modern"] .ui-btn:hover:not(:disabled):not(.is-disabled) .ui-btn__icon--trailing) {
+		transform: none;
+	}
 }
 
 :global(:root[data-ui="modern"] .ui-btn--filled) {

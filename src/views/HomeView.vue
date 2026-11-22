@@ -19,6 +19,39 @@ let newsRefreshTimer = 0
 let revealObserver = null
 const activeHome = computed(() => (homeCampaign.enabled ? homeCampaign : regularHome))
 const heroTitle = computed(() => t(activeHome.value.titleKey))
+const heroWords = computed(() => {
+	const words = heroTitle.value.split(/(\s+)/)
+	let i = 0
+	return words.map((w) => (/^\s+$/.test(w)
+		? { space: true, text: w }
+		: { space: false, chars: Array.from(w).map((ch) => ({ ch, i: i++ })) }
+	))
+})
+
+function onFeaturedTilt(event) {
+	if (
+		!isModernUi.value ||
+		!window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches ||
+		window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+	) {
+		return
+	}
+	const el = event.currentTarget
+	if (!el || el.classList.contains('news-item--collapse')) return
+	const rect = el.getBoundingClientRect()
+	if (!rect.width || !rect.height) return
+	const px = (event.clientX - rect.left) / rect.width - 0.5
+	const py = (event.clientY - rect.top) / rect.height - 0.5
+	el.style.setProperty('--tilt-x', `${(py * -3).toFixed(2)}deg`)
+	el.style.setProperty('--tilt-y', `${(px * 3).toFixed(2)}deg`)
+}
+
+function resetFeaturedTilt(event) {
+	const el = event.currentTarget
+	if (!el) return
+	el.style.removeProperty('--tilt-x')
+	el.style.removeProperty('--tilt-y')
+}
 
 const localizedNews = computed(() =>
 	newsItems.value.slice(0, 20).map((item, index) => ({
@@ -110,7 +143,22 @@ onBeforeUnmount(() => {
 		<div class="home-content">
 			<section class="home-hero" aria-labelledby="home-title" data-guide-target="home-hero">
 				<div class="hero-copy">
-					<h1 id="home-title">{{ heroTitle }}</h1>
+					<h1 id="home-title" :aria-label="heroTitle">
+						<template v-if="isModernUi">
+							<template v-for="(w, wi) in heroWords" :key="wi">
+								<template v-if="w.space">{{ w.text }}</template>
+								<span v-else class="hero-word" aria-hidden="true">
+									<span
+										v-for="c in w.chars"
+										:key="c.i"
+										class="hero-char"
+										:style="{ '--ci': c.i }"
+									>{{ c.ch }}</span>
+								</span>
+							</template>
+						</template>
+						<template v-else>{{ heroTitle }}</template>
+					</h1>
 					<div v-if="homeCampaign.enabled" class="collapse-choice-prompt">
 						<div class="choice-prompt-signal" aria-hidden="true">
 							<span></span><span></span><span></span>
@@ -148,6 +196,8 @@ onBeforeUnmount(() => {
 						'news-item--text-only': !featuredNews.image,
 						'news-item--collapse': featuredNews.id === '2026collapse',
 					}"
+					@pointermove="onFeaturedTilt"
+					@pointerleave="resetFeaturedTilt"
 				>
 					<div v-if="featuredNews.image" class="news-image">
 						<img :src="featuredNews.image" :alt="featuredNews.title" loading="lazy">

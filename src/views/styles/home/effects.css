@@ -179,4 +179,14 @@
 		transform: none;
 		transition: none;
 	}
+
+	:global(:root[data-ui="modern"] .home .hero-char) {
+		animation: none;
+	}
+
+	:global(:root[data-ui="modern"] .home .news-item--featured:not(.news-item--collapse).reveal-item.is-visible),
+	:global(:root[data-ui="modern"] .home .news-image img) {
+		transform: none;
+		transition: none;
+	}
 }

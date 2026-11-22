@@ -105,12 +105,14 @@
 						class="theme-btn"
 						:title="nextThemeLabel"
 						:aria-label="nextThemeLabel"
-						@click="toggleResolvedTheme({ animate: true })"
+						@click="onThemeToggle"
 					>
 						<md-ripple v-if="isModernUi" />
-						<span v-if="isModernUi" class="material-symbols-rounded" aria-hidden="true">
-							{{ resolvedTheme === 'dark' ? 'light_mode' : 'dark_mode' }}
-						</span>
+						<Transition v-if="isModernUi" name="theme-icon" mode="out-in">
+							<span :key="resolvedTheme" class="material-symbols-rounded" aria-hidden="true">
+								{{ resolvedTheme === 'dark' ? 'light_mode' : 'dark_mode' }}
+							</span>
+						</Transition>
 						<svg v-else-if="resolvedTheme === 'dark'" class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
 							<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2" />
 							<path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -429,6 +431,17 @@ const goToLogin = () => {
 const toggleLang = () => {
 	locale.value = locale.value === 'zh' ? 'en' : 'zh'
 	localStorage.setItem('locale', locale.value)
+}
+
+const onThemeToggle = (event) => {
+	let x = event?.clientX ?? 0
+	let y = event?.clientY ?? 0
+	if (!x && !y && event?.currentTarget) {
+		const rect = event.currentTarget.getBoundingClientRect()
+		x = rect.left + rect.width / 2
+		y = rect.top + rect.height / 2
+	}
+	toggleResolvedTheme({ animate: true, origin: { x, y } })
 }
 
 watch([activeNavCategory, locale, loggedIn, playtime], () => {

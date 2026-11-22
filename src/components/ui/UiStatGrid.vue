@@ -49,4 +49,23 @@ defineProps({
 		grid-template-columns: 1fr;
 	}
 }
+
+:global(:root[data-ui="modern"] .ui-stat-grid > *) {
+	animation: app-section-in-m3 420ms var(--md-sys-motion-easing-emphasized-decelerate) both;
+}
+
+:global(:root[data-ui="modern"] .ui-stat-grid > *:nth-child(1)) { animation-delay: 0ms; }
+:global(:root[data-ui="modern"] .ui-stat-grid > *:nth-child(2)) { animation-delay: 45ms; }
+:global(:root[data-ui="modern"] .ui-stat-grid > *:nth-child(3)) { animation-delay: 90ms; }
+:global(:root[data-ui="modern"] .ui-stat-grid > *:nth-child(4)) { animation-delay: 135ms; }
+:global(:root[data-ui="modern"] .ui-stat-grid > *:nth-child(5)) { animation-delay: 180ms; }
+:global(:root[data-ui="modern"] .ui-stat-grid > *:nth-child(6)) { animation-delay: 225ms; }
+:global(:root[data-ui="modern"] .ui-stat-grid > *:nth-child(7)) { animation-delay: 270ms; }
+:global(:root[data-ui="modern"] .ui-stat-grid > *:nth-child(8)) { animation-delay: 315ms; }
+
+@media (prefers-reduced-motion: reduce) {
+	:global(:root[data-ui="modern"] .ui-stat-grid > *) {
+		animation: none;
+	}
+}
 </style>

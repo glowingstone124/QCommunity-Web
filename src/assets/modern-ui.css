@@ -146,6 +146,10 @@
   --md-sys-motion-duration-short4: 200ms;
   --md-sys-motion-duration-medium2: 300ms;
   --md-sys-motion-duration-medium4: 400ms;
+  --md-sys-motion-duration-long2: 500ms;
+  --md-sys-motion-duration-long4: 600ms;
+  --md-sys-motion-spring-fast: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --md-sys-motion-spring-default: cubic-bezier(0.3, 1.24, 0.5, 1);
 
   /* @material/web Custom Element Token Bindings */
   --md-ripple-hover-color: var(--md-sys-color-primary);
@@ -343,12 +347,38 @@
 }
 
 /* Typographic Polish & Material Symbols Defaults */
+:root[data-ui="modern"] body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+}
+
 :root[data-ui="modern"] :where(h1, h2, h3) {
   text-wrap: balance;
+  letter-spacing: -0.012em;
+}
+
+:root[data-ui="modern"]:lang(zh-CN) :where(h1, h2, h3) {
+  letter-spacing: 0.01em;
 }
 
 :root[data-ui="modern"] :where(p, li) {
   text-wrap: pretty;
+}
+
+:root[data-ui="modern"] :where(p, li, dd) {
+  line-height: 1.65;
+}
+
+:root[data-ui="modern"]:lang(zh-CN) :where(p, li, dd) {
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+}
+
+:root[data-ui="modern"] ::selection {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
 }
 
 :root[data-ui="modern"] .material-symbols-rounded {
@@ -387,6 +417,12 @@
   background-color: var(--md-sys-color-surface-container-low);
   box-shadow: var(--md-sys-elevation-level1);
   transition: background-color 180ms var(--md-sys-motion-easing-standard), box-shadow 220ms var(--md-sys-motion-easing-emphasized);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="modern"] :where(.panel, .result-panel, .query-panel, .board-card, .server-summary, .players-panel, .mspt-history-panel, .metric-card, .transport-panel, .route-result-panel, .terms-error):hover {
+    box-shadow: var(--md-sys-elevation-level2);
+  }
 }
 
 /* Material 3 Menus & Dialogs */
@@ -506,5 +542,22 @@
     --text-secondary: #E1E3EC;
     --split: #8E9099;
     --border-soft: #8E9099;
+  }
+}
+
+:root[data-vt="reveal"]::view-transition-old(root),
+:root[data-vt="reveal"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-vt="reveal"]::view-transition-new(root) {
+  z-index: 1;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root[data-ui="modern"] {
+    --md-sys-motion-spring-fast: linear(0, 0.38 9%, 0.86 22%, 1.06 36%, 1.02 52%, 0.995 70%, 1);
+    --md-sys-motion-spring-default: linear(0, 0.3 10%, 0.78 26%, 1.04 44%, 1.01 62%, 1);
   }
 }

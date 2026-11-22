@@ -283,11 +283,11 @@
 	margin-bottom: 0;
 }
 
-:global(:root[data-ui="modern"] .home .news-item) {
-	border-radius: var(--md-sys-shape-corner-large);
-	background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 92%, transparent);
-	backdrop-filter: blur(18px) saturate(125%);
-	border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+:global(:root[data-ui="modern"] .home .news-item:not(.news-item--collapse)) {
+	border-radius: var(--md-sys-shape-corner-extra-large);
+	background: var(--md-sys-color-surface-container-low);
+	backdrop-filter: none;
+	border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 60%, transparent);
 	box-shadow: var(--md-sys-elevation-level1);
 }
 
@@ -304,16 +304,36 @@
 :global(:root[data-ui="modern"] .home .news-item--featured .news-meta),
 :global(:root[data-ui="modern"] .home .news-item .news-meta) {
 	margin-top: 0.2rem;
+	font-variant-numeric: tabular-nums;
 }
 
-:global(:root[data-ui="modern"][data-theme="dark"] .home .news-item) {
-	background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 92%, transparent);
+:global(:root[data-ui="modern"] .home .news-item:not(.news-item--collapse) .news-meta),
+:global(:root[data-ui="modern"] .home .news-item:not(.news-item--collapse) p) {
+	color: var(--md-sys-color-on-surface-variant);
 }
 
-:global(:root[data-ui="modern"] .home .news-item--featured) {
-	background: color-mix(in srgb, var(--md-sys-color-primary-container) 34%, var(--md-sys-color-surface-container-low));
+:global(:root[data-ui="modern"] .home .news-item--featured:not(.news-item--collapse)) {
+	background: var(--md-sys-color-surface-container);
 	border-color: color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent);
 	box-shadow: var(--md-sys-elevation-level2);
+}
+
+:global(:root[data-ui="modern"] .home .news-item--featured:not(.news-item--collapse).reveal-item.is-visible) {
+	transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+	transition:
+		opacity 420ms var(--ease-out) calc(var(--reveal-order, 0) * 55ms),
+		transform 400ms var(--md-sys-motion-easing-emphasized),
+		border-color 220ms var(--ease-out),
+		background-color 220ms var(--ease-out),
+		box-shadow 220ms var(--ease-out);
+}
+
+:global(:root[data-ui="modern"] .home .news-image) {
+	overflow: hidden;
+}
+
+:global(:root[data-ui="modern"] .home .news-image img) {
+	transition: transform 700ms var(--md-sys-motion-easing-emphasized);
 }
 
 :global(:root[data-ui="modern"] .home .news-item:focus-within) {
@@ -322,10 +342,23 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-	:global(:root[data-ui="modern"] .home .news-item:not(.news-item--collapse):hover) {
-		background: color-mix(in srgb, var(--md-sys-color-primary) 5%, var(--md-sys-color-surface-container));
-		border-color: color-mix(in srgb, var(--md-sys-color-primary) 38%, transparent);
+	:global(:root[data-ui="modern"] .home .news-item:not(.news-item--collapse):not(.news-item--featured).reveal-item.is-visible:hover),
+	:global(:root[data-ui="modern"] .home .news-item:not(.news-item--collapse):not(.news-item--featured):hover) {
+		background: var(--md-sys-color-surface-container);
+		border-color: color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent);
+		box-shadow: var(--md-sys-elevation-level2);
+		transform: translateY(-3px);
+	}
+
+	:global(:root[data-ui="modern"] .home .news-item--featured:not(.news-item--collapse):hover) {
+		background: var(--md-sys-color-surface-container);
+		border-color: color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
 		box-shadow: var(--md-sys-elevation-level3);
+		transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+	}
+
+	:global(:root[data-ui="modern"] .home .news-item:hover .news-image img) {
+		transform: scale(1.04);
 	}
 }
 
@@ -340,6 +373,7 @@
 }
 
 :global(:root[data-ui="modern"] .home .news-item--collapse) {
+	border-radius: var(--md-sys-shape-corner-extra-large);
 	background: var(--md-sys-color-error-container);
 	border-color: color-mix(in srgb, var(--md-sys-color-error) 45%, transparent);
 	box-shadow: var(--md-sys-elevation-level2);

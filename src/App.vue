@@ -181,9 +181,33 @@ input, textarea, article, .article-content, .markdown-body, [data-selectable] {
 	transform: translateY(-2px);
 }
 
+:root[data-ui="modern"] .route-fade-leave-active {
+	transition:
+		opacity 90ms var(--md-sys-motion-easing-emphasized-accelerate),
+		transform 90ms var(--md-sys-motion-easing-emphasized-accelerate);
+}
+
+:root[data-ui="modern"] .route-fade-enter-active {
+	transition:
+		opacity 260ms var(--md-sys-motion-easing-emphasized-decelerate) 30ms,
+		transform 380ms var(--md-sys-motion-easing-emphasized-decelerate) 30ms;
+}
+
+:root[data-ui="modern"] .route-fade-enter-from {
+	opacity: 0;
+	transform: translateY(14px) scale(0.995);
+}
+
+:root[data-ui="modern"] .route-fade-leave-to {
+	opacity: 0;
+	transform: translateY(-6px);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.route-fade-enter-active,
-	.route-fade-leave-active {
+	.route-fade-leave-active,
+	:root[data-ui="modern"] .route-fade-enter-active,
+	:root[data-ui="modern"] .route-fade-leave-active {
 		transition: none;
 	}
 }

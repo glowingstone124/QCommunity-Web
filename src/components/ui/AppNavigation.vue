@@ -1,9 +1,10 @@
 <script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useUiPreferences } from '@/composables/useUiPreferences.js'
 
 const { isModernUi } = useUiPreferences()
 
-defineProps({
+const props = defineProps({
 	activeKey: {
 		type: [String, Number],
 		default: null,
@@ -29,16 +30,85 @@ defineProps({
 })
 
 const emit = defineEmits(['activate', 'clear', 'select'])
+
+const navRef = ref(null)
+const hoverKey = ref(null)
+const pill = ref({ x: 0, w: 0, h: 40, visible: false })
+let resizeObserver = null
+
+const usePill = computed(() => isModernUi.value && props.density === 'header' && props.orientation === 'horizontal')
+const targetKey = computed(() => hoverKey.value ?? props.activeKey ?? props.items.find((item) => item.current)?.key ?? null)
+
+function measure() {
+	if (!usePill.value || !navRef.value || targetKey.value === null || targetKey.value === undefined) {
+		pill.value.visible = false
+		return
+	}
+	const keyStr = String(targetKey.value)
+	const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+		? CSS.escape(keyStr)
+		: keyStr.replace(/"/g, '\\"')
+	const btn = navRef.value.querySelector(`[data-nav-key="${escaped}"]`)
+	if (!btn) {
+		pill.value.visible = false
+		return
+	}
+	pill.value = {
+		x: btn.offsetLeft,
+		w: btn.offsetWidth,
+		h: btn.offsetHeight || 40,
+		visible: true,
+	}
+}
+
+function onItemActivate(item) {
+	hoverKey.value = item.key
+	emit('activate', item)
+}
+
+function onNavLeave(event) {
+	hoverKey.value = null
+	emit('clear', event)
+}
+
+function onNavFocusOut(event) {
+	if (!event?.currentTarget?.contains(event.relatedTarget)) {
+		hoverKey.value = null
+	}
+	emit('clear', event)
+}
+
+watch([targetKey, () => props.items, usePill], () => nextTick(measure), { deep: true })
+
+onMounted(() => {
+	nextTick(measure)
+	if (typeof ResizeObserver === 'function' && navRef.value) {
+		resizeObserver = new ResizeObserver(measure)
+		resizeObserver.observe(navRef.value)
+	}
+})
+
+onBeforeUnmount(() => {
+	resizeObserver?.disconnect()
+})
 </script>
 
 <template>
 	<nav
+		ref="navRef"
 		class="app-navigation"
-		:class="[`is-${orientation}`, `is-${density}`]"
+		:class="[`is-${orientation}`, `is-${density}`, { 'has-pill': usePill }]"
 		:aria-label="ariaLabel || $t('common.navigation')"
-		@mouseleave="emit('clear', $event)"
-		@focusout="emit('clear', $event)"
+		@mouseleave="onNavLeave"
+		@focusout="onNavFocusOut"
 	>
+		<span
+			v-if="usePill"
+			class="app-navigation-pill"
+			:class="{ 'is-visible': pill.visible, 'is-hover': hoverKey !== null }"
+			:style="{ '--pill-x': `${pill.x}px`, '--pill-w': `${pill.w}px`, '--pill-h': `${pill.h}px` }"
+			aria-hidden="true"
+		></span>
 		<div
 			v-for="item in items"
 			:key="item.key"
@@ -47,16 +117,18 @@ const emit = defineEmits(['activate', 'clear', 'select'])
 			<button
 				type="button"
 				class="app-navigation-item"
+				:data-nav-key="item.key"
 				:class="{
 					'is-active': activeKey === item.key,
 					'is-route-current': Boolean(item.current),
+					'is-pill-target': usePill && targetKey === item.key,
 				}"
 				:aria-current="item.current ? 'page' : undefined"
 				:aria-expanded="item.hasSubmenu ? String(activeKey === item.key) : undefined"
 				:disabled="item.disabled"
 				@click="emit('select', item)"
-				@focus="emit('activate', item)"
-				@mouseenter="emit('activate', item)"
+				@focus="onItemActivate(item)"
+				@mouseenter="onItemActivate(item)"
 			>
 				<md-ripple v-if="isModernUi" :disabled="Boolean(item.disabled)" />
 				<span class="app-navigation-copy">
@@ -358,6 +430,67 @@ const emit = defineEmits(['activate', 'clear', 'select'])
 	:global(:root[data-ui="modern"] .app-navigation.is-header .app-navigation-item.is-active:hover),
 	:global(:root[data-ui="modern"] .app-navigation.is-header .app-navigation-item.is-route-current:hover) {
 		background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container));
+	}
+}
+
+:global(:root[data-ui="modern"] .app-navigation.has-pill) {
+	position: relative;
+	isolation: isolate;
+}
+
+:global(:root[data-ui="modern"] .app-navigation-pill) {
+	position: absolute;
+	left: 0;
+	top: 50%;
+	height: var(--pill-h, 40px);
+	width: var(--pill-w, 0px);
+	transform: translate3d(var(--pill-x, 0px), -50%, 0);
+	border-radius: var(--md-sys-shape-corner-full);
+	background: var(--md-sys-color-secondary-container);
+	opacity: 0;
+	z-index: -1;
+	pointer-events: none;
+	transition:
+		transform 420ms var(--md-sys-motion-spring-default),
+		width 420ms var(--md-sys-motion-spring-default),
+		opacity 160ms linear,
+		background-color 200ms var(--md-sys-motion-easing-standard);
+}
+
+:global(:root[data-ui="modern"] .app-navigation-pill.is-visible) {
+	opacity: 1;
+}
+
+:global(:root[data-ui="modern"] .app-navigation-pill.is-hover) {
+	background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 6%, var(--md-sys-color-secondary-container));
+}
+
+:global(:root[data-ui="modern"] .app-navigation.has-pill.is-header .app-navigation-item),
+:global(:root[data-ui="modern"] .app-navigation.has-pill.is-header .app-navigation-item.is-active),
+:global(:root[data-ui="modern"] .app-navigation.has-pill.is-header .app-navigation-item.is-route-current) {
+	background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:global(:root[data-ui="modern"] .app-navigation.has-pill.is-header .app-navigation-item:not(.is-active):not(.is-route-current):hover),
+	:global(:root[data-ui="modern"] .app-navigation.has-pill.is-header .app-navigation-item.is-active:hover),
+	:global(:root[data-ui="modern"] .app-navigation.has-pill.is-header .app-navigation-item.is-route-current:hover) {
+		background: transparent;
+	}
+}
+
+:global(:root[data-ui="modern"] .app-navigation.has-pill.is-header .app-navigation-item:not(.is-pill-target)) {
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+:global(:root[data-ui="modern"] .app-navigation.has-pill.is-header .app-navigation-item.is-pill-target),
+:global(:root[data-ui="modern"] .app-navigation.has-pill.is-header .app-navigation-item.is-pill-target:hover) {
+	color: var(--md-sys-color-on-secondary-container);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:global(:root[data-ui="modern"] .app-navigation-pill) {
+		transition: opacity 120ms linear;
 	}
 }
 

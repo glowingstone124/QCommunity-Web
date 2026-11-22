@@ -456,3 +456,27 @@
 	border-color: transparent;
 }
 
+:global(:root[data-ui="modern"] .app-header .theme-btn .theme-icon-enter-active),
+:global(:root[data-ui="modern"] .app-header .theme-btn .theme-icon-leave-active) {
+	transition:
+		opacity 200ms var(--md-sys-motion-spring-fast),
+		transform 200ms var(--md-sys-motion-spring-fast);
+}
+
+:global(:root[data-ui="modern"] .app-header .theme-btn .theme-icon-enter-from) {
+	opacity: 0;
+	transform: rotate(-90deg) scale(0.6);
+}
+
+:global(:root[data-ui="modern"] .app-header .theme-btn .theme-icon-leave-to) {
+	opacity: 0;
+	transform: rotate(90deg) scale(0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:global(:root[data-ui="modern"] .app-header .theme-btn .theme-icon-enter-active),
+	:global(:root[data-ui="modern"] .app-header .theme-btn .theme-icon-leave-active) {
+		transition: none;
+	}
+}
+
