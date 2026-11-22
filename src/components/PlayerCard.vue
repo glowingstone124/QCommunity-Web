@@ -141,6 +141,7 @@ const infoItems = computed(() => [
 						:key="item.label"
 						:label="item.label"
 						:value="item.value"
+						:rolling="false"
 					/>
 				</UiStatGrid>
 
@@ -233,7 +234,7 @@ const infoItems = computed(() => [
 
 .content-grid {
 	display: grid;
-	grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+	grid-template-columns: minmax(326px, 340px) minmax(0, 1fr);
 	gap: 1rem;
 	align-items: stretch;
 }
@@ -311,7 +312,7 @@ const infoItems = computed(() => [
 	overflow-wrap: anywhere;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
 	.content-grid {
 		grid-template-columns: 1fr;
 	}

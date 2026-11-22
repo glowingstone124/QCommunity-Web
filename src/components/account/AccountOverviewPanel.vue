@@ -102,6 +102,7 @@ const gameStatisticItems = computed(() => [
 				:label="t('accountOverview.username')"
 				:value="username || '—'"
 				icon="person"
+				:rolling="false"
 			/>
 			<UiStatCard
 				:label="t('accountOverview.playtime')"

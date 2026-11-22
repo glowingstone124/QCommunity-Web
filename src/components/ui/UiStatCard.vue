@@ -32,6 +32,10 @@ defineProps({
 		type: Boolean,
 		default: false,
 	},
+	rolling: {
+		type: Boolean,
+		default: true,
+	},
 })
 
 const emit = defineEmits(['click'])
@@ -59,7 +63,7 @@ const { isModernUi } = useUiPreferences()
 			</span>
 		</div>
 		<strong class="ui-stat-card__value">
-			<UiRollingNumber v-if="isModernUi" :value="value" />
+			<UiRollingNumber v-if="isModernUi && rolling" :value="value" />
 			<template v-else>{{ value }}</template>
 		</strong>
 		<span v-if="helper" class="ui-stat-card__helper">{{ helper }}</span>
@@ -82,7 +86,7 @@ const { isModernUi } = useUiPreferences()
 			</span>
 		</div>
 		<strong class="ui-stat-card__value">
-			<UiRollingNumber v-if="isModernUi" :value="value" />
+			<UiRollingNumber v-if="isModernUi && rolling" :value="value" />
 			<template v-else>{{ value }}</template>
 		</strong>
 		<span v-if="helper" class="ui-stat-card__helper">{{ helper }}</span>
