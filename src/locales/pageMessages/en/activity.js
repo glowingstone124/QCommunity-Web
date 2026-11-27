@@ -132,4 +132,18 @@ export default {
 		thulium: 'Thulium (26.3)',
 		thuliumHint: 'Dedicated MC 26.3 Thulium leaderboard',
 	},
+	thuliumGrowthBoard: {
+		title: 'Thulium Seasonal Growth Leaderboard',
+		description: '4-month seasonal rankings across Mining, Combat, Diet and Travel',
+		season: 'Season {season}',
+		empty: 'No seasonal growth records yet',
+		loadFailed: 'Failed to load Thulium growth leaderboard',
+		tracks: {
+			overall: 'Overall',
+			mining: 'Mining',
+			combat: 'Combat',
+			diet: 'Diet',
+			travel: 'Travel',
+		},
+	},
 };

@@ -132,4 +132,18 @@ export default {
 		thulium: 'Thulium (26.3)',
 		thuliumHint: '26.3 独立体验服榜单',
 	},
+	thuliumGrowthBoard: {
+		title: 'Thulium 四维成长赛季榜',
+		description: '展示本 4 个月赛季在挖掘、攻击、饮食与旅行维度的成长排行',
+		season: '赛季 {season}',
+		empty: '当前赛道暂无赛季成长记录',
+		loadFailed: 'Thulium 成长榜加载失败',
+		tracks: {
+			overall: '综合',
+			mining: '挖掘',
+			combat: '攻击',
+			diet: '饮食',
+			travel: '旅行',
+		},
+	},
 };

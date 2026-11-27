@@ -2,6 +2,7 @@
 import {computed, onMounted, ref} from "vue"
 import {useI18n} from "vue-i18n"
 import {getLeaderboards} from "@/services/rankings.js"
+import {getThuliumGrowthLeaderboard} from "@/services/thuliumGrowth.js"
 import UiPageHeader from "@/components/ui/UiPageHeader.vue"
 import UiTabs from "@/components/ui/UiTabs.vue"
 import UiButton from "@/components/ui/UiButton.vue"
@@ -24,6 +25,17 @@ const rankings = ref({place: [], destroy: [], playtime: []})
 const generatedAt = ref(0)
 const loading = ref(true)
 const error = ref("")
+const growthTrack = ref("overall")
+const growthBoard = ref({ seasonId: "", entries: [] })
+const growthLoading = ref(false)
+const growthError = ref("")
+const growthTrackTabs = computed(() => [
+	{ key: "overall", label: t("thuliumGrowthBoard.tracks.overall") },
+	{ key: "mining", label: t("thuliumGrowthBoard.tracks.mining") },
+	{ key: "combat", label: t("thuliumGrowthBoard.tracks.combat") },
+	{ key: "diet", label: t("thuliumGrowthBoard.tracks.diet") },
+	{ key: "travel", label: t("thuliumGrowthBoard.tracks.travel") },
+])
 
 const boards = computed(() => [
 	{
@@ -67,10 +79,28 @@ function formatValue(boardId, value) {
 		.join(" ")
 }
 
+async function loadGrowthBoard() {
+	if (selectedServer.value !== "thulium") return
+	growthLoading.value = true
+	growthError.value = ""
+	try {
+		growthBoard.value = await getThuliumGrowthLeaderboard(growthTrack.value, 20)
+	} catch (cause) {
+		growthError.value = cause.message || t("thuliumGrowthBoard.loadFailed")
+	} finally {
+		growthLoading.value = false
+	}
+}
+
+async function selectGrowthTrack(track) {
+	growthTrack.value = track
+	await loadGrowthBoard()
+}
+
 async function selectServer(serverId) {
 	if (selectedServer.value === serverId && !error.value) return
 	selectedServer.value = serverId
-	await loadRankings()
+	await Promise.all([loadRankings(), loadGrowthBoard()])
 }
 
 async function loadRankings() {
@@ -161,6 +191,60 @@ onMounted(loadRankings)
 					:message="t('rankingsPage.empty')"
 				/>
 			</article>
+		</section>
+
+		<section v-if="selectedServer === 'thulium'" class="board-card growth-board-card">
+			<header>
+				<div>
+					<h2>{{ t('thuliumGrowthBoard.title') }}</h2>
+					<p>{{ t('thuliumGrowthBoard.description') }}</p>
+				</div>
+				<span v-if="growthBoard.seasonId">{{ t('thuliumGrowthBoard.season', { season: growthBoard.seasonId }) }}</span>
+			</header>
+			<div class="growth-board-controls">
+				<UiTabs
+					:model-value="growthTrack"
+					variant="chips"
+					:items="growthTrackTabs"
+					:aria-label="t('thuliumGrowthBoard.title')"
+					:disabled="growthLoading"
+					@select="(item) => selectGrowthTrack(item.key)"
+				/>
+			</div>
+			<UiStatePanel
+				v-if="growthError"
+				state="error"
+				compact
+				:title="growthError"
+				:action-label="t('rankingsPage.refresh')"
+				@action="loadGrowthBoard"
+			/>
+			<UiStatePanel
+				v-else-if="growthLoading && !growthBoard.entries.length"
+				state="loading"
+				compact
+				:message="t('rankingsPage.loading')"
+			/>
+			<ol v-else-if="growthBoard.entries.length" class="ranking-list growth-ranking-list">
+				<li v-for="entry in growthBoard.entries" :key="entry.username" :class="`rank-${entry.rank}`">
+					<span class="rank">{{ String(entry.rank).padStart(2, '0') }}</span>
+					<strong>{{ entry.username }}</strong>
+					<div class="growth-entry-levels">
+						<span>{{ t('thuliumGrowthBoard.tracks.mining') }} {{ entry.miningLevel }}</span>
+						<span>{{ t('thuliumGrowthBoard.tracks.combat') }} {{ entry.combatLevel }}</span>
+						<span>{{ t('thuliumGrowthBoard.tracks.diet') }} {{ entry.dietLevel }}</span>
+						<span>{{ t('thuliumGrowthBoard.tracks.travel') }} {{ entry.travelLevel }}</span>
+					</div>
+					<output>{{ Math.round(entry.score).toLocaleString() }} XP</output>
+				</li>
+			</ol>
+			<UiStatePanel
+				v-else
+				state="empty"
+				icon="leaderboard"
+				compact
+				:message="t('thuliumGrowthBoard.empty')"
+			/>
 		</section>
 	</div>
 </template>
@@ -342,5 +426,43 @@ onMounted(loadRankings)
 :global(:root[data-ui="modern"] .rankings-page .board-card > header) {
 	background: var(--md-sys-color-surface-container);
 	border-bottom-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+}
+
+.growth-board-controls {
+	padding: 0.8rem 1rem;
+	border-bottom: 1px solid color-mix(in srgb, var(--text-main) 10%, transparent);
+}
+
+.growth-ranking-list li {
+	grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+}
+
+.growth-entry-levels {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	font-size: 0.78rem;
+	color: var(--text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.growth-entry-levels span {
+	padding: 0.12rem 0.45rem;
+	background: color-mix(in srgb, var(--text-main) 8%, transparent);
+}
+
+:global(:root[data-ui="modern"] .rankings-page .growth-entry-levels span) {
+	border-radius: var(--md-sys-shape-corner-full);
+	background: var(--md-sys-color-surface-container-high);
+}
+
+@media (max-width: 720px) {
+	.growth-ranking-list li {
+		grid-template-columns: 2rem minmax(0, 1fr);
+	}
+
+	.growth-entry-levels {
+		grid-column: 2;
+	}
 }
 </style>

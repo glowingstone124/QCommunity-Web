@@ -15,6 +15,8 @@ import AccountKotshiPanel from '@/components/account/AccountKotshiPanel.vue'
 import AffiliatedAccountComponent from '@/components/AffiliatedAccountComponent.vue'
 import TaFeatureNotice from '@/components/account/TaFeatureNotice.vue'
 import TaUpgradeCard from '@/components/account/TaUpgradeCard.vue'
+import ThuliumGrowthCard from '@/components/account/ThuliumGrowthCard.vue'
+import { getMyThuliumGrowth } from '@/services/thuliumGrowth.js'
 import { buildOptionalAuthHeaders, computeTaUpgradeState, normalizeAccountType, parseTaRestrictedResponse } from '@/utils/taAccess.js'
 import PlayerCardsListComponent from '@/components/PlayerCardsListComponent.vue'
 import { useIpAddressValidation } from '@/composables/useIpAddressValidation.js'
@@ -63,6 +65,9 @@ const requiredPlaytime = ref(180)
 const taSubmittingBind = ref(false)
 const taUpgradeError = ref('')
 const taPendingCommand = ref('')
+const growthProfile = ref(null)
+const growthLoading = ref(false)
+const growthError = ref('')
 const taUpgradeState = computed(() =>
 	computeTaUpgradeState({
 		account_type: accountType.value,
@@ -115,7 +120,20 @@ function queryAccountData() {
 		})
 	accountDataPromise = request
 	queryFallenTeam()
+	queryMyGrowth()
 	return request
+}
+
+async function queryMyGrowth() {
+	growthLoading.value = true
+	growthError.value = ''
+	try {
+		growthProfile.value = await getMyThuliumGrowth()
+	} catch (error) {
+		growthError.value = error?.message || t('thuliumGrowth.loadFailed')
+	} finally {
+		growthLoading.value = false
+	}
 }
 
 function setKotshiFeedback(message, type = 'error') {
@@ -436,7 +454,7 @@ watch(currentSetting, (newValue) => {
 
 		<section class="content" :class="{ immersive: isImmersive, 'personalization-layout': currentSetting === 2 }">
 			<transition name="slide-in">
-				<div v-if="currentSetting === 0" key="account-info" :class="{ 'overview-stack': accountType === 'ta' }">
+				<div v-if="currentSetting === 0" key="account-info" class="overview-stack">
 					<TaUpgradeCard
 						v-if="accountType === 'ta'"
 						:playtime="taUpgradeState.playtime"
@@ -458,6 +476,11 @@ watch(currentSetting, (newValue) => {
 						:is-frozen="isFrozen"
 						:status-hint="statusHint"
 						:fallen-selection="fallenSelection"
+					/>
+					<ThuliumGrowthCard
+						:profile="growthProfile"
+						:loading="growthLoading"
+						:error="growthError"
 					/>
 				</div>
 			</transition>
