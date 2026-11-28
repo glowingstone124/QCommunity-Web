@@ -104,7 +104,9 @@
         "card_theme_swatch_option": "Switch theme color {index} ({hex})",
         "card_theme_active": "Card theme active",
         "card_theme_use_card": "Use card theme",
-        "card_theme_manage": "Manage player cards and theme palette"
+        "card_theme_manage": "Manage player cards and theme palette",
+        "motion_pause": "Pause background motion",
+        "motion_play": "Play background motion"
     },
     "newsPage": {
         "title": "News",

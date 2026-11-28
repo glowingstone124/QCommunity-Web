@@ -5,6 +5,7 @@ import {loadNewsFeed} from '@/utils/newsFeed'
 import {initHomeShaderBackground} from '@/utils/homeShader'
 import UiButton from '@/components/ui/UiButton.vue'
 import HomeCardThemeBar from '@/components/home/HomeCardThemeBar.vue'
+import HomeExpressiveBackdrop from '@/components/home/HomeExpressiveBackdrop.vue'
 import {useUiPreferences} from '@/composables/useUiPreferences.js'
 import {usePlayerCardTheme} from '@/composables/usePlayerCardTheme.js'
 import {homeCampaign, regularHome} from '@/data/home'
@@ -14,12 +15,30 @@ import BilibiliIcon from '@iconify-vue/simple-icons/bilibili';
 const {locale, t} = useI18n()
 const {isModernUi} = useUiPreferences()
 const {refreshPlayerCardTheme} = usePlayerCardTheme()
+const HOME_MOTION_PAUSED_KEY = 'qhub.home-motion-paused'
 const shaderCanvas = ref(null)
 const homeRoot = ref(null)
 const newsItems = ref([])
+const isMotionPaused = ref((() => {
+	if (typeof window === 'undefined') return false
+	try {
+		return localStorage.getItem(HOME_MOTION_PAUSED_KEY) === '1'
+	} catch {
+		return false
+	}
+})())
 let cleanupShader = () => {}
 let newsRefreshTimer = 0
 let revealObserver = null
+
+function toggleHomeMotion() {
+	isMotionPaused.value = !isMotionPaused.value
+	try {
+		localStorage.setItem(HOME_MOTION_PAUSED_KEY, isMotionPaused.value ? '1' : '0')
+	} catch {
+		// Ignore restricted storage; state remains active for current session.
+	}
+}
 const activeHome = computed(() => (homeCampaign.enabled ? homeCampaign : regularHome))
 const heroTitle = computed(() => t(activeHome.value.titleKey))
 const heroWords = computed(() => {
@@ -106,8 +125,18 @@ function handleScroll() {
 	}
 }
 
+async function syncClassicShader() {
+	cleanupShader()
+	cleanupShader = () => {}
+	if (isModernUi.value) return
+	await nextTick()
+	if (shaderCanvas.value && !isModernUi.value) {
+		cleanupShader = initHomeShaderBackground(shaderCanvas.value) || (() => {})
+	}
+}
+
 onMounted(async () => {
-	cleanupShader = initHomeShaderBackground(shaderCanvas.value) || (() => {})
+	await syncClassicShader()
 	const scrollContainer = homeRoot.value?.closest('.app-main') || window
 	scrollContainer.addEventListener('scroll', handleScroll, { passive: true })
 	window.addEventListener('scroll', handleScroll, { passive: true })
@@ -127,6 +156,7 @@ onMounted(async () => {
 	newsRefreshTimer = window.setInterval(syncNewsFeed, 15000)
 })
 
+watch(isModernUi, syncClassicShader)
 watch(newsItems, observeRevealItems)
 
 onBeforeUnmount(() => {
@@ -140,9 +170,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<div ref="homeRoot" class="home page-shell" :class="{ 'home--campaign': homeCampaign.enabled }">
-		<canvas ref="shaderCanvas" class="shader-background" aria-hidden="true"></canvas>
-		<div class="shader-scroll-overlay" aria-hidden="true"></div>
+	<div
+		ref="homeRoot"
+		class="home page-shell"
+		:class="{
+			'home--campaign': homeCampaign.enabled,
+			'home--motion-paused': isMotionPaused,
+		}"
+	>
+		<HomeExpressiveBackdrop v-if="isModernUi" :paused="isMotionPaused" />
+		<canvas v-if="!isModernUi" ref="shaderCanvas" class="shader-background" aria-hidden="true"></canvas>
+		<div v-if="!isModernUi" class="shader-scroll-overlay" aria-hidden="true"></div>
 		<div class="home-content">
 			<section class="home-hero" aria-labelledby="home-title" data-guide-target="home-hero">
 				<div class="hero-copy">
@@ -186,6 +224,20 @@ onBeforeUnmount(() => {
 					<span>{{ t('homePage.scroll_to_feed') }}</span>
 					<span class="scroll-cue-line" aria-hidden="true"></span>
 				</a>
+				<button
+					v-if="isModernUi"
+					type="button"
+					class="hero-motion-toggle"
+					data-testid="home-motion-toggle"
+					:aria-label="isMotionPaused ? t('homePage.motion_play') : t('homePage.motion_pause')"
+					:title="isMotionPaused ? t('homePage.motion_play') : t('homePage.motion_pause')"
+					@click="toggleHomeMotion"
+				>
+					<md-ripple />
+					<span class="material-symbols-rounded" aria-hidden="true">
+						{{ isMotionPaused ? 'play_arrow' : 'pause' }}
+					</span>
+				</button>
 			</section>
 
 

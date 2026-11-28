@@ -221,9 +221,15 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 
 		await page.goto('https://qoriginal.vip/');
 		const themeBar = page.getByTestId('home-card-theme-bar');
+		const backdrop = page.getByTestId('home-expressive-backdrop');
 		await themeBar.waitFor();
+		await backdrop.waitFor();
 		await page.waitForFunction(() => Boolean(document.documentElement.dataset.homeSeed));
-		await page.waitForTimeout(950);
+		await page.waitForTimeout(1000);
+
+		assert.equal(await page.locator('.shader-background').count(), 0, 'Modern UI Home should use SVG expressive backdrop instead of WebGL canvas');
+		assert.ok((await backdrop.locator('.expressive-tile').count()) >= 10, 'Expressive backdrop should render >= 10 shape tiles');
+		const initialWave = Number(await backdrop.getAttribute('data-morph-wave'));
 
 		const lightPrimary = await page.evaluate(() =>
 			getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim().toLowerCase()
@@ -237,7 +243,7 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 			path: path.join(PREVIEW_DIR, 'qhub-home-card-theme-light.png'),
 		});
 
-		// Switch to another extracted swatch
+		// Switch to another extracted swatch and verify expressive backdrop morph wave advances
 		const swatches = themeBar.locator('.card-theme-swatch');
 		const swatchCount = await swatches.count();
 		assert.ok(swatchCount >= 2, `Expected >= 2 swatches, got ${swatchCount}`);
@@ -246,12 +252,25 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 			(prev) => Boolean(document.documentElement.dataset.homeSeed) && document.documentElement.dataset.homeSeed !== prev,
 			initialSeed
 		);
+		const afterSwatchWave = Number(await backdrop.getAttribute('data-morph-wave'));
+		assert.ok(afterSwatchWave > initialWave, `Expected morph wave to advance on swatch change (${afterSwatchWave} <= ${initialWave})`);
 		const switchedSeed = await page.evaluate(() => document.documentElement.dataset.homeSeed);
 		const switchedPrimary = await page.evaluate(() =>
 			getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim().toLowerCase()
 		);
 		assert.notEqual(switchedSeed, initialSeed);
 		assert.notEqual(switchedPrimary, lightPrimary);
+
+		// Verify accessible WCAG 2.2.2 Pause/Play motion toggle
+		const motionToggle = page.getByTestId('home-motion-toggle');
+		await motionToggle.waitFor();
+		assert.equal(await motionToggle.getAttribute('aria-pressed'), null);
+		const initialMotionLabel = await motionToggle.getAttribute('aria-label');
+		await motionToggle.click();
+		assert.equal(await backdrop.getAttribute('data-motion-paused'), 'true');
+		assert.notEqual(await motionToggle.getAttribute('aria-label'), initialMotionLabel);
+		await motionToggle.click();
+		assert.equal(await backdrop.getAttribute('data-motion-paused'), 'false');
 
 		// Toggle dark mode on Home
 		await page.locator('.theme-btn').click();

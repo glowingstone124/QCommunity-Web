@@ -104,7 +104,9 @@
         "card_theme_swatch_option": "切换主题色 {index}（{hex}）",
         "card_theme_active": "已应用卡面配色",
         "card_theme_use_card": "启用卡面配色",
-        "card_theme_manage": "管理玩家卡与全站主题配色"
+        "card_theme_manage": "管理玩家卡与全站主题配色",
+        "motion_pause": "暂停背景动效",
+        "motion_play": "播放背景动效"
     },
     "newsPage": {
         "title": "新闻动态",

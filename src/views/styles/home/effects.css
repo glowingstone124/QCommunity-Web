@@ -159,6 +159,11 @@
 	.shader-background {
 		opacity: 0.72;
 	}
+
+	:global(:root[data-ui="modern"] .home .hero-motion-toggle) {
+		top: 1.25rem;
+		bottom: auto;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
