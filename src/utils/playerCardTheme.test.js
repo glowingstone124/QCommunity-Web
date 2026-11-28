@@ -60,14 +60,14 @@ test('readPlayerCardThemeCache validates username, cardId, swatches and fallback
 	assert.equal(mod.readPlayerCardThemeCache(storage, 'Alice'), null)
 })
 
-test('effectiveHomeSeedHex only applies card seed on active Home route in Modern UI when enabled', async () => {
+test('effectiveHomeSeedHex applies card seed globally across routes in Modern UI when enabled', async () => {
 	const prefs = await loadModule(PREFS_PATH)
 
 	prefs.setHomeSeedOverride('#d9462f', { animate: false })
 	prefs.setHomeCardThemeEnabled(true, { animate: false })
 	prefs.setUiMode('modern', { animate: false })
 	prefs.setHomeRouteActive(false)
-	assert.equal(prefs.effectiveHomeSeedHex.value, '#0B57D0')
+	assert.equal(prefs.effectiveHomeSeedHex.value, '#d9462f')
 
 	prefs.setHomeRouteActive(true)
 	assert.equal(prefs.effectiveHomeSeedHex.value, '#d9462f')

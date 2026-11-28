@@ -58,7 +58,6 @@ export const isModernUi = computed(() => uiMode.value === 'modern')
 export const effectiveHomeSeedHex = computed(() => {
 	if (
 		uiMode.value === 'modern' &&
-		isHomeRouteActive.value &&
 		homeCardThemeEnabled.value &&
 		homeSeedOverride.value
 	) {
@@ -80,7 +79,6 @@ function syncM3ThemeOnDom() {
 	const effectiveNormalized = normalizeHexColor(seedHex, M3_SEED_COLOR)
 	if (
 		uiMode.value === 'modern' &&
-		isHomeRouteActive.value &&
 		homeCardThemeEnabled.value &&
 		homeSeedOverride.value &&
 		effectiveNormalized !== defaultNormalized

@@ -270,30 +270,40 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 			path: path.join(PREVIEW_DIR, 'qhub-home-card-theme-dark.png'),
 		});
 
-		// Navigate to another route -> must restore default Material 3 blue tokens
+		// Navigate to another route -> card theme persists globally across routes
 		await page.goto('https://qoriginal.vip/terms');
-		await page.waitForFunction(() => !document.documentElement.dataset.homeSeed);
+		await page.waitForFunction(
+			(expected) => document.documentElement.dataset.homeSeed === expected,
+			switchedSeed
+		);
 		const termsDarkPrimary = await page.evaluate(() =>
 			getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim().toLowerCase()
 		);
-		assert.equal(termsDarkPrimary, '#b2c5ff', 'Non-home route should reset M3 theme to default seed');
+		assert.notEqual(termsDarkPrimary, '#b2c5ff', 'Other routes should also keep card-derived M3 theme');
 
-		// Open Account Personalization tab via ?tab=cards
+		// Open Account Personalization tab via ?tab=cards and verify live global swatch switching
 		await page.goto('https://qoriginal.vip/account?tab=cards');
 		const accountPaletteBox = page.getByTestId('account-card-theme-box');
 		await accountPaletteBox.waitFor();
 		await accountPaletteBox.locator('.card-home-swatch.is-selected .swatch-check').waitFor();
+		await accountPaletteBox.locator('.card-home-swatch').nth(0).click();
+		await page.waitForFunction(
+			(prev) => Boolean(document.documentElement.dataset.homeSeed) && document.documentElement.dataset.homeSeed !== prev,
+			switchedSeed
+		);
+		const activeAccountSeed = await page.evaluate(() => document.documentElement.dataset.homeSeed);
+		await page.waitForTimeout(750);
 		await page.screenshot({
 			path: path.join(PREVIEW_DIR, 'qhub-account-card-palette.png'),
 		});
 
-		// Return Home via Preview button -> cached swatch restores immediately without refetching PNG
+		// Return Home via View on Home button -> selected swatch remains active without refetching PNG
 		const pngCountBeforeReturn = cardPngRequests;
 		await accountPaletteBox.locator('.card-home-preview-btn').click();
 		await page.waitForURL('https://qoriginal.vip/');
 		await page.waitForFunction(
 			(expected) => document.documentElement.dataset.homeSeed === expected,
-			switchedSeed
+			activeAccountSeed
 		);
 
 		// Toggle card theme off on Home -> resets primary to default M3 dark blue (#b2c5ff)
@@ -308,7 +318,7 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 		await page.getByTestId('home-card-theme-bar').locator('.card-theme-toggle').click();
 		await page.waitForFunction(
 			(expected) => document.documentElement.dataset.homeSeed === expected,
-			switchedSeed
+			activeAccountSeed
 		);
 
 		assert.ok(pngCountBeforeReturn >= 1);

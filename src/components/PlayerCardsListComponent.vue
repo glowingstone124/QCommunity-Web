@@ -57,6 +57,13 @@ const containerStyle = computed(() => ({
 	"--card-scale": String(previewScale.value),
 }))
 
+function onPickCardSwatch(hex: string, event: MouseEvent) {
+	const el = event?.currentTarget as HTMLElement | null
+	const rect = el && typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null
+	const origin = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null
+	selectPlayerCardSwatch(hex, { animate: true, origin })
+}
+
 function updateViewportWidth() {
 	viewportWidth.value = window.innerWidth
 	viewportHeight.value = window.innerHeight
@@ -118,7 +125,7 @@ onBeforeUnmount(() => {
 								'--swatch-color': hex,
 								'--swatch-check': getContrastingIndicatorHex(hex),
 							}"
-							@click="selectPlayerCardSwatch(hex, { animate: true })"
+							@click="onPickCardSwatch(hex, $event)"
 						>
 							<span
 								v-if="homeCardThemeEnabled && activeCardHex === hex"

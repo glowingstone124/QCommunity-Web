@@ -44,6 +44,7 @@ import {useI18n} from 'vue-i18n'
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useRoute} from "vue-router";
 import {hasPendingOnboardingPrompt, hasSeenOnboarding, useOnboardingGuide} from '@/composables/useOnboardingGuide.js'
+import {refreshPlayerCardTheme} from '@/composables/usePlayerCardTheme.js'
 import {setHomeRouteActive} from '@/composables/useUiPreferences.js'
 const route = useRoute();
 const showNavBar = computed(() => route.meta.showNavBar !== false);
@@ -84,6 +85,9 @@ onMounted(() => {
 watch(() => route.path, (path) => {
 	setHomeRouteActive(path === '/')
 	scheduleOnboardingPrompt()
+	if (typeof window !== 'undefined' && !route.meta.authPage && localStorage.getItem('token')) {
+		refreshPlayerCardTheme()
+	}
 }, {immediate: true})
 watch([() => route.name, locale], syncDocumentTitle, {immediate: true})
 

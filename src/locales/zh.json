@@ -100,11 +100,11 @@
         "latest_news": "最新动态",
         "social_xiaohongshu": "访问 Quantum Original 小红书主页",
         "social_bilibili": "访问 Quantum Original 哔哩哔哩主页",
-        "card_theme_swatches": "玩家卡首页主题色板",
+        "card_theme_swatches": "玩家卡主题色板",
         "card_theme_swatch_option": "切换主题色 {index}（{hex}）",
         "card_theme_active": "已应用卡面配色",
         "card_theme_use_card": "启用卡面配色",
-        "card_theme_manage": "管理玩家卡与首页主题配色"
+        "card_theme_manage": "管理玩家卡与全站主题配色"
     },
     "newsPage": {
         "title": "新闻动态",
