@@ -13,6 +13,7 @@
     "format": "prettier --write src",
     "test": "node --test src/utils/*.test.js",
     "test:auth": "node tests/auth.browser.cjs",
+    "test:card-theme": "node tests/cardTheme.browser.cjs",
     "test:transport": "node tests/transport.browser.cjs"
   },
   "dependencies": {

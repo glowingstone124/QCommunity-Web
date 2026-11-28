@@ -140,6 +140,8 @@ export default {
 		privacyGroup: '隐私与服务',
 		defaultTheme: '配色方案',
 		themeDescription: '选择跟随操作系统，或固定为浅色 / 深色主题。',
+		homeCardTheme: '首页跟随玩家卡取色',
+		homeCardThemeDescription: '使用当前装配玩家卡的 Material 3 取色生成首页主题与动态背景色。',
 		themeSystem: '跟随系统（{current}）',
 		light: '浅色',
 		dark: '深色',

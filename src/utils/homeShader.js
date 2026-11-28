@@ -1,8 +1,16 @@
 import {createProgram} from './webgl.js'
 import {homeFragmentSource, homeVertexSource} from './homeShaderSources.js'
+import {generateM3ShaderPalette} from './m3Theme.js'
 
 const shaderFrameInterval = 1000 / 36
 const shaderTimeScale = 2.2
+
+function cloneShaderPalette(palette) {
+	return {
+		light: palette.light.map((stop) => [...stop]),
+		dark: palette.dark.map((stop) => [...stop]),
+	}
+}
 
 export function initHomeShaderBackground(canvas) {
 	let animationFrame = 0
@@ -43,6 +51,8 @@ export function initHomeShaderBackground(canvas) {
 	const resolutionLocation = gl.getUniformLocation(program, 'u_resolution')
 	const timeLocation = gl.getUniformLocation(program, 'u_time')
 	const themeLocation = gl.getUniformLocation(program, 'u_theme')
+	const darkLocations = Array.from({length: 6}, (_, index) => gl.getUniformLocation(program, `u_dark_c${index}`))
+	const lightLocations = Array.from({length: 6}, (_, index) => gl.getUniformLocation(program, `u_light_c${index}`))
 	const start = window.__qoSharedShaderStart ?? performance.now()
 	window.__qoSharedShaderStart = start
 	let isCanvasVisible = true
@@ -50,9 +60,41 @@ export function initHomeShaderBackground(canvas) {
 	let isLoopRunning = false
 	let needsResize = true
 	let lastFrameTime = 0
+	let targetPalette = generateM3ShaderPalette(null)
+	let currentPalette = cloneShaderPalette(targetPalette)
+	let hasInitializedPalette = false
 
 	const syncTheme = () => {
-		shaderTheme = document.documentElement.dataset.theme === 'dark' ? 1 : 0
+		const dataset = document.documentElement.dataset
+		shaderTheme = dataset.theme === 'dark' ? 1 : 0
+		const activeSeed = dataset.ui === 'modern' ? (dataset.homeSeed || null) : null
+		targetPalette = generateM3ShaderPalette(activeSeed)
+		if (!hasInitializedPalette) {
+			currentPalette = cloneShaderPalette(targetPalette)
+			hasInitializedPalette = true
+		}
+	}
+
+	const stepPalette = () => {
+		for (const key of ['light', 'dark']) {
+			const currentStops = currentPalette[key]
+			const targetStops = targetPalette[key]
+			for (let i = 0; i < 6; i++) {
+				for (let c = 0; c < 3; c++) {
+					const delta = targetStops[i][c] - currentStops[i][c]
+					currentStops[i][c] = Math.abs(delta) < 0.001
+						? targetStops[i][c]
+						: currentStops[i][c] + delta * 0.18
+				}
+			}
+		}
+	}
+
+	const uploadPaletteUniforms = () => {
+		for (let i = 0; i < 6; i++) {
+			if (darkLocations[i]) gl.uniform3fv(darkLocations[i], currentPalette.dark[i])
+			if (lightLocations[i]) gl.uniform3fv(lightLocations[i], currentPalette.light[i])
+		}
 	}
 
 	const resize = () => {
@@ -77,6 +119,7 @@ export function initHomeShaderBackground(canvas) {
 			needsResize = false
 		}
 
+		stepPalette()
 		gl.clearColor(0, 0, 0, 0)
 		gl.clear(gl.COLOR_BUFFER_BIT)
 		gl.useProgram(program)
@@ -86,6 +129,7 @@ export function initHomeShaderBackground(canvas) {
 		gl.uniform2f(resolutionLocation, canvas.width, canvas.height)
 		gl.uniform1f(timeLocation, ((performance.now() - start) / 1000) * shaderTimeScale)
 		gl.uniform1f(themeLocation, shaderTheme)
+		uploadPaletteUniforms()
 		gl.drawArrays(gl.TRIANGLES, 0, 6)
 	}
 
@@ -138,7 +182,8 @@ export function initHomeShaderBackground(canvas) {
 	syncTheme()
 	const themeObserver = new MutationObserver(syncTheme)
 	themeObserver.observe(document.documentElement, {
-		attributeFilter: ['data-theme'],
+		attributes: true,
+		attributeFilter: ['data-theme', 'data-ui', 'data-home-seed'],
 	})
 	renderFrame()
 	startRenderLoop()

@@ -15,8 +15,11 @@ import { usePageStore } from "@/utils/store.ts";
 import { useAppStore } from "@/stores/app";
 import { useUserStore } from "@/stores/user";
 import { loadCoreAssets } from "@/utils/assetLoader.js";
-import { initUiPreferences } from "@/composables/useUiPreferences.js";
+import { hydrateCachedPlayerCardTheme } from "@/composables/usePlayerCardTheme.js";
+import { initUiPreferences, setHomeRouteActive } from "@/composables/useUiPreferences.js";
 
+setHomeRouteActive(typeof window !== 'undefined' && window.location.pathname === '/');
+hydrateCachedPlayerCardTheme();
 initUiPreferences();
 
 function updateAssetLoader(percent) {
@@ -45,6 +48,7 @@ function hideAssetLoader() {
 }
 
 router.beforeEach((to, from, next) => {
+    setHomeRouteActive(to.path === '/');
     const pageStore = usePageStore()
     pageStore.setPage(to.meta.pageTitleKey ? i18n.global.t(to.meta.pageTitleKey) : '')
     next()

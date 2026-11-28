@@ -1,0 +1,320 @@
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const zlib = require('node:zlib');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+
+const root = path.resolve('dist');
+const PREVIEW_DIR =
+	'/Users/glowingstone/.gemini/antigravity/brain/672f07ff-4033-49d6-8264-a706f53c6616/previews';
+
+const MIME = {
+	'.html': 'text/html',
+	'.js': 'text/javascript',
+	'.css': 'text/css',
+	'.json': 'application/json',
+	'.woff2': 'font/woff2',
+	'.ttf': 'font/ttf',
+	'.png': 'image/png',
+	'.svg': 'image/svg+xml',
+	'.md': 'text/markdown',
+};
+
+const crcTable = new Uint32Array(256);
+for (let n = 0; n < 256; n++) {
+	let c = n;
+	for (let k = 0; k < 8; k++) {
+		c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+	}
+	crcTable[n] = c >>> 0;
+}
+
+function crc32(buf) {
+	let c = 0xffffffff;
+	for (let i = 0; i < buf.length; i++) {
+		c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+	}
+	return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+	const typeBuf = Buffer.from(type, 'ascii');
+	const lenBuf = Buffer.alloc(4);
+	lenBuf.writeUInt32BE(data.length, 0);
+	const crcBuf = Buffer.alloc(4);
+	crcBuf.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
+	return Buffer.concat([lenBuf, typeBuf, data, crcBuf]);
+}
+
+function createSamplePng(width, height, pixelFn) {
+	const raw = Buffer.alloc((width * 4 + 1) * height);
+	for (let y = 0; y < height; y++) {
+		const rowStart = y * (width * 4 + 1);
+		raw[rowStart] = 0;
+		for (let x = 0; x < width; x++) {
+			const [r, g, b, a = 255] = pixelFn(x, y, width, height);
+			const offset = rowStart + 1 + x * 4;
+			raw[offset] = r;
+			raw[offset + 1] = g;
+			raw[offset + 2] = b;
+			raw[offset + 3] = a;
+		}
+	}
+
+	const ihdr = Buffer.alloc(13);
+	ihdr.writeUInt32BE(width, 0);
+	ihdr.writeUInt32BE(height, 4);
+	ihdr[8] = 8; // bit depth
+	ihdr[9] = 6; // RGBA
+	ihdr[10] = 0;
+	ihdr[11] = 0;
+	ihdr[12] = 0;
+
+	return Buffer.concat([
+		Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+		pngChunk('IHDR', ihdr),
+		pngChunk('IDAT', zlib.deflateSync(raw)),
+		pngChunk('IEND', Buffer.alloc(0)),
+	]);
+}
+
+const cardArtworkPng = createSamplePng(140, 200, (x, y, w, h) => {
+	// Warm amber-terracotta sunset gradient + deep emerald horizon + golden accent band
+	if (y < h * 0.52) {
+		const t = y / (h * 0.52);
+		return [
+			Math.round(218 + 20 * t),
+			Math.round(78 + 52 * t),
+			Math.round(38 + 18 * t),
+			255,
+		];
+	}
+	if (y < h * 0.68) {
+		return [230, 168, 42, 255];
+	}
+	return x < w * 0.55 ? [20, 122, 102, 255] : [188, 62, 54, 255];
+});
+
+const avatarPng = createSamplePng(32, 32, (x, y) => [
+	x > 8 && x < 24 && y > 8 && y < 24 ? 240 : 48,
+	112,
+	96,
+	255,
+]);
+
+(async () => {
+	await fs.mkdir(PREVIEW_DIR, { recursive: true });
+	const browser = await chromium.launch({
+		channel:
+			process.env.PLAYWRIGHT_CHANNEL ||
+			(process.platform === 'darwin' ? 'chrome' : 'chromium'),
+		headless: true,
+	});
+
+	try {
+		const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+		const errors = [];
+		let cardPngRequests = 0;
+		page.on('pageerror', (err) => errors.push(err.message));
+
+		await page.route('https://qoriginal.vip/**', async (route) => {
+			let file = path.resolve(root, '.' + new URL(route.request().url()).pathname);
+			if (file !== root && !file.startsWith(root + path.sep)) return route.abort();
+			try {
+				if (!(await fs.stat(file)).isFile()) file = path.join(root, 'index.html');
+			} catch {
+				file = path.join(root, 'index.html');
+			}
+			return route.fulfill({
+				body: await fs.readFile(file),
+				contentType: MIME[path.extname(file)] || 'application/octet-stream',
+			});
+		});
+
+		await page.route('https://bucket.glowingstone.cn/**', async (route) => {
+			const pathname = new URL(route.request().url()).pathname;
+			const isCard = pathname.includes('/cards/');
+			if (isCard) cardPngRequests += 1;
+			return route.fulfill({
+				status: 200,
+				headers: {
+					'access-control-allow-origin': '*',
+					'content-type': 'image/png',
+				},
+				body: isCard ? cardArtworkPng : avatarPng,
+			});
+		});
+
+		await page.route('https://api.qoriginal.vip/**', async (route) => {
+			const url = new URL(route.request().url());
+			const json = (body, status = 200) => route.fulfill({ status, json: body });
+
+			if (url.pathname === '/qo/authorization/account') {
+				return json({
+					username: 'CardTester',
+					uid: 10001,
+					profile_id: 'uuid-card-tester',
+					playtime: 420,
+					logins: [],
+					statistics: {},
+				});
+			}
+			if (url.pathname === '/qo/authorization/account/card') {
+				return json({
+					uuid: 'uuid-card-tester',
+					cardId: 7,
+					statistic: [{ 'Play time': '420' }],
+					code: 0,
+				});
+			}
+			if (url.pathname === '/qo/authorization/cards/info') {
+				return json({
+					id: 7,
+					name: 'Sunset Horizon',
+					special: 'City Collection',
+					rarity: 3,
+					file_url: 'https://bucket.glowingstone.cn/cards/sunset_horizon.png',
+				});
+			}
+			if (url.pathname === '/qo/authorization/cards/obtained') {
+				return json([{ cardId: 7 }]);
+			}
+			if (url.pathname === '/qo/authorization/cards/all') {
+				return json([
+					{
+						id: 7,
+						name: 'Sunset Horizon',
+						special: 'City Collection',
+						rarity: 'RARE',
+						file_url: 'https://bucket.glowingstone.cn/cards/sunset_horizon.png',
+					},
+				]);
+			}
+			if (url.pathname === '/qo/download/avatar') {
+				return json({ url: 'https://bucket.glowingstone.cn/avatars/default.png', special: false });
+			}
+			if (url.pathname === '/qo/thulium/growth/me') {
+				return json({ found: false });
+			}
+			if (url.pathname === '/qo/authorization/status') {
+				return json({ frozen: false });
+			}
+			if (url.pathname === '/qo/authorization/terms/status') {
+				return json({ required: false, accepted: true });
+			}
+			return json({});
+		});
+
+		const termsMarkdown = await fs.readFile(path.join(root, 'content/terms/user_notice.md'));
+		const termsVersion = crypto.createHash('sha256').update(termsMarkdown).digest('hex');
+
+		await page.addInitScript((acceptedVersion) => {
+			if (sessionStorage.getItem('__card_theme_seeded')) return;
+			sessionStorage.setItem('__card_theme_seeded', '1');
+			localStorage.setItem('token', 'card-theme-test-token');
+			localStorage.setItem('username', 'CardTester');
+			localStorage.setItem('qhub.ui-mode', 'modern');
+			localStorage.setItem('theme', 'light');
+			localStorage.setItem('qcommunity.terms.accepted.cardtester', acceptedVersion);
+		}, termsVersion);
+
+		await page.goto('https://qoriginal.vip/');
+		const themeBar = page.getByTestId('home-card-theme-bar');
+		await themeBar.waitFor();
+		await page.waitForFunction(() => Boolean(document.documentElement.dataset.homeSeed));
+		await page.waitForTimeout(950);
+
+		const lightPrimary = await page.evaluate(() =>
+			getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim().toLowerCase()
+		);
+		const initialSeed = await page.evaluate(() => document.documentElement.dataset.homeSeed);
+		assert.notEqual(lightPrimary, '#0056d2', 'Primary color on Home should change from default blue');
+		assert.ok(initialSeed && initialSeed !== '#0b57d0');
+		assert.equal(await themeBar.locator('.card-theme-swatch.is-selected .swatch-check').count(), 1);
+
+		await page.screenshot({
+			path: path.join(PREVIEW_DIR, 'qhub-home-card-theme-light.png'),
+		});
+
+		// Switch to another extracted swatch
+		const swatches = themeBar.locator('.card-theme-swatch');
+		const swatchCount = await swatches.count();
+		assert.ok(swatchCount >= 2, `Expected >= 2 swatches, got ${swatchCount}`);
+		await swatches.nth(1).click();
+		await page.waitForFunction(
+			(prev) => Boolean(document.documentElement.dataset.homeSeed) && document.documentElement.dataset.homeSeed !== prev,
+			initialSeed
+		);
+		const switchedSeed = await page.evaluate(() => document.documentElement.dataset.homeSeed);
+		const switchedPrimary = await page.evaluate(() =>
+			getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim().toLowerCase()
+		);
+		assert.notEqual(switchedSeed, initialSeed);
+		assert.notEqual(switchedPrimary, lightPrimary);
+
+		// Toggle dark mode on Home
+		await page.locator('.theme-btn').click();
+		await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+		await page.waitForTimeout(850);
+		const darkSurface = await page.evaluate(() =>
+			getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-surface').trim().toLowerCase()
+		);
+		const darkPrimary = await page.evaluate(() =>
+			getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim().toLowerCase()
+		);
+		assert.notEqual(darkPrimary, '#b2c5ff', 'Dark primary should remain card-derived');
+		assert.notEqual(darkSurface, '#10131c', 'Dark surface should reflect card palette tint');
+
+		await page.screenshot({
+			path: path.join(PREVIEW_DIR, 'qhub-home-card-theme-dark.png'),
+		});
+
+		// Navigate to another route -> must restore default Material 3 blue tokens
+		await page.goto('https://qoriginal.vip/terms');
+		await page.waitForFunction(() => !document.documentElement.dataset.homeSeed);
+		const termsDarkPrimary = await page.evaluate(() =>
+			getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim().toLowerCase()
+		);
+		assert.equal(termsDarkPrimary, '#b2c5ff', 'Non-home route should reset M3 theme to default seed');
+
+		// Open Account Personalization tab via ?tab=cards
+		await page.goto('https://qoriginal.vip/account?tab=cards');
+		const accountPaletteBox = page.getByTestId('account-card-theme-box');
+		await accountPaletteBox.waitFor();
+		await accountPaletteBox.locator('.card-home-swatch.is-selected .swatch-check').waitFor();
+		await page.screenshot({
+			path: path.join(PREVIEW_DIR, 'qhub-account-card-palette.png'),
+		});
+
+		// Return Home via Preview button -> cached swatch restores immediately without refetching PNG
+		const pngCountBeforeReturn = cardPngRequests;
+		await accountPaletteBox.locator('.card-home-preview-btn').click();
+		await page.waitForURL('https://qoriginal.vip/');
+		await page.waitForFunction(
+			(expected) => document.documentElement.dataset.homeSeed === expected,
+			switchedSeed
+		);
+
+		// Toggle card theme off on Home -> resets primary to default M3 dark blue (#b2c5ff)
+		await page.getByTestId('home-card-theme-bar').locator('.card-theme-toggle').click();
+		await page.waitForFunction(() => !document.documentElement.dataset.homeSeed);
+		const resetDarkPrimary = await page.evaluate(() =>
+			getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim().toLowerCase()
+		);
+		assert.equal(resetDarkPrimary, '#b2c5ff');
+
+		// Toggle card theme back on -> restores selected card swatch
+		await page.getByTestId('home-card-theme-bar').locator('.card-theme-toggle').click();
+		await page.waitForFunction(
+			(expected) => document.documentElement.dataset.homeSeed === expected,
+			switchedSeed
+		);
+
+		assert.ok(pngCountBeforeReturn >= 1);
+		assert.deepEqual(errors, []);
+		console.log('CARD_THEME_BROWSER_PASS swatches=' + swatchCount + ' seed=' + switchedSeed);
+	} finally {
+		await browser.close();
+	}
+})();

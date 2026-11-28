@@ -81,3 +81,77 @@ test('applyM3ThemeToDocument sets --md-sys-color-* in modern mode and clears the
 	m3Theme.applyM3ThemeToDocument({ uiMode: 'classic', resolvedTheme: 'light', root: mockRoot })
 	assert.equal(styles.size, 0)
 })
+
+test('Material 3 CONTRAST_PAIRS maintain >= 4.5 contrast across diverse card seed hues and contrast levels', async () => {
+	const m3Theme = await loadM3ThemeModule()
+	const sampleSeeds = ['#d9462f', '#d48806', '#1b8a5a', '#00838f', '#7b2cbf', '#c2185b', '#607d8b']
+
+	for (const seedHex of sampleSeeds) {
+		for (const isDark of [false, true]) {
+			for (const contrastLevel of [0, 0.5]) {
+				const tokens = m3Theme.generateM3ColorTokens({ seedHex, isDark, contrastLevel })
+				for (const [fgKey, bgKey] of CONTRAST_PAIRS) {
+					const ratio = m3Theme.measureM3ToneContrast(tokens[fgKey], tokens[bgKey])
+					assert.ok(
+						ratio >= 4.5,
+						`seed=${seedHex} dark=${isDark} contrast=${contrastLevel} ${fgKey} (${tokens[fgKey]}) on ${bgKey} (${tokens[bgKey]}) ratio=${ratio.toFixed(2)} < 4.5`
+					)
+				}
+			}
+		}
+	}
+})
+
+test('extractM3SeedsFromRgbaBytes extracts saturated card hues and falls back safely', async () => {
+	const m3Theme = await loadM3ThemeModule()
+
+	assert.deepEqual(m3Theme.extractM3SeedsFromRgbaBytes(null), ['#0b57d0'])
+	assert.deepEqual(m3Theme.extractM3SeedsFromRgbaBytes(new Uint8Array(16)), ['#0b57d0'])
+
+	// 20x20 image: 65% vivid amber-coral (#e85d24), 35% deep emerald teal (#0f766e)
+	const width = 20
+	const height = 20
+	const bytes = new Uint8Array(width * height * 4)
+	for (let y = 0; y < height; y++) {
+		for (let x = 0; x < width; x++) {
+			const idx = (y * width + x) * 4
+			if (x < 13) {
+				bytes[idx] = 232
+				bytes[idx + 1] = 93
+				bytes[idx + 2] = 36
+				bytes[idx + 3] = 255
+			} else {
+				bytes[idx] = 15
+				bytes[idx + 1] = 118
+				bytes[idx + 2] = 110
+				bytes[idx + 3] = 255
+			}
+		}
+	}
+
+	const swatches = m3Theme.extractM3SeedsFromRgbaBytes(bytes, { maxColors: 4 })
+	assert.ok(swatches.length >= 2)
+	assert.match(swatches[0], /^#[0-9a-f]{6}$/)
+	assert.notEqual(swatches[0], '#0b57d0')
+	assert.ok(swatches.includes('#e85d24'))
+	assert.ok(swatches.includes('#0f766e'))
+})
+
+test('generateM3ShaderPalette preserves default stops and generates 6-step RGB ramps for card seeds', async () => {
+	const m3Theme = await loadM3ThemeModule()
+	const defaultPalette = m3Theme.generateM3ShaderPalette(null)
+	assert.deepEqual(defaultPalette.dark, m3Theme.DEFAULT_DARK_SHADER_STOPS)
+	assert.deepEqual(defaultPalette.light, m3Theme.DEFAULT_LIGHT_SHADER_STOPS)
+	assert.deepEqual(m3Theme.generateM3ShaderPalette('#0B57D0'), defaultPalette)
+
+	const warmPalette = m3Theme.generateM3ShaderPalette('#e85d24')
+	assert.equal(warmPalette.light.length, 6)
+	assert.equal(warmPalette.dark.length, 6)
+	for (const stop of [...warmPalette.light, ...warmPalette.dark]) {
+		assert.equal(stop.length, 3)
+		for (const channel of stop) {
+			assert.ok(channel >= 0 && channel <= 1, `Channel ${channel} out of [0, 1]`)
+		}
+	}
+	assert.ok(warmPalette.dark[5][0] > warmPalette.dark[5][2], 'Warm dark highlight should favor red over blue')
+})

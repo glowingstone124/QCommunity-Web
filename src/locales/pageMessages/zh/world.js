@@ -53,6 +53,9 @@ export default {
 		avatarDescription: '选择一个头像并保存，预览会在下次拉取数据后更新。',
 		apply: '应用',
 		loadingAria: '正在加载卡片',
+		homeThemeTitle: '首页卡面主题取色',
+		homeThemeSwatches: '当前卡面提取的 Material 3 色板',
+		previewOnHome: '前往首页预览',
 	},
 	avatarPage: {
 		choose: '点击来更换一个新的头像',

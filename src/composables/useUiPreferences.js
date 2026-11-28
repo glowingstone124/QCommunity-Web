@@ -1,8 +1,9 @@
 import { computed, ref } from 'vue'
-import { applyM3ThemeToDocument } from '@/utils/m3Theme.js'
+import { M3_SEED_COLOR, applyM3ThemeToDocument, normalizeHexColor } from '../utils/m3Theme.js'
 
 export const UI_MODE_STORAGE_KEY = 'qhub.ui-mode'
 export const THEME_STORAGE_KEY = 'theme'
+export const HOME_CARD_THEME_ENABLED_KEY = 'qhub.home-card-theme-enabled'
 
 function readStoredUiMode() {
 	if (typeof window === 'undefined') return 'modern'
@@ -23,6 +24,16 @@ function readStoredThemePreference() {
 	}
 }
 
+function readStoredHomeCardThemeEnabled() {
+	if (typeof window === 'undefined') return true
+	try {
+		const saved = localStorage.getItem(HOME_CARD_THEME_ENABLED_KEY)
+		return saved !== '0' && saved !== 'false'
+	} catch {
+		return true
+	}
+}
+
 function queryOsPrefersDark() {
 	if (typeof window === 'undefined' || !window.matchMedia) return false
 	return window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -31,6 +42,9 @@ function queryOsPrefersDark() {
 export const uiMode = ref(readStoredUiMode())
 export const themePreference = ref(readStoredThemePreference())
 export const osPrefersDark = ref(queryOsPrefersDark())
+export const homeCardThemeEnabled = ref(readStoredHomeCardThemeEnabled())
+export const homeSeedOverride = ref(null)
+export const isHomeRouteActive = ref(false)
 
 export const resolvedTheme = computed(() => {
 	if (themePreference.value === 'light' || themePreference.value === 'dark') {
@@ -41,20 +55,54 @@ export const resolvedTheme = computed(() => {
 
 export const isModernUi = computed(() => uiMode.value === 'modern')
 
+export const effectiveHomeSeedHex = computed(() => {
+	if (
+		uiMode.value === 'modern' &&
+		isHomeRouteActive.value &&
+		homeCardThemeEnabled.value &&
+		homeSeedOverride.value
+	) {
+		return normalizeHexColor(homeSeedOverride.value, M3_SEED_COLOR)
+	}
+	return M3_SEED_COLOR
+})
+
 function queryContrastLevel() {
 	if (typeof window === 'undefined' || !window.matchMedia) return 0
 	return window.matchMedia('(prefers-contrast: more)').matches ? 0.5 : 0
+}
+
+function syncM3ThemeOnDom() {
+	if (typeof document === 'undefined') return
+	const root = document.documentElement
+	const seedHex = effectiveHomeSeedHex.value
+	const defaultNormalized = normalizeHexColor(M3_SEED_COLOR)
+	const effectiveNormalized = normalizeHexColor(seedHex, M3_SEED_COLOR)
+	if (
+		uiMode.value === 'modern' &&
+		isHomeRouteActive.value &&
+		homeCardThemeEnabled.value &&
+		homeSeedOverride.value &&
+		effectiveNormalized !== defaultNormalized
+	) {
+		root.dataset.homeSeed = effectiveNormalized
+	} else {
+		delete root.dataset.homeSeed
+	}
+	applyM3ThemeToDocument({
+		uiMode: uiMode.value,
+		resolvedTheme: resolvedTheme.value,
+		contrastLevel: queryContrastLevel(),
+		seedHex: effectiveNormalized,
+		root,
+	})
 }
 
 function applyUiModeToDom(mode) {
 	if (typeof document === 'undefined') return
 	const normalized = mode === 'classic' ? 'classic' : 'modern'
 	document.documentElement.dataset.ui = normalized
-	applyM3ThemeToDocument({
-		uiMode: normalized,
-		resolvedTheme: resolvedTheme.value,
-		contrastLevel: queryContrastLevel(),
-	})
+	syncM3ThemeOnDom()
 }
 
 function applyThemeToDom(pref, effective) {
@@ -65,11 +113,7 @@ function applyThemeToDom(pref, effective) {
 	}
 	const normalizedEffective = effective === 'dark' ? 'dark' : 'light'
 	document.documentElement.dataset.theme = normalizedEffective
-	applyM3ThemeToDocument({
-		uiMode: uiMode.value,
-		resolvedTheme: normalizedEffective,
-		contrastLevel: queryContrastLevel(),
-	})
+	syncM3ThemeOnDom()
 }
 
 export function runWithViewTransition(updateFn, enabled = true, origin = null) {
@@ -131,7 +175,12 @@ export function runWithViewTransition(updateFn, enabled = true, origin = null) {
 
 export function setUiMode(nextMode, { animate = true } = {}) {
 	const normalized = nextMode === 'classic' ? 'classic' : 'modern'
-	if (uiMode.value === normalized && document.documentElement?.dataset.ui === normalized) return
+	if (
+		uiMode.value === normalized &&
+		(typeof document === 'undefined' || document.documentElement?.dataset.ui === normalized)
+	) {
+		return
+	}
 
 	const apply = () => {
 		uiMode.value = normalized
@@ -170,6 +219,47 @@ export function setThemePreference(nextPref, { animate = false, origin = null } 
 	runWithViewTransition(apply, animate, origin)
 }
 
+export function setHomeRouteActive(active) {
+	const normalized = Boolean(active)
+	if (isHomeRouteActive.value === normalized && typeof document !== 'undefined') {
+		syncM3ThemeOnDom()
+		return
+	}
+	isHomeRouteActive.value = normalized
+	syncM3ThemeOnDom()
+}
+
+export function setHomeSeedOverride(seedHex, { animate = false, origin = null } = {}) {
+	const normalized = seedHex ? normalizeHexColor(seedHex, M3_SEED_COLOR) : null
+	if (homeSeedOverride.value === normalized) {
+		syncM3ThemeOnDom()
+		return
+	}
+	const apply = () => {
+		homeSeedOverride.value = normalized
+		syncM3ThemeOnDom()
+	}
+	runWithViewTransition(apply, animate, origin)
+}
+
+export function setHomeCardThemeEnabled(enabled, { animate = true, origin = null } = {}) {
+	const normalized = Boolean(enabled)
+	if (homeCardThemeEnabled.value === normalized) {
+		syncM3ThemeOnDom()
+		return
+	}
+	const apply = () => {
+		homeCardThemeEnabled.value = normalized
+		try {
+			localStorage.setItem(HOME_CARD_THEME_ENABLED_KEY, normalized ? '1' : '0')
+		} catch {
+			// Ignore storage failures; preference still applies for this session.
+		}
+		syncM3ThemeOnDom()
+	}
+	runWithViewTransition(apply, animate, origin)
+}
+
 export function toggleResolvedTheme({ animate = false, origin = null } = {}) {
 	// Two-state chrome toggle: swap opposite to currently rendered theme, reverting to system if it matches OS.
 	const target = resolvedTheme.value === 'dark' ? 'light' : 'dark'
@@ -183,6 +273,7 @@ export function initUiPreferences() {
 	osPrefersDark.value = queryOsPrefersDark()
 	uiMode.value = readStoredUiMode()
 	themePreference.value = readStoredThemePreference()
+	homeCardThemeEnabled.value = readStoredHomeCardThemeEnabled()
 	applyUiModeToDom(uiMode.value)
 	applyThemeToDom(themePreference.value, resolvedTheme.value)
 
@@ -205,6 +296,18 @@ export function initUiPreferences() {
 		}
 	}
 
+	const contrastQuery = window.matchMedia?.('(prefers-contrast: more)')
+	if (contrastQuery) {
+		const handleContrastChange = () => {
+			syncM3ThemeOnDom()
+		}
+		if (typeof contrastQuery.addEventListener === 'function') {
+			contrastQuery.addEventListener('change', handleContrastChange)
+		} else if (typeof contrastQuery.addListener === 'function') {
+			contrastQuery.addListener(handleContrastChange)
+		}
+	}
+
 	window.addEventListener('storage', (event) => {
 		if (event.key === UI_MODE_STORAGE_KEY) {
 			uiMode.value = event.newValue === 'classic' ? 'classic' : 'modern'
@@ -213,6 +316,9 @@ export function initUiPreferences() {
 			themePreference.value =
 				event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : 'system'
 			applyThemeToDom(themePreference.value, resolvedTheme.value)
+		} else if (event.key === HOME_CARD_THEME_ENABLED_KEY) {
+			homeCardThemeEnabled.value = event.newValue !== '0' && event.newValue !== 'false'
+			syncM3ThemeOnDom()
 		}
 	})
 }
@@ -224,10 +330,17 @@ export function useUiPreferences() {
 		themePreference,
 		resolvedTheme,
 		osPrefersDark,
+		homeCardThemeEnabled,
+		homeSeedOverride,
+		isHomeRouteActive,
+		effectiveHomeSeedHex,
 		setUiMode,
 		toggleUiMode,
 		setThemePreference,
 		toggleResolvedTheme,
+		setHomeRouteActive,
+		setHomeSeedOverride,
+		setHomeCardThemeEnabled,
 		initUiPreferences,
 	}
 }

@@ -99,7 +99,12 @@
         "footer_guides": "Wiki Guides",
         "latest_news": "Latest Updates",
         "social_xiaohongshu": "Visit Quantum Original on Xiaohongshu",
-        "social_bilibili": "Visit Quantum Original on Bilibili"
+        "social_bilibili": "Visit Quantum Original on Bilibili",
+        "card_theme_swatches": "Player card homepage theme swatches",
+        "card_theme_swatch_option": "Switch theme color {index} ({hex})",
+        "card_theme_active": "Card theme active",
+        "card_theme_use_card": "Use card theme",
+        "card_theme_manage": "Manage player cards and homepage theme"
     },
     "newsPage": {
         "title": "News",

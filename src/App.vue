@@ -44,6 +44,7 @@ import {useI18n} from 'vue-i18n'
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useRoute} from "vue-router";
 import {hasPendingOnboardingPrompt, hasSeenOnboarding, useOnboardingGuide} from '@/composables/useOnboardingGuide.js'
+import {setHomeRouteActive} from '@/composables/useUiPreferences.js'
 const route = useRoute();
 const showNavBar = computed(() => route.meta.showNavBar !== false);
 const {locale, t} = useI18n()
@@ -80,7 +81,10 @@ onMounted(() => {
 	scheduleOnboardingPrompt()
 });
 
-watch(() => route.path, scheduleOnboardingPrompt)
+watch(() => route.path, (path) => {
+	setHomeRouteActive(path === '/')
+	scheduleOnboardingPrompt()
+}, {immediate: true})
 watch([() => route.name, locale], syncDocumentTitle, {immediate: true})
 
 onBeforeUnmount(() => {

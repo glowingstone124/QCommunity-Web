@@ -48,6 +48,9 @@ export default {
 		allCards: 'All cards', myCards: 'My cards', avatarLibrary: 'Avatar library',
 		avatarDescription: 'Choose and save an avatar. The preview updates after the next data refresh.',
 		apply: 'Apply', loadingAria: 'Loading cards',
+		homeThemeTitle: 'Homepage card palette',
+		homeThemeSwatches: 'Material 3 palette extracted from active card',
+		previewOnHome: 'Preview on Home',
 	},
 	avatarPage: {
 		choose: 'Click to choose a new avatar',

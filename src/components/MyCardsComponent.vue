@@ -4,16 +4,19 @@ import {computed, onMounted, ref} from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from "axios";
 import {getSpecialImage, groupCardsBySpecial, rarityMap} from '/src/utils/cards.ts'
-function apply(cardId: number) {
-	console.log("应用卡片", cardId)
-	axios.post(`https://api.qoriginal.vip/qo/authorization/account/card/custom`,
-		{cardId: cardId}
+import {syncAppliedPlayerCard} from '@/composables/usePlayerCardTheme.js'
+async function apply(card: { id: number, name?: string, special?: string, rarity?: number, file_url?: string }) {
+	console.log("应用卡片", card.id)
+	await axios.post(`https://api.qoriginal.vip/qo/authorization/account/card/custom`,
+		{cardId: card.id}
 		, {
 			headers: {
 				"token": localStorage.getItem("token")
 			}
 		},
-	).then(()=>{window.location.reload()})
+	)
+	await syncAppliedPlayerCard(card)
+	window.location.reload()
 }
 
 const cards = ref([])
@@ -79,7 +82,7 @@ const groupedCards = computed(() => groupCardsBySpecial(cards.value))
           >
 						<p>{{ t(`cardsPage.${rarityMap[card.rarity]?.style || 'unknownRarity'}`) }}</p>
           </span>
-          <UiButton type="button" size="sm" variant="filled" class="apply" @click="apply(card.id)">{{ t('cardsPage.apply') }}</UiButton>
+          <UiButton type="button" size="sm" variant="filled" class="apply" @click="apply(card)">{{ t('cardsPage.apply') }}</UiButton>
         </div>
       </div>
          </div>

@@ -4,13 +4,16 @@ import {useI18n} from 'vue-i18n'
 import {loadNewsFeed} from '@/utils/newsFeed'
 import {initHomeShaderBackground} from '@/utils/homeShader'
 import UiButton from '@/components/ui/UiButton.vue'
+import HomeCardThemeBar from '@/components/home/HomeCardThemeBar.vue'
 import {useUiPreferences} from '@/composables/useUiPreferences.js'
+import {usePlayerCardTheme} from '@/composables/usePlayerCardTheme.js'
 import {homeCampaign, regularHome} from '@/data/home'
 import {collapseSchedule} from '@/data/collapse.js'
 import XiaohongshuIcon from '@iconify-vue/simple-icons/xiaohongshu';
 import BilibiliIcon from '@iconify-vue/simple-icons/bilibili';
 const {locale, t} = useI18n()
 const {isModernUi} = useUiPreferences()
+const {refreshPlayerCardTheme} = usePlayerCardTheme()
 const shaderCanvas = ref(null)
 const homeRoot = ref(null)
 const newsItems = ref([])
@@ -119,7 +122,7 @@ onMounted(async () => {
 			})
 		}, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
 	}
-	await syncNewsFeed()
+	await Promise.all([syncNewsFeed(), refreshPlayerCardTheme()])
 	await observeRevealItems()
 	newsRefreshTimer = window.setInterval(syncNewsFeed, 15000)
 })
@@ -159,6 +162,7 @@ onBeforeUnmount(() => {
 						</template>
 						<template v-else>{{ heroTitle }}</template>
 					</h1>
+					<HomeCardThemeBar v-if="isModernUi" />
 					<div v-if="homeCampaign.enabled" class="collapse-choice-prompt">
 						<div class="choice-prompt-signal" aria-hidden="true">
 							<span></span><span></span><span></span>

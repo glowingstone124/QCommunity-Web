@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { alert, defaultModules } from '@pnotify/core'
 import '@pnotify/core/dist/PNotify.css'
 import '@pnotify/core/dist/BrightTheme.css'
@@ -25,6 +25,7 @@ import { getFallenTeamSelection } from '@/services/fallen.js'
 
 defaultModules.set(PNotifyMobile, {})
 
+const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const currentSetting = ref(0)
@@ -79,6 +80,26 @@ const taUpgradeState = computed(() =>
 function selectTab(tabId) {
 	currentSetting.value = tabId
 }
+
+const ACCOUNT_QUERY_TAB_MAP = {
+	overview: 0,
+	whitelist: 1,
+	cards: 2,
+	affiliated: 3,
+	preferences: 4,
+	kotshi: 5,
+}
+
+watch(
+	() => route.query.tab,
+	(tab) => {
+		const normalized = typeof tab === 'string' ? tab.trim().toLowerCase() : ''
+		if (normalized in ACCOUNT_QUERY_TAB_MAP) {
+			currentSetting.value = ACCOUNT_QUERY_TAB_MAP[normalized]
+		}
+	},
+	{ immediate: true },
+)
 
 function queryAccountData() {
 	const request = fetch('https://api.qoriginal.vip/qo/authorization/account', {
@@ -405,6 +426,11 @@ function logout() {
 
 onMounted(() => {
 	queryAccountData()
+	const queryTab = typeof route.query.tab === 'string' ? route.query.tab.trim().toLowerCase() : ''
+	if (queryTab in ACCOUNT_QUERY_TAB_MAP) {
+		currentSetting.value = ACCOUNT_QUERY_TAB_MAP[queryTab]
+		return
+	}
 	const storedSetting = Number.parseInt(localStorage.getItem('currentSetting'), 10)
 	currentSetting.value = accountTabs.some((tab) => tab.id === storedSetting) ? storedSetting : 0
 })

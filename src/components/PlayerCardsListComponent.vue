@@ -5,10 +5,21 @@ import ArtCard from "@/components/ArtCard.vue"
 import AllCardsComponent from "@/components/AllCardsComponent.vue"
 import MyCardsComponent from "@/components/MyCardsComponent.vue";
 import ChangeAvatarComponent from "@/components/ChangeAvatarComponent.vue";
+import UiButton from "@/components/ui/UiButton.vue";
+import UiSwitch from "@/components/ui/UiSwitch.vue";
 import UiTabs from "@/components/ui/UiTabs.vue";
+import { useUiPreferences } from "@/composables/useUiPreferences.js";
+import { usePlayerCardTheme } from "@/composables/usePlayerCardTheme.js";
+import { M3_SEED_COLOR, getContrastingIndicatorHex, normalizeHexColor } from "@/utils/m3Theme.js";
 
 const selectedIndex = ref<0 | 1>(0)
 const { t } = useI18n()
+const { homeCardThemeEnabled, isModernUi, setHomeCardThemeEnabled } = useUiPreferences()
+const { playerCardTheme, refreshPlayerCardTheme, selectPlayerCardSwatch } = usePlayerCardTheme()
+const activeCardHex = computed(() => {
+	const current = playerCardTheme.value?.selectedHex || playerCardTheme.value?.swatches?.[0] || M3_SEED_COLOR
+	return normalizeHexColor(current, M3_SEED_COLOR)
+})
 
 const selectModule = ref<0 | 1>(0)
 
@@ -27,6 +38,7 @@ const cardFilterTabs = computed(() => [
 ])
 
 const viewportWidth = ref(typeof window === "undefined" ? 1200 : window.innerWidth)
+const viewportHeight = ref(typeof window === "undefined" ? 900 : window.innerHeight)
 
 const previewScale = computed(() => {
 	if (viewportWidth.value <= 640) {
@@ -37,7 +49,8 @@ const previewScale = computed(() => {
 		return 0.28
 	}
 
-	return 0.66
+	const availableHeight = viewportHeight.value - (isModernUi.value && playerCardTheme.value?.swatches?.length ? 485 : 280)
+	return Number(Math.min(0.66, Math.max(0.36, availableHeight / 1000)).toFixed(3))
 })
 
 const containerStyle = computed(() => ({
@@ -46,11 +59,13 @@ const containerStyle = computed(() => ({
 
 function updateViewportWidth() {
 	viewportWidth.value = window.innerWidth
+	viewportHeight.value = window.innerHeight
 }
 
 onMounted(() => {
 	updateViewportWidth()
 	window.addEventListener("resize", updateViewportWidth)
+	refreshPlayerCardTheme()
 })
 
 onBeforeUnmount(() => {
@@ -69,6 +84,57 @@ onBeforeUnmount(() => {
 				<div class="card-stage">
 					<div class="card-viewport">
 						<ArtCard :scale="previewScale" id="1" />
+					</div>
+				</div>
+				<div
+					v-if="isModernUi && playerCardTheme?.swatches?.length"
+					class="card-home-theme-box"
+					data-testid="account-card-theme-box"
+				>
+					<div class="card-home-theme-header">
+						<span class="card-home-theme-title">{{ t('cardsPage.homeThemeTitle') }}</span>
+						<UiSwitch
+							:model-value="homeCardThemeEnabled"
+							:aria-label="t('cardsPage.homeThemeTitle')"
+							@update:model-value="setHomeCardThemeEnabled($event, { animate: true })"
+						/>
+					</div>
+					<div
+						class="card-home-theme-controls"
+						role="radiogroup"
+						:aria-label="t('cardsPage.homeThemeSwatches')"
+					>
+						<button
+							v-for="(hex, index) in playerCardTheme.swatches"
+							:key="hex"
+							type="button"
+							role="radio"
+							class="card-home-swatch"
+							:class="{ 'is-selected': homeCardThemeEnabled && activeCardHex === hex }"
+							:aria-checked="String(homeCardThemeEnabled && activeCardHex === hex)"
+							:aria-label="t('homePage.card_theme_swatch_option', { index: index + 1, hex })"
+							:title="hex"
+							:style="{
+								'--swatch-color': hex,
+								'--swatch-check': getContrastingIndicatorHex(hex),
+							}"
+							@click="selectPlayerCardSwatch(hex, { animate: true })"
+						>
+							<span
+								v-if="homeCardThemeEnabled && activeCardHex === hex"
+								class="material-symbols-rounded swatch-check"
+								aria-hidden="true"
+							>check</span>
+						</button>
+						<UiButton
+							variant="tonal"
+							size="sm"
+							to="/"
+							trailing-icon="arrow_forward"
+							class="card-home-preview-btn"
+						>
+							{{ t('cardsPage.previewOnHome') }}
+						</UiButton>
 					</div>
 				</div>
 			</div>

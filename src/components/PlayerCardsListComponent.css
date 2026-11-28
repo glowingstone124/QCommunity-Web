@@ -30,10 +30,11 @@
 	max-width: 100%;
 	padding: 1rem;
 	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto minmax(0, 1fr) auto;
 	gap: 0.75rem;
 	box-sizing: border-box;
-	overflow: hidden;
+	overflow: auto;
 }
 
 .preview-copy {
@@ -58,18 +59,88 @@
 .card-stage {
 	display: flex;
 	justify-content: flex-start;
-	align-items: center;
+	align-items: flex-start;
 	max-width: 100%;
 	min-height: 0;
 }
 
 .card-viewport {
 	width: min(var(--card-width), 100%);
-	height: min(var(--card-height), calc(100dvh - 250px));
+	height: var(--card-height);
 	display: flex;
 	justify-content: flex-start;
 	align-items: flex-start;
 	overflow: hidden;
+}
+
+.card-home-theme-box {
+	width: 100%;
+	box-sizing: border-box;
+	display: grid;
+	gap: 0.6rem;
+	padding: 0.75rem 0.9rem;
+	border-radius: var(--md-sys-shape-corner-large);
+	background: var(--md-sys-color-surface-container);
+	border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent);
+}
+
+.card-home-theme-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.card-home-theme-title {
+	font-size: 0.88rem;
+	font-weight: 700;
+	color: var(--md-sys-color-on-surface);
+}
+
+.card-home-theme-controls {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+
+.card-home-swatch {
+	forced-color-adjust: none;
+	display: inline-grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-radius: var(--md-sys-shape-corner-full);
+	background: var(--swatch-color);
+	color: var(--swatch-check);
+	border: 2px solid color-mix(in srgb, var(--md-sys-color-outline) 55%, transparent);
+	cursor: pointer;
+	transition:
+		transform var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-emphasized),
+		border-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+}
+
+.card-home-swatch.is-selected {
+	border-color: var(--md-sys-color-on-surface);
+	transform: scale(1.06);
+}
+
+.swatch-check {
+	font-size: 0.95rem;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.card-home-preview-btn {
+	margin-left: auto;
+}
+
+@media (forced-colors: active) {
+	.card-home-swatch.is-selected {
+		outline: 2px solid Highlight;
+		outline-offset: 2px;
+	}
 }
 
 .card-stage :deep(.wrapper) {
@@ -231,6 +302,10 @@
 		width: var(--card-width);
 		height: var(--card-height);
 		max-height: none;
+	}
+
+	.card-home-theme-box {
+		grid-column: 1 / -1;
 	}
 
 	.right {

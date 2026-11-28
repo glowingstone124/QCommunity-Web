@@ -9,8 +9,10 @@ import UiTabs from '@/components/ui/UiTabs.vue'
 
 const { isGuideButtonVisible, setGuideButtonVisible } = useOnboardingGuide()
 const {
+    homeCardThemeEnabled,
     isModernUi,
     osPrefersDark,
+    setHomeCardThemeEnabled,
     setThemePreference,
     setUiMode,
     themePreference,
@@ -105,6 +107,19 @@ function toggleUiExperience(checked) {
 							:aria-label="t('preferencesPage.defaultTheme')"
 							class="theme-segmented-tabs"
 							@update:model-value="setTheme"
+						/>
+					</section>
+
+					<section v-if="isModernUi" class="preference-row">
+						<div class="preference-copy">
+							<h3>{{ t('preferencesPage.homeCardTheme') }}</h3>
+							<p>{{ t('preferencesPage.homeCardThemeDescription') }}</p>
+						</div>
+						<UiSwitch
+							:model-value="homeCardThemeEnabled"
+							:status-text="homeCardThemeEnabled ? t('preferencesPage.enabled') : t('preferencesPage.disabled')"
+							:aria-label="t('preferencesPage.homeCardTheme')"
+							@update:model-value="setHomeCardThemeEnabled($event, { animate: true })"
 						/>
 					</section>
 				</div>

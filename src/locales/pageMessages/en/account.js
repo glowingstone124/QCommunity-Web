@@ -140,6 +140,8 @@ export default {
 		privacyGroup: 'Privacy and services',
 		defaultTheme: 'Color scheme',
 		themeDescription: 'Follow your operating system setting, or pin Light / Dark mode.',
+		homeCardTheme: 'Homepage player card theme',
+		homeCardThemeDescription: 'Derive homepage Material 3 palette and background shader colors from your equipped player card.',
 		themeSystem: 'System ({current})',
 		light: 'Light',
 		dark: 'Dark',

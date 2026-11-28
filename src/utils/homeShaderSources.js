@@ -14,6 +14,18 @@ export const homeFragmentSource = `
 		uniform vec2 u_resolution;
 		uniform float u_time;
 		uniform float u_theme;
+		uniform vec3 u_dark_c0;
+		uniform vec3 u_dark_c1;
+		uniform vec3 u_dark_c2;
+		uniform vec3 u_dark_c3;
+		uniform vec3 u_dark_c4;
+		uniform vec3 u_dark_c5;
+		uniform vec3 u_light_c0;
+		uniform vec3 u_light_c1;
+		uniform vec3 u_light_c2;
+		uniform vec3 u_light_c3;
+		uniform vec3 u_light_c4;
+		uniform vec3 u_light_c5;
 		varying vec2 v_uv;
 
 		// 4x4 Bayer Dither Matrix for retro pixel art shading
@@ -109,28 +121,12 @@ export const homeFragmentSource = `
 
 			float edgeFalloff = 0.88 + 0.12 * smoothstep(1.4, 0.1, length(p));
 
-			// High-Contrast Retro Pixel Palette: Dark mode (deep space & midnight tones)
-			vec3 c0_dark = vec3(0.003, 0.006, 0.015); // Deep Void
-			vec3 c1_dark = vec3(0.008, 0.024, 0.070); // Deep Indigo
-			vec3 c2_dark = vec3(0.018, 0.060, 0.160); // Midnight Cobalt
-			vec3 c3_dark = vec3(0.035, 0.120, 0.320); // Quantum Blue
-			vec3 c4_dark = vec3(0.070, 0.240, 0.520); // Cyber Azure
-			vec3 c5_dark = vec3(0.140, 0.400, 0.700); // Electric Azure Accent
-
-			// Soothing & Non-glaring Pixel Palette: Light mode (gentle, eye-friendly pastel sky & soft slate tones)
-			vec3 c0_light = vec3(0.90, 0.93, 0.96); // Soft Cloud Haze
-			vec3 c1_light = vec3(0.83, 0.88, 0.93); // Light Sky Tint
-			vec3 c2_light = vec3(0.76, 0.83, 0.90); // Muted Ice Blue
-			vec3 c3_light = vec3(0.68, 0.77, 0.86); // Soft Periwinkle
-			vec3 c4_light = vec3(0.60, 0.70, 0.81); // Calm Slate Blue
-			vec3 c5_light = vec3(0.52, 0.63, 0.76); // Gentle Denim Accent
-
-			vec3 c0 = mix(c0_light, c0_dark, u_theme);
-			vec3 c1 = mix(c1_light, c1_dark, u_theme);
-			vec3 c2 = mix(c2_light, c2_dark, u_theme);
-			vec3 c3 = mix(c3_light, c3_dark, u_theme);
-			vec3 c4 = mix(c4_light, c4_dark, u_theme);
-			vec3 c5 = mix(c5_light, c5_dark, u_theme);
+			vec3 c0 = mix(u_light_c0, u_dark_c0, u_theme);
+			vec3 c1 = mix(u_light_c1, u_dark_c1, u_theme);
+			vec3 c2 = mix(u_light_c2, u_dark_c2, u_theme);
+			vec3 c3 = mix(u_light_c3, u_dark_c3, u_theme);
+			vec3 c4 = mix(u_light_c4, u_dark_c4, u_theme);
+			vec3 c5 = mix(u_light_c5, u_dark_c5, u_theme);
 
 			vec3 color = c0;
 			float alpha = 0.0;
