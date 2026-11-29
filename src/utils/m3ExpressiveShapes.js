@@ -83,6 +83,7 @@ export const M3_EXPRESSIVE_TONES = Object.freeze([
 	'tertiary',
 ])
 
+// Row 2, columns 1-3 stay empty: that lane carries the hero title.
 export function buildExpressiveTiles() {
 	return [
 		{
@@ -140,20 +141,6 @@ export function buildExpressiveTiles() {
 			order: 4,
 			accentMotif: 'none',
 			mobileHidden: false,
-		},
-		{
-			id: 't5',
-			col: 3,
-			row: 2,
-			colSpan: 1,
-			rowSpan: 1,
-			tone: 'surface-container-high',
-			cycle: ['circle', 'cookie', 'squircle'],
-			initialRotation: 0,
-			morphStepRotation: -12,
-			order: 5,
-			accentMotif: 'none',
-			mobileHidden: true,
 		},
 		{
 			id: 't6',
@@ -224,34 +211,6 @@ export function buildExpressiveTiles() {
 			order: 10,
 			accentMotif: 'ring',
 			mobileHidden: false,
-		},
-		{
-			id: 't11',
-			col: 1,
-			row: 2,
-			colSpan: 1,
-			rowSpan: 1,
-			tone: 'surface-container-high',
-			cycle: ['diamond', 'circle', 'squircle'],
-			initialRotation: 0,
-			morphStepRotation: -15,
-			order: 11,
-			accentMotif: 'none',
-			mobileHidden: true,
-		},
-		{
-			id: 't12',
-			col: 2,
-			row: 2,
-			colSpan: 1,
-			rowSpan: 1,
-			tone: 'surface-container-highest',
-			cycle: ['star', 'cookie', 'circle'],
-			initialRotation: 15,
-			morphStepRotation: 15,
-			order: 12,
-			accentMotif: 'none',
-			mobileHidden: true,
 		},
 		{
 			id: 't13',

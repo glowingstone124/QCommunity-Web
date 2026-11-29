@@ -42,7 +42,7 @@ test('M3_EXPRESSIVE_SHAPES share uniform 16-segment closed cubic Bezier topology
 test('buildExpressiveTiles fills non-overlapping cells inside 6x3 grid with valid tones and cycles', async () => {
 	const mod = await loadShapesModule()
 	const tiles = mod.buildExpressiveTiles()
-	assert.equal(tiles.length, 14)
+	assert.equal(tiles.length, 11)
 
 	const validTones = new Set(mod.M3_EXPRESSIVE_TONES)
 	const validShapes = new Set(mod.M3_SHAPE_NAMES)
@@ -65,6 +65,17 @@ test('buildExpressiveTiles fills non-overlapping cells inside 6x3 grid with vali
 				const cell = `${c},${r}`
 				assert.ok(!occupied.has(cell), `Overlapping cell ${cell} on ${tile.id}`)
 				occupied.add(cell)
+			}
+		}
+	}
+})
+
+test('buildExpressiveTiles keeps the hero title lane (row 2, columns 1-3) empty', async () => {
+	const mod = await loadShapesModule()
+	for (const tile of mod.buildExpressiveTiles()) {
+		for (let c = tile.col; c < tile.col + tile.colSpan; c++) {
+			for (let r = tile.row; r < tile.row + tile.rowSpan; r++) {
+				assert.ok(!(r === 2 && c <= 3), `${tile.id} intrudes into the title lane at ${c},${r}`)
 			}
 		}
 	}
