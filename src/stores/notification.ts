@@ -1,5 +1,4 @@
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { createSignal, useSignal } from '../utils/signals.ts'
 
 export type NotificationType = 'success' | 'error' | 'warning' | 'info'
 
@@ -11,34 +10,42 @@ export interface Notification {
 }
 
 let nextId = 0
+export const notificationsSignal = createSignal<Notification[]>([])
 
-export const useNotificationStore = defineStore('notification', () => {
-    const notifications = ref<Notification[]>([])
-
-    function add(type: NotificationType, message: string, duration = 3000) {
+export const notificationActions = {
+    add(type: NotificationType, message: string, duration = 3500): number {
         const id = ++nextId
-        notifications.value.push({ id, type, message, duration })
-        if (duration > 0) {
-            setTimeout(() => remove(id), duration)
+        notificationsSignal.value = [...notificationsSignal.value, { id, type, message, duration }]
+        if (duration > 0 && typeof window !== 'undefined') {
+            window.setTimeout(() => notificationActions.remove(id), duration)
         }
         return id
+    },
+    remove(id: number): void {
+        notificationsSignal.value = notificationsSignal.value.filter((item) => item.id !== id)
+    },
+    clear(): void {
+        notificationsSignal.value = []
+    },
+    success(message: string, duration?: number): number {
+        return notificationActions.add('success', message, duration)
+    },
+    error(message: string, duration?: number): number {
+        return notificationActions.add('error', message, duration)
+    },
+    warning(message: string, duration?: number): number {
+        return notificationActions.add('warning', message, duration)
+    },
+    info(message: string, duration?: number): number {
+        return notificationActions.add('info', message, duration)
+    },
+}
+
+export function useNotificationStore() {
+    const notifications = useSignal(notificationsSignal)
+
+    return {
+        notifications,
+        ...notificationActions,
     }
-
-    function remove(id: number) {
-        const index = notifications.value.findIndex((n) => n.id === id)
-        if (index !== -1) {
-            notifications.value.splice(index, 1)
-        }
-    }
-
-    function clear() {
-        notifications.value = []
-    }
-
-    const success = (message: string, duration?: number) => add('success', message, duration)
-    const error = (message: string, duration?: number) => add('error', message, duration)
-    const warning = (message: string, duration?: number) => add('warning', message, duration)
-    const info = (message: string, duration?: number) => add('info', message, duration)
-
-    return { notifications, add, remove, clear, success, error, warning, info }
-})
+}

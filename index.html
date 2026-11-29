@@ -32,10 +32,12 @@
         color-scheme: light dark;
       }
 
+      :root:has(> head > meta[name="color-scheme"][content="dark"]),
       :root[data-theme="dark"] {
         color-scheme: dark;
       }
 
+      :root:has(> head > meta[name="color-scheme"][content="light"]),
       :root[data-theme="light"] {
         color-scheme: light;
       }
@@ -141,6 +143,6 @@
       </div>
     </div>
     <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,22 +1,19 @@
-import { defineStore } from 'pinia'
-import {Ref, ref} from 'vue'
+import { createSignal, useSignal } from './signals.ts'
 
-export const usePageStore = defineStore('page', () => {
-    const currentPage: Ref<string> = ref('QHub')
+export const currentPageSignal = createSignal<string>('QHub')
 
-    let suffix: string = ''
-
-    function setPage(name: string) {
-        suffix = name
-        if (suffix !== '') {
-            currentPage.value = "QHub | " + suffix
-        } else {
-            currentPage.value = "QHub"
-        }
+export function setPageTitle(name: string): void {
+    const formatted: string = name ? `QHub | ${name}` : 'QHub'
+    currentPageSignal.value = formatted
+    if (typeof document !== 'undefined') {
+        document.title = formatted
     }
+}
 
+export function usePageStore() {
+    const currentPage = useSignal(currentPageSignal)
     return {
         currentPage,
-        setPage
+        setPage: setPageTitle,
     }
-})
+}

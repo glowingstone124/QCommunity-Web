@@ -1,5 +1,4 @@
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { createSignal, useSignal } from '../utils/signals.ts'
 import {
     initUiPreferences,
     resolvedTheme,
@@ -9,45 +8,48 @@ import {
     toggleResolvedTheme,
     toggleUiMode,
     uiMode,
-} from '@/composables/useUiPreferences.js'
+} from '../composables/useUiPreferences.ts'
 
-export const useAppStore = defineStore('app', () => {
-    const isLoading = ref<boolean>(false)
-    const pageTitle = ref<string>('QHub')
+export const appIsLoading = createSignal<boolean>(false)
+export const appPageTitle = createSignal<string>('QHub')
 
-    function setTheme(newTheme: string) {
+export const appStoreActions = {
+    setTheme(newTheme: string): void {
         setThemePreference(newTheme)
-    }
-
-    function toggleTheme() {
+    },
+    toggleTheme(): void {
         toggleResolvedTheme()
-    }
-
-    function setLoading(value: boolean) {
-        isLoading.value = value
-    }
-
-    function setPageTitle(title: string) {
-        pageTitle.value = title ? `QHub | ${title}` : 'QHub'
-        document.title = pageTitle.value
-    }
-
-    function init() {
+    },
+    setUiMode,
+    toggleUiMode,
+    setLoading(value: boolean): void {
+        appIsLoading.value = value
+    },
+    setPageTitle(title: string): void {
+        const formatted: string = title ? `QHub | ${title}` : 'QHub'
+        appPageTitle.value = formatted
+        if (typeof document !== 'undefined') {
+            document.title = formatted
+        }
+    },
+    init(): void {
         initUiPreferences()
-    }
+    },
+}
+
+export function useAppStore() {
+    const theme = useSignal(resolvedTheme)
+    const themePref = useSignal(themePreference)
+    const mode = useSignal(uiMode)
+    const isLoading = useSignal(appIsLoading)
+    const pageTitle = useSignal(appPageTitle)
 
     return {
-        theme: resolvedTheme,
-        themePreference,
-        uiMode,
+        theme,
+        themePreference: themePref,
+        uiMode: mode,
         isLoading,
         pageTitle,
-        setTheme,
-        toggleTheme,
-        setUiMode,
-        toggleUiMode,
-        setLoading,
-        setPageTitle,
-        init,
+        ...appStoreActions,
     }
-})
+}

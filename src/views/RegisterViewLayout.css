@@ -12,16 +12,16 @@
 	overflow: auto;
 }
 
-:global(:root[data-theme='dark'] .register-page) {
+:root[data-theme='dark'] .register-page {
 	--register-border: color-mix(in srgb, var(--dark-text-primary) 18%, transparent);
 	background: var(--page-background);
 }
 
-.register-copy {
+.register-page .register-copy {
 	max-width: 680px;
 }
 
-.register-copy h1 {
+.register-page .register-copy h1 {
 	margin: 0;
 	color: var(--title-color);
 	font-size: clamp(2.3rem, 7vw, 5.6rem);
@@ -29,14 +29,14 @@
 	line-height: 1.05;
 }
 
-.register-copy p {
+.register-page .register-copy p {
 	margin: 1rem 0 0;
 	color: var(--text-secondary);
 	font-size: clamp(1rem, 2.2vw, 1.35rem);
 	line-height: 1.55;
 }
 
-.dev-banner {
+.register-page .dev-banner {
 	font-family: "SpaceMono";
 	margin-top: 1rem;
 	border: 1px solid color-mix(in srgb, var(--warning) 48%, var(--register-border));
@@ -46,14 +46,14 @@
 	line-height: 1.5;
 }
 
-.register-panel {
+.register-page .register-panel {
 	border: 1px solid var(--register-border);
 	background: color-mix(in srgb, var(--background) 94%, transparent);
 	padding: 1.25rem;
 	min-width: 0;
 }
 
-.panel-header {
+.register-page .panel-header {
 	display: flex;
 	justify-content: space-between;
 	gap: 1rem;
@@ -61,33 +61,33 @@
 	border-bottom: 1px solid var(--register-border);
 }
 
-.step-counter {
+.register-page .step-counter {
 	color: var(--text-secondary);
 	font-size: 0.86rem;
 	font-weight: 700;
 }
 
-.panel-header h2 {
+.register-page .panel-header h2 {
 	margin: 0.35rem 0 0;
 	color: var(--title-color);
 	font-size: clamp(1.35rem, 2vw, 1.75rem);
 	line-height: 1.2;
 }
 
-.panel-header p {
+.register-page .panel-header p {
 	margin: 0.4rem 0 0;
 	color: var(--text-secondary);
 	line-height: 1.5;
 }
 
-.progress-strip {
+.register-page .progress-strip {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	border: 1px solid var(--register-border);
 	margin: 1rem 0;
 }
 
-.progress-item {
+.register-page .progress-item {
 	display: grid;
 	gap: 0.28rem;
 	padding: 0.75rem;
@@ -95,58 +95,53 @@
 	color: var(--text-secondary);
 }
 
-.progress-item:last-child {
+.register-page .progress-item:last-child {
 	border-right: none;
 }
 
-.progress-item span {
+.register-page .progress-item span {
 	font-size: 0.82rem;
 	font-weight: 800;
 }
 
-.progress-item strong {
+.register-page .progress-item strong {
 	font-size: 0.9rem;
 }
 
-.progress-item.active,
-.progress-item.done {
+.register-page .progress-item.active, .register-page .progress-item.done {
 	background: color-mix(in srgb, var(--primary) 10%, transparent);
 	color: var(--text-main);
 }
 
-.step-swap-enter-active,
-.step-swap-leave-active {
+.register-page .step-swap-enter-active, .register-page .step-swap-leave-active {
 	transition:
-		opacity 180ms linear,
-		transform 180ms var(--ease-out);
+ opacity 180ms linear,
+ transform 180ms var(--ease-out);
 	will-change: opacity, transform;
 }
 
-.step-swap-enter-from {
+.register-page .step-swap-enter-from {
 	opacity: 0;
 	transform: translateY(8px);
 }
 
-.step-swap-leave-to {
+.register-page .step-swap-leave-to {
 	opacity: 0;
 	transform: translateY(-8px);
 }
 
-.register-form,
-.quiz-section,
-.result-panel,
-.panel-actions {
+.register-page .register-form, .register-page .quiz-section, .register-page .result-panel, .register-page .panel-actions {
 	display: grid;
 	gap: 1rem;
 }
 
-.verification-options {
+.register-page .verification-options {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 0.75rem;
 }
 
-.verification-option {
+.register-page .verification-option {
 	display: grid;
 	align-content: start;
 	gap: 0.4rem;
@@ -157,40 +152,38 @@
 	color: var(--text-main);
 }
 
-.verification-option.selected {
+.register-page .verification-option.selected {
 	border-color: var(--primary);
 	background: color-mix(in srgb, var(--primary) 10%, var(--background-secondary));
 }
 
-.verification-option:disabled {
+.register-page .verification-option:disabled {
 	cursor: not-allowed;
 	opacity: 0.62;
 }
 
-.verification-option span,
-.verification-option small,
-.configuration-status {
+.register-page .verification-option span, .register-page .verification-option small, .register-page .configuration-status {
 	color: var(--text-secondary);
 	line-height: 1.45;
 }
 
-.configuration-status {
+.register-page .configuration-status {
 	grid-column: 1 / -1;
 	margin: 0;
 	font-size: 0.9rem;
 }
 
-.field {
+.register-page .field {
 	display: grid;
 	gap: 0.45rem;
 }
 
-.field span {
+.register-page .field span {
 	color: var(--text-secondary);
 	font-size: 0.88rem;
 }
 
-input {
+.register-page input {
 	width: 100%;
 	box-sizing: border-box;
 	padding: 0.95rem 1rem;
@@ -201,20 +194,20 @@ input {
 	color: var(--text-main);
 }
 
-input:focus:not(:focus-visible) {
+.register-page input:focus:not(:focus-visible) {
 	outline: none;
 }
 
-input:focus {
+.register-page input:focus {
 	border-color: var(--primary);
 }
 
-input:focus-visible {
+.register-page input:focus-visible {
 	outline: 2px solid var(--focus-ring);
 	outline-offset: 2px;
 }
 
-button:not(.ui-btn) {
+.register-page button:not(.ui-btn) {
 	width: 100%;
 	min-height: 48px;
 	padding: 0.82rem 1rem;
@@ -224,8 +217,7 @@ button:not(.ui-btn) {
 	cursor: pointer;
 }
 
-/* Material Design 3 Registration Layout */
-.m3-register-progress {
+.register-page .m3-register-progress {
 	width: 100%;
 	margin-bottom: 1rem;
 	--md-linear-progress-track-height: 6px;
@@ -233,81 +225,75 @@ button:not(.ui-btn) {
 	--md-linear-progress-track-shape: 999px;
 }
 
-.m3-inline-spinner {
+.register-page .m3-inline-spinner {
 	--md-circular-progress-size: 20px;
 }
 
-:global(:root[data-ui="modern"] .register-page) {
+:root[data-ui="modern"] .register-page {
 	background: var(--md-sys-color-surface);
 	--register-border: color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
 	grid-template-columns: minmax(280px, 1fr) minmax(420px, 660px);
 	gap: clamp(1.5rem, 4vw, 3.5rem);
 }
 
-:global(:root[data-ui="modern"] .register-page .register-copy) {
+:root[data-ui="modern"] .register-page .register-copy {
 	min-width: 0;
 }
 
-:global(:root[data-ui="modern"] .register-page .register-copy h1) {
+:root[data-ui="modern"] .register-page .register-copy h1 {
 	font-size: clamp(2.1rem, 4.1vw, 3.85rem);
 	overflow-wrap: break-word;
 }
 
-:global(:root[data-ui="modern"] .register-page .register-panel),
-:global(:root[data-ui="modern"] .register-page .result-panel),
-:global(:root[data-ui="modern"] .register-page .verification-option),
-:global(:root[data-ui="modern"] .register-page .quiz-intro),
-:global(:root[data-ui="modern"] .register-page .minecraft-intro),
-:global(:root[data-ui="modern"] .register-page .quiz-window) {
+:root[data-ui="modern"] .register-page .register-panel, :root[data-ui="modern"] .register-page .result-panel, :root[data-ui="modern"] .register-page .verification-option, :root[data-ui="modern"] .register-page .quiz-intro, :root[data-ui="modern"] .register-page .minecraft-intro, :root[data-ui="modern"] .register-page .quiz-window {
 	border-radius: var(--md-sys-shape-corner-large);
 	background: var(--md-sys-color-surface-container-low);
 	border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
 	box-shadow: var(--md-sys-elevation-level1);
 }
 
-:global(:root[data-ui="modern"] .register-page .register-panel) {
+:root[data-ui="modern"] .register-page .register-panel {
 	border-radius: var(--md-sys-shape-corner-extra-large);
 	padding: 1.5rem;
 }
 
-:global(:root[data-ui="modern"] .register-page .progress-strip) {
+:root[data-ui="modern"] .register-page .progress-strip {
 	border-radius: var(--md-sys-shape-corner-large);
 	overflow: hidden;
 	background: var(--md-sys-color-surface-container);
 	margin-bottom: 0.75rem;
 }
 
-:global(:root[data-ui="modern"] .register-page .progress-item.active),
-:global(:root[data-ui="modern"] .register-page .progress-item.done) {
+:root[data-ui="modern"] .register-page .progress-item.active, :root[data-ui="modern"] .register-page .progress-item.done {
 	background: var(--md-sys-color-secondary-container);
 	color: var(--md-sys-color-on-secondary-container);
 }
 
-:global(:root[data-ui="modern"] .register-page .dev-banner) {
+:root[data-ui="modern"] .register-page .dev-banner {
 	border-radius: var(--md-sys-shape-corner-medium);
 	background: var(--md-sys-color-warning-container);
 	color: var(--md-sys-color-on-warning-container);
 	border-color: transparent;
 }
 
-:global(:root[data-ui="modern"] .register-page input:not([type="checkbox"])) {
+:root[data-ui="modern"] .register-page input:not([type="checkbox"]) {
 	border-radius: var(--md-sys-shape-corner-medium);
 	background: var(--md-sys-color-surface-container-highest);
 	border-color: color-mix(in srgb, var(--md-sys-color-outline) 45%, transparent);
 }
 
-:global(:root[data-ui="modern"] .register-page input:user-invalid) {
+:root[data-ui="modern"] .register-page input:user-invalid {
 	border-color: var(--md-sys-color-error);
 	background: color-mix(in srgb, var(--md-sys-color-error-container) 35%, var(--md-sys-color-surface-container-highest));
 }
 
-:global(:root[data-ui="modern"] .register-page .verification-option.selected) {
+:root[data-ui="modern"] .register-page .verification-option.selected {
 	background: var(--md-sys-color-secondary-container);
 	color: var(--md-sys-color-on-secondary-container);
 	border-color: transparent;
 }
 
-:global(:root[data-ui="modern"] .register-page .dialog) {
+:root[data-ui="modern"] .register-page .dialog {
 	border-radius: var(--md-sys-shape-corner-extra-large);
 	background: var(--md-sys-color-surface-container-high);
 	border: none;
@@ -315,7 +301,7 @@ button:not(.ui-btn) {
 	padding: 1.5rem;
 }
 
-:global(:root[data-ui="modern"] .register-page button) {
+:root[data-ui="modern"] .register-page button {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
@@ -324,13 +310,13 @@ button:not(.ui-btn) {
 	border-radius: var(--md-sys-shape-corner-full);
 }
 
-:global(:root[data-ui="modern"] .register-page .verification-option) {
+:root[data-ui="modern"] .register-page .verification-option {
 	display: grid;
 	justify-content: stretch;
 	border-radius: var(--md-sys-shape-corner-large);
 	padding: 1rem;
 }
 
-:global(:root[data-ui="modern"] .register-page .terms-agreement input[type="checkbox"]) {
+:root[data-ui="modern"] .register-page .terms-agreement input[type="checkbox"] {
 	accent-color: var(--md-sys-color-primary);
 }

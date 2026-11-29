@@ -1,0 +1,37 @@
+.ui-rolling {
+	display: inline-flex;
+	align-items: baseline;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+}
+
+.ui-rolling__col {
+	display: inline-block;
+	height: 1.1em;
+	overflow: hidden;
+	vertical-align: top;
+}
+
+.ui-rolling__strip {
+	display: flex;
+	flex-direction: column;
+	transform: translateY(calc(var(--d) * -1.1em));
+	transition: transform 900ms var(--md-sys-motion-spring-default, cubic-bezier(0.3, 1.24, 0.5, 1)) calc(var(--i) * 40ms);
+}
+
+.ui-rolling__strip > span {
+	display: block;
+	height: 1.1em;
+	line-height: 1.1;
+}
+
+.ui-rolling__sym {
+	display: inline-block;
+	line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ui-rolling__strip {
+		transition: none;
+	}
+}

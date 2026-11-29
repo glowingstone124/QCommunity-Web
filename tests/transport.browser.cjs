@@ -17,7 +17,7 @@ const routeResult = {
 ;(async () => {
   const { createServer } = await import('vite')
   const server = await createServer({
-    configFile: path.resolve(__dirname, '../vite.config.js'),
+    configFile: path.resolve(__dirname, '../vite.config.ts'),
     logLevel: 'error',
     server: { host: '127.0.0.1', port: 0, strictPort: true, hmr: false },
   })
@@ -35,7 +35,7 @@ const routeResult = {
     const i18nWarnings = []
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', msg => {
-      if (msg.type() === 'warning' && msg.text().includes('[intlify]') && msg.text().includes('Not found')) {
+      if (msg.type() === 'warning' && msg.text().includes('[i18n] Missing key')) {
         i18nWarnings.push(msg.text())
       }
     })

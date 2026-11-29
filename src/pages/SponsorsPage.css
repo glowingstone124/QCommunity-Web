@@ -1,0 +1,342 @@
+.sponsors-page {
+    width: min(1080px, 100%);
+    height: auto;
+    min-height: 100%;
+    overflow-x: clip;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 3.5vw, 2.5rem) clamp(1.25rem, 4vw, 3rem) 4rem;
+    box-sizing: border-box;
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+}
+
+.sponsors-page .hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.sponsors-page .credits {
+    display: grid;
+    gap: 1.1rem;
+}
+
+.sponsors-page .section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.sponsors-page .section-heading h2 {
+    margin: 0;
+    color: var(--title-color);
+    font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.sponsors-page .section-heading p {
+    margin: 0.35rem 0 0;
+    color: var(--text-secondary);
+    max-width: 60ch;
+    line-height: 1.5;
+}
+
+.sponsors-page .artist-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--primary);
+    background: var(--background);
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+        border-color var(--motion-fast) var(--ease-out),
+        background-color var(--motion-fast) var(--ease-standard),
+        transform var(--motion-fast) var(--ease-standard);
+}
+
+.sponsors-page .artist-row:hover {
+    border-color: var(--primary-light);
+    transform: translateY(-1px);
+}
+
+.sponsors-page .artist-row img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+}
+
+.sponsors-page .artist-copy {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.sponsors-page .artist-copy strong {
+    font-size: 1.12rem;
+    color: var(--title-color);
+}
+
+.sponsors-page .artist-projects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.8rem;
+}
+
+.sponsors-page .artist-projects small + small {
+    padding-left: 0.8rem;
+    border-left: 1px solid var(--split);
+}
+
+.sponsors-page .artist-copy small,
+.sponsors-page .visit {
+    color: var(--text-secondary);
+}
+
+.sponsors-page .visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.sponsors-page .visit .material-symbols-rounded {
+    font-size: 1.05rem;
+}
+
+.sponsors-page .contributor-list {
+    border-top: 1px solid var(--split);
+}
+
+.sponsors-page .contributor-row {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    min-height: 68px;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--split);
+    animation: sponsors-row-in var(--motion-base) var(--ease-standard) both;
+    animation-delay: calc(var(--row-index) * 35ms);
+}
+
+.sponsors-page .contributor-row h3 {
+    min-width: 0;
+    margin: 0;
+    color: var(--title-color);
+    font-size: clamp(1rem, 2vw, 1.12rem);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.sponsors-page .roles {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.sponsors-page .role {
+    padding: 0.28rem 0.72rem;
+    border: 1px solid var(--split);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.sponsors-page .role.api {
+    border-color: color-mix(in srgb, var(--primary) 48%, var(--split));
+    color: var(--primary);
+}
+
+.sponsors-page .role.plugin {
+    border-color: color-mix(in srgb, var(--success) 48%, var(--split));
+    color: var(--success-text);
+}
+
+.sponsors-page .role.sponsor {
+    border-color: color-mix(in srgb, var(--warning) 55%, var(--split));
+    color: color-mix(in srgb, var(--warning) 82%, var(--text-main));
+}
+
+.sponsors-page .declaration-section {
+    border-top: 1px solid var(--split);
+    border-bottom: 1px solid var(--split);
+}
+
+.sponsors-page .declaration-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-block-size: 48px;
+    padding: 0.9rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-main);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 700;
+    text-align: left;
+}
+
+.sponsors-page .declaration-chevron {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    transition: transform var(--motion-fast) var(--ease-standard);
+}
+
+.sponsors-page .declaration-chevron.is-open {
+    transform: rotate(180deg);
+}
+
+.sponsors-page .declaration-content {
+    max-width: 70ch;
+    padding: 0 0 1.1rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+.sponsors-page .declaration-content p {
+    margin: 0;
+}
+
+@keyframes sponsors-row-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 720px) {
+    .sponsors-page .hero-actions {
+        justify-content: flex-start;
+    }
+
+    .sponsors-page .contributor-row {
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+    }
+
+    .sponsors-page .roles {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 460px) {
+    .sponsors-page .artist-row {
+        grid-template-columns: 58px minmax(0, 1fr);
+    }
+
+    .sponsors-page .artist-row img {
+        width: 58px;
+        height: 58px;
+    }
+
+    .sponsors-page .visit {
+        display: none;
+    }
+
+    .sponsors-page .artist-projects {
+        display: grid;
+        gap: 0.15rem;
+    }
+
+    .sponsors-page .artist-projects small + small {
+        padding-left: 0;
+        border-left: 0;
+    }
+}
+
+:root[data-ui='modern'] .sponsors-page {
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+}
+
+:root[data-ui='modern'] .sponsors-page .artist-row {
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+    background: var(--md-sys-color-surface-container-low);
+    box-shadow: var(--md-sys-elevation-level1);
+}
+
+:root[data-ui='modern'] .sponsors-page .artist-row:hover {
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
+    background: var(--md-sys-color-surface-container);
+    transform: none;
+}
+
+:root[data-ui='modern'] .sponsors-page .artist-row img {
+    border-radius: var(--md-sys-shape-corner-large);
+}
+
+:root[data-ui='modern'] .sponsors-page .contributor-list {
+    display: grid;
+    gap: 0.65rem;
+    border-top: none;
+}
+
+:root[data-ui='modern'] .sponsors-page .contributor-row {
+    min-height: 64px;
+    padding: 0.9rem 1.2rem;
+    border-bottom: none;
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+}
+
+:root[data-ui='modern'] .sponsors-page .role {
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container);
+    border-color: transparent;
+}
+
+:root[data-ui='modern'] .sponsors-page .role.api {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+}
+
+:root[data-ui='modern'] .sponsors-page .role.web {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+:root[data-ui='modern'] .sponsors-page .role.plugin {
+    background: var(--md-sys-color-success-container);
+    color: var(--md-sys-color-on-success-container);
+}
+
+:root[data-ui='modern'] .sponsors-page .role.sponsor {
+    background: var(--md-sys-color-warning-container);
+    color: var(--md-sys-color-on-warning-container);
+}
+
+:root[data-ui='modern'] .sponsors-page .declaration-section {
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent);
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container-low);
+    overflow: hidden;
+}
+
+:root[data-ui='modern'] .sponsors-page .declaration-toggle {
+    padding: 0.95rem 1.2rem;
+}
+
+:root[data-ui='modern'] .sponsors-page .declaration-content {
+    padding: 0 1.2rem 1.15rem;
+}

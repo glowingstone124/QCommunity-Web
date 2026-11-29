@@ -1,0 +1,21 @@
+.redirect-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--text-main);
+    transition: color var(--motion-fast) var(--ease-out);
+}
+
+.redirect-button__arrow {
+    display: inline-block;
+    transition: transform 0.2s var(--ease-out);
+}
+
+.redirect-button:hover .redirect-button__arrow,
+.redirect-button:focus-visible .redirect-button__arrow {
+    transform: translateX(-4px);
+}

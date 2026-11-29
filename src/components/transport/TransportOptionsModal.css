@@ -1,0 +1,194 @@
+.options-popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.options-popup-overlay .options-popup {
+    background: var(--background);
+    border-radius: 18px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.options-popup-overlay .popup-header,
+.options-popup-overlay .popup-content,
+.options-popup-overlay .popup-footer {
+    padding: 1.5rem;
+}
+
+.options-popup-overlay .popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.options-popup-overlay .popup-header h2,
+.options-popup-overlay .options-section h3 {
+    margin: 0;
+    color: var(--text);
+}
+
+.options-popup-overlay .close-button {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.options-popup-overlay .close-button:hover {
+    background: var(--background-secondary);
+    color: lightcoral;
+}
+
+.options-popup-overlay .options-section {
+    margin-bottom: 1.5rem;
+}
+
+.options-popup-overlay .preset-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.options-popup-overlay .preset-button,
+.options-popup-overlay .apply-button {
+    position: relative;
+    overflow: hidden;
+    padding: 0.55rem 1rem;
+    background: var(--button-primary-bg);
+    color: var(--button-primary-text);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+}
+
+.options-popup-overlay .preset-button:hover,
+.options-popup-overlay .apply-button:hover {
+    background: var(--button-primary-hover);
+}
+
+.options-popup-overlay .transport-checkboxes,
+.options-popup-overlay .dimension-checkboxes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+}
+
+.options-popup-overlay .checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 8px;
+    transition: background-color 0.2s;
+}
+
+.options-popup-overlay .checkbox-label:hover {
+    background: var(--background-secondary);
+}
+
+.options-popup-overlay .checkbox-input {
+    display: none;
+}
+
+.options-popup-overlay .checkbox-custom {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    margin-right: 0.75rem;
+    position: relative;
+    transition: all 0.2s;
+    border: 1px solid var(--split);
+}
+
+.options-popup-overlay .checkbox-input:checked + .checkbox-custom {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.options-popup-overlay .checkbox-input:checked + .checkbox-custom::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    width: 5px;
+    height: 10px;
+    border: solid var(--md-sys-color-on-primary, white);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.options-popup-overlay .checkbox-text {
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.options-popup-overlay .current-settings {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--background-secondary);
+    border-radius: 10px;
+}
+
+.options-popup-overlay .current-settings p {
+    margin: 0.25rem 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.options-popup-overlay .popup-footer {
+    text-align: right;
+}
+
+@media (max-width: 480px) {
+    .options-popup-overlay .transport-checkboxes,
+    .options-popup-overlay .dimension-checkboxes {
+        grid-template-columns: 1fr;
+    }
+}
+
+:root[data-ui="modern"] .options-popup-overlay .options-popup {
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+    background: var(--md-sys-color-surface-container-high);
+    box-shadow: var(--md-sys-elevation-level4);
+}
+
+:root[data-ui="modern"] .options-popup-overlay .preset-button {
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    border: none;
+}
+
+:root[data-ui="modern"] .options-popup-overlay .apply-button {
+    border-radius: var(--md-sys-shape-corner-full);
+    padding-inline: 1.4rem;
+}
+
+:root[data-ui="modern"] .options-popup-overlay .checkbox-label {
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-low);
+}
+
+:root[data-ui="modern"] .options-popup-overlay .current-settings {
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container);
+}

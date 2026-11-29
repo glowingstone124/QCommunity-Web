@@ -1,5 +1,5 @@
 import { Vibrant } from "node-vibrant/browser";
-import { fetchAvatar } from "@/services/avatar.js";
+import { fetchAvatar } from "@/services/avatar.ts";
 
 type InputType = string | HTMLImageElement | ImageData;
 
@@ -8,7 +8,9 @@ export async function extractPalette(
     count: number = 5
 ): Promise<string[]> {
     try {
-        const palette = await Vibrant.from(input).getPalette();
+        const palette = await Vibrant.from(
+            input as Parameters<typeof Vibrant.from>[0]
+        ).getPalette();
         const colors: string[] = [];
 
         const swatches = [

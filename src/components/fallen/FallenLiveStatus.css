@@ -1,0 +1,47 @@
+.live-status { position: relative; z-index: 1; max-width: 1680px; margin: 0 auto; }
+.live-status .live-toolbar { min-height: 84px; padding: 1rem 1.3rem; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid #343638; border-bottom: 0; background: #111518; }
+.live-status .live-state, .live-status .countdown { display: flex; align-items: center; gap: .8rem; }
+.live-status .live-state strong, .live-status .live-state small, .live-status .countdown small { display: block; font: 700 .68rem/1.5 'SpaceMono', monospace; letter-spacing: .13em; }
+.live-status .live-state strong { color: #79d49c; }
+.live-status .live-state small, .live-status .countdown small { color: #858987; }
+.live-status .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #5fd18b; animation: live-pulse 1.6s ease-in-out infinite; }
+.live-status .live-dot.is-stale { background: #e7a052; animation: none; }
+.live-status .countdown { text-align: right; }
+.live-status .countdown strong { min-width: 11ch; color: #f0eee8; font: 500 clamp(1.2rem, 3vw, 2rem)/1 'SpaceMono', monospace; letter-spacing: .04em; }
+.live-status .stale-notice { margin: 0; padding: .8rem 1.3rem; border: 1px solid #6e4b26; background: #241a10; color: #e7ad70; font-size: .85rem; }
+.live-status .live-team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: #343638; border: 1px solid #343638; }
+.live-status .live-team { position: relative; min-width: 0; padding: clamp(1.2rem, 2.5vw, 2rem); background: #111518; border-top: 4px solid var(--team-accent); overflow: hidden; }
+.live-status .team-heading { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; min-height: 120px; }
+.live-status .team-heading h2 { margin: 0 0 .35rem; font-size: clamp(1.45rem, 2.4vw, 2.3rem); font-weight: 560; }
+.live-status .team-heading p { margin: 0; color: #8f9290; font-size: .84rem; }
+.live-status .team-score { flex: none; text-align: right; }
+.live-status .team-score strong { display: block; color: var(--team-accent); font: 500 clamp(2.5rem, 5vw, 4.8rem)/.9 'SpaceMono', monospace; letter-spacing: -.08em; }
+.live-status .team-score small { color: #7f8381; font: 700 .68rem 'SpaceMono', monospace; letter-spacing: .14em; }
+.live-status .roster-heading { position: relative; display: flex; justify-content: space-between; gap: 1rem; margin: 1.2rem 0 .65rem; padding-top: 1rem; border-top: 1px solid #303438; color: #8f9290; font: 700 .65rem/1.4 'SpaceMono', monospace; letter-spacing: .1em; }
+.live-status .player-list { position: relative; margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.live-status .player-list li { min-height: 42px; padding: 0 .7rem; display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: .65rem; background: #171b1e; color: #858886; }
+.live-status .player-list li.is-online { color: #efeee8; }
+.live-status .player-list small { color: #646866; font: 700 .58rem 'SpaceMono', monospace; letter-spacing: .08em; }
+.live-status .player-list .is-online small { color: #6fbc8b; }
+.live-status .player-state { width: 6px; height: 6px; border-radius: 50%; background: #535755; }
+.live-status .is-online .player-state { background: #5fd18b; }
+.live-status .empty-roster { position: relative; margin: 0; padding: 1.1rem .7rem; background: #171b1e; color: #6f7371; font-size: .85rem; }
+.live-status .live-team.is-eliminated { filter: saturate(.25); }
+.live-status .eliminated-mark { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6,8,9,.62); color: #e1725a; font: 700 clamp(1.2rem, 3vw, 2.1rem) 'SpaceMono', monospace; letter-spacing: .18em; transform: rotate(-8deg); pointer-events: none; }
+@keyframes live-pulse { 50% { opacity: .55; transform: scale(.82); } }
+@media (max-width: 1050px) {
+    .live-status .live-team-grid { grid-template-columns: 1fr; }
+    .live-status .team-heading { min-height: 0; }
+}
+@media (max-width: 580px) {
+    .live-status .live-toolbar { align-items: flex-start; }
+    .live-status .live-state { align-items: flex-start; }
+    .live-status .countdown { display: block; }
+    .live-status .countdown strong { margin-top: .3rem; font-size: 1.05rem; }
+    .live-status .team-heading { gap: .5rem; }
+    .live-status .team-score strong { font-size: 2.6rem; }
+    .live-status .roster-heading { font-size: .58rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .live-status .live-dot { animation: none; }
+}

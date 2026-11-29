@@ -1,0 +1,33 @@
+.misc-page {
+    --misc-border: color-mix(in srgb, var(--text-main) 14%, transparent);
+    --border-soft: var(--misc-border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: min(1340px, 100%);
+    min-height: calc(100dvh - var(--app-header-height, 0px));
+    margin-inline: auto;
+    background: var(--page-background);
+    color: var(--text-main);
+    padding: clamp(1.25rem, 3.5vw, 2.5rem) clamp(1.25rem, 4vw, 3rem) 4rem;
+    box-sizing: border-box;
+}
+
+:root[data-theme='dark'] .misc-page {
+    --misc-border: color-mix(in srgb, var(--dark-text-primary) 18%, transparent);
+}
+
+.misc-page .content {
+    min-height: 0;
+}
+
+@media (max-width: 760px) {
+    .misc-page {
+        padding: 1rem;
+    }
+}
+
+:root[data-ui='modern'] .misc-page {
+    background: var(--md-sys-color-surface);
+    --misc-border: color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+}

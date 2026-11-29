@@ -5,7 +5,7 @@ import {
     GROWTH_TRACK_IDS,
     normalizeGrowthProfile,
     trackProgressPercent,
-} from '../services/thuliumGrowth.js'
+} from '../services/thuliumGrowth.ts'
 
 describe('thuliumGrowth helpers', () => {
     it('computes bounded track progress percentages', () => {

@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const PREFS_PATH = path.join(__dirname, '../composables/useUiPreferences.js')
-const CARD_THEME_PATH = path.join(__dirname, '../composables/usePlayerCardTheme.js')
+const PREFS_PATH = path.join(__dirname, '../composables/useUiPreferences.ts')
+const CARD_THEME_PATH = path.join(__dirname, '../composables/usePlayerCardTheme.ts')
 
 async function loadModule(entryPath) {
 	const result = await build({

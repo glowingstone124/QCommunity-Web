@@ -1,0 +1,183 @@
+.terms-review-dialog {
+	width: min(880px, calc(100vw - 2rem));
+	max-height: min(92dvh, 920px);
+	margin: auto;
+	padding: 0;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	border: 1px solid var(--split);
+	background: var(--page-background);
+	color: var(--text-main);
+	box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+}
+
+.terms-review-dialog:modal {
+	overscroll-behavior: contain;
+}
+
+.terms-review-dialog::backdrop {
+	background: rgba(8, 12, 19, 0.76);
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+.terms-review-header {
+	padding: clamp(1rem, 3vw, 1.6rem);
+	border-bottom: 1px solid var(--split);
+}
+
+.terms-review-header h1 {
+	margin: 0;
+	color: var(--title-color);
+	font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.terms-review-header > p:last-child {
+	margin: 0.5rem 0 0;
+	color: var(--text-secondary);
+	line-height: 1.5;
+}
+
+.terms-review-content {
+	min-height: 0;
+	max-width: none;
+	margin: 0;
+	padding: 1rem clamp(1rem, 3vw, 1.6rem);
+	overflow: auto;
+	user-select: text;
+	line-height: 1.65;
+}
+
+.terms-review-loading {
+	min-height: 10rem;
+	display: grid;
+	place-items: center;
+	padding: 1rem;
+	color: var(--text-secondary);
+}
+
+.terms-review-content h1,
+.terms-review-content h2,
+.terms-review-content h3 {
+	color: var(--title-color);
+}
+
+.terms-review-content h2 {
+	margin-top: 1.6rem;
+	padding-top: 0.8rem;
+	border-top: 1px solid var(--split);
+}
+
+.terms-review-content p,
+.terms-review-content li {
+	line-height: 1.7;
+}
+
+.terms-review-footer {
+	padding: 0.9rem clamp(1rem, 3vw, 1.6rem) 1rem;
+	border-top: 1px solid var(--split);
+}
+
+.terms-review-hint {
+	margin: 0 0 0.75rem;
+	color: var(--text-secondary);
+	font-size: 0.88rem;
+}
+
+.terms-review-checkbox {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.65rem;
+	line-height: 1.5;
+	cursor: pointer;
+}
+
+.terms-review-checkbox input {
+	margin-top: 0.25rem;
+}
+
+.terms-review-error {
+	padding: 1rem;
+	color: var(--error-text);
+}
+
+.terms-review-error p {
+	margin-top: 0;
+}
+
+.terms-review-error button {
+	border: 1px solid var(--primary);
+	background: var(--background);
+	color: var(--text-main);
+	padding: 0.55rem 0.8rem;
+	cursor: pointer;
+}
+
+.terms-review-error-text {
+	margin: 0.6rem 0 0;
+	color: var(--error-text);
+	font-size: 0.88rem;
+}
+
+.terms-review-actions {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-top: 0.9rem;
+}
+
+.terms-review-actions button {
+	min-height: 2.6rem;
+	padding: 0.55rem 0.9rem;
+	font-weight: 720;
+	cursor: pointer;
+}
+
+.terms-logout-button {
+	border: 1px solid var(--split);
+	background: transparent;
+	color: var(--text-main);
+}
+
+.terms-accept-button {
+	border: 1px solid var(--primary);
+	background: var(--button-primary-bg);
+	color: var(--button-primary-text);
+}
+
+.terms-accept-button:disabled {
+	cursor: not-allowed;
+	opacity: 0.55;
+}
+
+/* Material Design 3 Dialog Specification */
+:root[data-ui="modern"] .terms-review-dialog {
+	border-radius: var(--md-sys-shape-corner-extra-large);
+	border: none;
+	background: var(--md-sys-color-surface-container-high);
+	box-shadow: var(--md-sys-elevation-level4);
+	overflow: hidden;
+}
+
+:root[data-ui="modern"] .terms-review-actions button,
+:root[data-ui="modern"] .terms-review-error button {
+	position: relative;
+	border-radius: var(--md-sys-shape-corner-full);
+	padding-inline: 1.25rem;
+	min-height: 44px;
+}
+
+:root[data-ui="modern"] .terms-logout-button {
+	border-color: var(--md-sys-color-outline);
+	background: transparent;
+}
+
+:root[data-ui="modern"] .terms-accept-button:not(:disabled) {
+	border-color: transparent;
+	background: var(--md-sys-color-primary);
+	color: var(--md-sys-color-on-primary);
+}
+
+:root[data-ui="modern"] .terms-review-checkbox input {
+	accent-color: var(--md-sys-color-primary);
+}

@@ -1,7 +1,6 @@
-import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { createComputed, createSignal, useSignal } from '../utils/signals.ts'
 
-interface UserData {
+export interface UserData {
     id?: string | number
     username?: string
     email?: string
@@ -9,45 +8,72 @@ interface UserData {
     [key: string]: unknown
 }
 
-export const useUserStore = defineStore('user', () => {
-    const token = ref<string | null>(localStorage.getItem('token'))
-    const user = ref<UserData | null>(null)
+function readInitialToken(): string | null {
+    if (typeof window === 'undefined') return null
+    try {
+        return localStorage.getItem('token')
+    } catch {
+        return null
+    }
+}
 
-    const isLoggedIn = computed(() => !!token.value)
+function readStoredUser(): UserData | null {
+    if (typeof window === 'undefined') return null
+    try {
+        const storedUser = localStorage.getItem('user')
+        return storedUser ? (JSON.parse(storedUser) as UserData) : null
+    } catch {
+        try {
+            localStorage.removeItem('user')
+        } catch {
+            // Ignore storage errors in restricted contexts.
+        }
+        return null
+    }
+}
 
-    function setToken(newToken: string | null) {
-        token.value = newToken
+export const userToken = createSignal<string | null>(readInitialToken())
+export const userDataSignal = createSignal<UserData | null>(null)
+export const userLoggedIn = createComputed<boolean>(() => Boolean(userToken.value), [userToken])
+
+export const userStoreActions = {
+    setToken(newToken: string | null): void {
+        userToken.value = newToken
+        if (typeof window === 'undefined') return
         if (newToken) {
             localStorage.setItem('token', newToken)
         } else {
             localStorage.removeItem('token')
         }
-    }
-
-    function setUser(userData: UserData | null) {
-        user.value = userData
-        if (userData) {
-            localStorage.setItem('user', JSON.stringify(userData))
+    },
+    setUser(nextUser: UserData | null): void {
+        userDataSignal.value = nextUser
+        if (typeof window === 'undefined') return
+        if (nextUser) {
+            localStorage.setItem('user', JSON.stringify(nextUser))
         } else {
             localStorage.removeItem('user')
         }
-    }
+    },
+    logout(): void {
+        userStoreActions.setToken(null)
+        userStoreActions.setUser(null)
+    },
+    init(): void {
+        userToken.value = readInitialToken()
+        userDataSignal.value = readStoredUser()
+    },
+}
 
-    function logout() {
-        setToken(null)
-        setUser(null)
-    }
+export function useUserStore() {
+    const token = useSignal(userToken)
+    const user = useSignal(userDataSignal)
+    const isLoggedIn = useSignal(userLoggedIn)
 
-    function init() {
-        const storedUser = localStorage.getItem('user')
-        if (storedUser) {
-            try {
-                user.value = JSON.parse(storedUser)
-            } catch {
-                localStorage.removeItem('user')
-            }
-        }
+    return {
+        token,
+        user,
+        isLoggedIn,
+        ...userStoreActions,
     }
-
-    return { token, user, isLoggedIn, setToken, setUser, logout, init }
-})
+}

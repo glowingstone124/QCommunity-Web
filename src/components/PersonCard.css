@@ -1,0 +1,140 @@
+.personal {
+    background: var(--card-background);
+    padding: 50px 50px;
+    border-radius: 30px;
+    font-family: 'Bahnschrift', sans-serif;
+    display: flex;
+    flex-direction: column;
+}
+
+.personal * {
+    transition: 0.3s all ease-in-out;
+}
+
+.personal .username {
+    font-size: 3.5rem;
+    margin-top: 0;
+    margin-bottom: 0;
+    font-weight: 800;
+    font-family: 'Inter', sans-serif;
+}
+
+.personal a {
+    background-color: var(--button-secondary-bg);
+    text-decoration: none;
+    border-radius: 15px;
+    color: var(--button-secondary-text);
+    border: 1px solid var(--button-secondary-border);
+    padding: 10px 15px;
+}
+
+.personal h1,
+.personal p {
+    color: var(--text-main);
+}
+
+.personal .link {
+    text-decoration: none;
+    background: var(--button-primary-bg);
+    margin-top: 20px;
+    padding: 30px 80px;
+    border-radius: 20px;
+    color: var(--button-primary-text);
+}
+
+.personal .link:hover {
+    background-color: var(--button-primary-hover) !important;
+    cursor: pointer;
+}
+
+.personal .login-container {
+    width: 300px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.personal input[type='text'],
+.personal input[type='password'] {
+    color: var(--text-main);
+    display: block;
+    width: 100%;
+    border: none;
+    border-bottom: 3px solid var(--primary);
+    padding: 2vh;
+    font-size: 16px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+    background-color: var(--background-secondary) !important;
+    transition: border-bottom 0.3s ease-in-out;
+}
+
+.personal input[type='text']:focus:not(:focus-visible),
+.personal input[type='password']:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.personal input[type='text']:focus,
+.personal input[type='password']:focus {
+    border-bottom: 4px solid var(--primary);
+}
+
+.personal input[type='text']:focus-visible,
+.personal input[type='password']:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.personal input[type='text']::placeholder,
+.personal input[type='password']::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+}
+
+.personal button {
+    width: 100%;
+    padding: 20px;
+    margin-top: 20px;
+    background-color: var(--button-primary-bg);
+    color: var(--button-primary-text);
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.personal button:hover {
+    background-color: var(--button-primary-hover);
+}
+
+@media (max-width: 480px) {
+    .personal {
+        padding: 20px 40px;
+        max-width: 90%;
+        margin: auto;
+    }
+
+    .personal .username {
+        font-size: 1.4rem;
+    }
+
+    .personal .link {
+        padding: 20px 20px;
+    }
+
+    .personal input {
+        max-width: 100%;
+        margin-top: 20px;
+    }
+
+    .personal .login-container {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+    }
+
+    .personal button {
+        max-width: 100%;
+    }
+}

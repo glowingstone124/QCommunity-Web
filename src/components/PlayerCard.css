@@ -1,0 +1,175 @@
+.player-info {
+    width: 100%;
+    display: grid;
+    gap: 1rem;
+    color: var(--text-main);
+    border: 1px solid var(--split);
+    border-radius: 8px;
+    background: var(--background);
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.player-info .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    border-bottom: 1px solid var(--split);
+    padding-bottom: 1rem;
+    min-width: 0;
+}
+
+.player-info .avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    border: 1px solid var(--split);
+    background: var(--background-secondary);
+    object-fit: cover;
+    flex: 0 0 auto;
+}
+
+.player-info .profile-title {
+    min-width: 0;
+    display: grid;
+    gap: 0.28rem;
+}
+
+.player-info .profile-title h2 {
+    margin: 0;
+    color: var(--title-color);
+    font-size: clamp(1.4rem, 2vw, 2rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.player-info .status-pill {
+    width: fit-content;
+    border: 1px solid var(--split);
+    border-radius: 999px;
+    padding: 0.25rem 0.58rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.player-info .status-online {
+    border-color: color-mix(in srgb, var(--success) 54%, var(--split));
+    color: var(--success-text);
+}
+
+.player-info .status-banned {
+    border-color: color-mix(in srgb, var(--error) 58%, var(--split));
+    color: var(--error-text);
+}
+
+.player-info .status-offline {
+    color: var(--text-secondary);
+}
+
+.player-info .content-grid {
+    display: grid;
+    grid-template-columns: minmax(326px, 340px) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+}
+
+.player-info .preview-panel,
+.player-info .detail-panel {
+    border: 1px solid var(--split);
+    border-radius: 8px;
+    background: var(--background);
+    min-width: 0;
+}
+
+.player-info .preview-panel {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 1rem;
+    overflow: hidden;
+}
+
+.player-info .preview-frame {
+    width: 294px;
+    height: 420px;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--background-secondary);
+}
+
+.player-info .detail-panel {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.player-info .section-heading h3 {
+    margin: 0 0 0.28rem;
+    color: var(--title-color);
+    font-size: 1.05rem;
+    line-height: 1.2;
+}
+
+.player-info .section-heading p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+    .player-info .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .player-info .preview-frame {
+        width: 252px;
+        height: 360px;
+    }
+
+    .player-info .preview-frame .wrapper {
+        transform: scale(0.36) !important;
+    }
+}
+
+@media (max-width: 520px) {
+    .player-info .profile-header {
+        align-items: flex-start;
+    }
+
+    .player-info .avatar {
+        width: 56px;
+        height: 56px;
+    }
+}
+
+:root[data-ui="modern"] .player-info {
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    border: none;
+    background: var(--md-sys-color-surface-container-low);
+    box-shadow: var(--md-sys-elevation-level1);
+}
+
+:root[data-ui="modern"] .player-info .preview-panel,
+:root[data-ui="modern"] .player-info .detail-panel {
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+}
+
+:root[data-ui="modern"] .player-info .preview-frame {
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-high);
+}
+
+:root[data-ui="modern"] .player-info .player-info-grid .ui-stat-card__value {
+    font-size: clamp(1.02rem, 1.35vw, 1.22rem);
+    line-height: 1.25;
+}
+
+:root[data-ui="modern"] .player-info .player-info-grid .ui-stat-card {
+    background: var(--md-sys-color-surface-container-low);
+}

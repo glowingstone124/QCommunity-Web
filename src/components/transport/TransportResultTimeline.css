@@ -1,0 +1,53 @@
+.transport-result-timeline {
+    overflow: auto;
+    max-height: 50vh;
+    padding: 0.5rem 0 4rem;
+}
+
+.transport-result-timeline .segment-group {
+    display: grid;
+}
+
+.transport-result-timeline .colored-segment {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    margin-block: -0.5px;
+    border-radius: 0;
+}
+
+.transport-result-timeline .color-block {
+    display: block;
+    width: 0.7rem;
+    min-width: 0.7rem;
+    height: 2rem;
+    margin-left: 1.05rem;
+    border-radius: 0;
+}
+
+.transport-result-timeline .line-name {
+    font-weight: 600;
+    margin: 0 0 0.2rem;
+}
+
+.transport-result-timeline .small-stations {
+    font-weight: 300;
+    padding: 0.2rem 0 0.35rem;
+}
+
+.transport-result-timeline .node-stations {
+    font-weight: 600;
+    font-size: 1.25rem;
+    vertical-align: middle;
+}
+
+.transport-result-timeline .concentric-circle-mask {
+    width: 1.8rem;
+    height: 1.8rem;
+    min-width: 1.8rem;
+    background-color: var(--background);
+    border-radius: 50%;
+    border: 0.4rem solid var(--primary);
+    z-index: 1;
+}

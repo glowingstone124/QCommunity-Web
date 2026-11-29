@@ -1,0 +1,46 @@
+.online-player-card {
+    background-color: var(--card-background);
+    border-radius: 10px;
+    padding: 20px;
+    margin: auto;
+    text-align: left;
+    transition: background-color 0.2s var(--ease-out);
+    width: 100%;
+    border: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.online-player-card:hover {
+    background-color: var(--background-secondary);
+}
+
+.online-player-card .info {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.online-player-card .avatar {
+    width: 70px;
+    height: 70px;
+    margin: 0 10px;
+    border-radius: 50%;
+    border: 2px solid var(--split);
+    object-fit: cover;
+    transition: transform 0.3s var(--ease-out);
+}
+
+.online-player-card .name {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.online-player-card .details {
+    margin-top: 0.75rem;
+}
+
+.online-player-card p {
+    font-family: 'Bahnschrift', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}

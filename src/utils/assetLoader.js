@@ -120,6 +120,9 @@ async function loadStaticAsset(asset, onProgress) {
 	await fetchArrayBuffer(asset.url, onProgress)
 }
 
+/**
+ * @param {(percent: number) => void} [onProgress]
+ */
 export async function loadCoreAssets(onProgress = () => {}) {
 	const assetProgress = new Array(CORE_ASSETS.length).fill(0)
 

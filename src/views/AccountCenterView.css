@@ -10,7 +10,7 @@
 	--nav-bg: var(--background);
 }
 
-:global(:root[data-theme='dark'] .account) {
+:root[data-theme='dark'] .account {
 	--account-bg: var(--page-background);
 	--surface-soft: color-mix(in srgb, var(--dark-text-primary) 7%, transparent);
 	--border-soft: color-mix(in srgb, var(--dark-text-primary) 18%, transparent);
@@ -34,7 +34,7 @@
 	animation: account-page-in 300ms var(--ease-out) both;
 }
 
-.content {
+.account .content {
 	min-width: 0;
 	min-height: 0;
 	position: relative;
@@ -45,15 +45,15 @@
 	border-radius: 0;
 }
 
-.content.personalization-layout {
+.account .content.personalization-layout {
 	overflow: hidden;
 }
 
-.content.immersive :deep(.panel) {
+.account .content.immersive .panel {
 	background: var(--glass-soft);
 }
 
-.panel-full {
+.account .panel-full {
 	min-height: 100%;
 	padding: 1rem;
 	background: var(--glass-strong);
@@ -66,20 +66,20 @@
 	box-sizing: border-box;
 }
 
-.content.personalization-layout .panel-full {
+.account .content.personalization-layout .panel-full {
 	display: block;
 	height: 100%;
 	min-height: 0;
 	overflow: hidden;
 }
 
-.overview-stack {
+.account .overview-stack {
 	display: grid;
 	gap: 1rem;
 	padding: 1rem 1rem 0;
 }
 
-.ta-panel-center {
+.account .ta-panel-center {
 	display: flex;
 	flex: 1;
 	align-items: center;
@@ -91,73 +91,61 @@
 
 @media (min-width: 1600px) {
 	.account {
-		grid-template-columns: 296px minmax(0, 1400px);
-		justify-content: center;
+ grid-template-columns: 296px minmax(0, 1400px);
+ justify-content: center;
 	}
 }
 
 @media (max-width: 960px) {
 	.account {
-		grid-template-columns: minmax(0, 1fr);
-		padding: 0.85rem;
-		height: 100%;
-		overflow: auto;
+ grid-template-columns: minmax(0, 1fr);
+ padding: 0.85rem;
+ height: 100%;
+ overflow: auto;
 	}
 
-	.account > :deep(*) {
-		min-width: 0;
+	.account > * {
+ min-width: 0;
 	}
 
-	.content {
-		border-radius: 0;
+	.account .content {
+ border-radius: 0;
 	}
 
-	.content.personalization-layout {
-		overflow: visible;
+	.account .content.personalization-layout {
+ overflow: visible;
 	}
 
-	.panel-full,
-	.content.personalization-layout .panel-full {
-		height: auto;
-		min-height: 0;
-		overflow: visible;
-		max-width: none;
+	.account .panel-full, .account .content.personalization-layout .panel-full {
+ height: auto;
+ min-height: 0;
+ overflow: visible;
+ max-width: none;
 	}
 }
 
 @media (max-width: 640px) {
 	.account {
-		padding: 0.75rem;
-		gap: 0.75rem;
+ padding: 0.75rem;
+ gap: 0.75rem;
 	}
 
-	.content {
-		overflow: visible;
+	.account .content {
+ overflow: visible;
 	}
 
-	.panel-full {
-		padding: 0;
+	.account .panel-full {
+ padding: 0;
 	}
 }
 
-.slide-in-enter-active {
-	transition:
-		opacity 320ms var(--ease-out),
-		transform 360ms var(--ease-out);
+/* Each settings tab mounts alone inside .content, so a mount animation replaces the old slide-in transition. */
+.account .content > * {
+	animation: account-panel-in 320ms var(--ease-out);
 }
 
-.slide-in-enter-from {
-	opacity: 0;
-	transform: translateY(14px);
-}
-
-.slide-in-enter-to {
-	opacity: 1;
-	transform: translateX(0);
-}
-
-.slide-in-leave-active {
-	display: none;
+@keyframes account-panel-in {
+	from { opacity: 0; transform: translateY(14px); }
 }
 
 @keyframes account-page-in {
@@ -167,40 +155,37 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.account { animation: none; }
-	.slide-in-enter-active { transition: none; }
-	.slide-in-enter-from { opacity: 1; transform: none; }
+	.account .content > * { animation: none; }
 }
 
-/* Material Design 3 Account Workspace */
-:global(:root[data-ui="modern"] .account) {
+:root[data-ui="modern"] .account {
 	background: var(--md-sys-color-surface);
 	gap: 1.25rem;
 	padding: 1.25rem;
 }
 
-:global(:root[data-ui="modern"] .account .content) {
+:root[data-ui="modern"] .account .content {
 	border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 40%, transparent);
 	border-radius: var(--md-sys-shape-corner-extra-large);
 	background: var(--md-sys-color-surface-container-low);
 	box-shadow: var(--md-sys-elevation-level1);
 }
 
-:global(:root[data-ui="modern"] .account .panel-full),
-:global(:root[data-ui="modern"] .account .content.immersive .panel) {
+:root[data-ui="modern"] .account .panel-full, :root[data-ui="modern"] .account .content.immersive .panel {
 	background: transparent;
 }
 
-:global(:root[data-ui="modern"] .account .panel-full) {
+:root[data-ui="modern"] .account .panel-full {
 	padding: 1.5rem;
 }
 
 @media (max-width: 960px) {
-	:global(:root[data-ui="modern"] .account) {
-		padding: 0.9rem;
-		gap: 0.9rem;
+	:root[data-ui="modern"] .account {
+ padding: 0.9rem;
+ gap: 0.9rem;
 	}
 
-	:global(:root[data-ui="modern"] .account .content) {
-		border-radius: var(--md-sys-shape-corner-large);
+	:root[data-ui="modern"] .account .content {
+ border-radius: var(--md-sys-shape-corner-large);
 	}
 }

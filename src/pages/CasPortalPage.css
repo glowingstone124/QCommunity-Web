@@ -1,0 +1,258 @@
+.login-wrapper {
+    position: relative;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 580px) minmax(380px, 480px);
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding: clamp(1rem, 5vw, 4rem);
+    background: var(--page-background);
+    overflow: hidden;
+    box-sizing: border-box;
+    justify-content: center;
+}
+
+.login-wrapper .login-copy,
+.login-wrapper .login-container {
+    position: relative;
+    z-index: 1;
+}
+
+.login-wrapper .login-copy {
+    max-width: 580px;
+    align-self: center;
+}
+
+.login-wrapper .login-copy h1 {
+    margin: 0;
+    color: var(--title-color);
+    font-size: clamp(2.6rem, 8vw, 6.4rem);
+    font-weight: 420;
+    line-height: 1.02;
+}
+
+.login-wrapper .login-copy p {
+    max-width: 560px;
+    margin: 1rem 0 0;
+    color: var(--text-secondary);
+    font-size: clamp(1rem, 2.4vw, 1.45rem);
+    line-height: 1.55;
+}
+
+.login-wrapper .login-container {
+    background: color-mix(in srgb, var(--background) 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text-main) 14%, transparent);
+    padding: 1.5rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.login-wrapper .header {
+    text-align: left;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--text-main) 14%, transparent);
+    margin-bottom: 1rem;
+}
+
+.login-wrapper .header h2 {
+    color: var(--title-color);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.login-wrapper .header p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin: 0.35rem 0 0;
+    line-height: 1.5;
+}
+
+.login-wrapper .sso-service-badge {
+    margin-bottom: 1.15rem;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    background: color-mix(in srgb, var(--primary) 8%, var(--background-secondary));
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.login-wrapper .sso-badge-header {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.login-wrapper .sso-badge-icon {
+    width: 15px;
+    height: 15px;
+    fill: var(--primary);
+    flex-shrink: 0;
+}
+
+.login-wrapper .sso-badge-url {
+    font-family: monospace;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--primary);
+    word-break: break-all;
+}
+
+.login-wrapper form {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.login-wrapper .input-group {
+    display: flex;
+    align-items: center;
+    border: 1px solid color-mix(in srgb, var(--text-main) 14%, transparent);
+    background: var(--background-secondary);
+    padding: 0 1rem;
+    min-height: 52px;
+    transition: border-color 0.18s var(--ease-out);
+}
+
+.login-wrapper .input-group:focus-within {
+    border-color: var(--primary);
+}
+
+.login-wrapper .input-icon {
+    width: 21px;
+    height: 21px;
+    fill: var(--primary);
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+}
+
+.login-wrapper .input-group input {
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    flex: 1;
+    min-width: 0;
+    padding: 0.95rem 0;
+    font-size: 1rem;
+}
+
+.login-wrapper .input-group input:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.login-wrapper .input-group input::placeholder {
+    color: var(--text-secondary);
+}
+
+.login-wrapper button:not(.ui-btn) {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.95rem 1.25rem;
+    background: var(--button-primary-bg);
+    color: var(--button-primary-text);
+    border: none;
+    border-radius: var(--ui-radius-sm, 0);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease-out);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-wrapper button:not(.ui-btn):hover:not(:disabled) {
+    background: var(--button-primary-hover);
+}
+
+.login-wrapper button:not(.ui-btn):disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.login-wrapper .register-hint {
+    margin: 0.75rem 0 0;
+    text-align: left;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.login-wrapper .register-hint a {
+    color: var(--primary);
+    text-decoration: underline;
+    margin-left: 0.25rem;
+}
+
+@media (max-width: 980px) {
+    .login-wrapper {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        align-content: center;
+        padding: 1.5rem;
+    }
+
+    .login-wrapper .login-copy {
+        text-align: center;
+    }
+
+    .login-wrapper .login-copy p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .login-wrapper .login-container {
+        max-width: 480px;
+        margin: 0 auto;
+    }
+}
+
+:root[data-ui="modern"] .login-wrapper .login-container {
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 92%, transparent);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: var(--md-sys-elevation-level3);
+    padding: 2rem;
+}
+
+:root[data-ui="modern"] .login-wrapper .sso-service-badge {
+    border-radius: var(--md-sys-shape-corner-large);
+    border-color: transparent;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+:root[data-ui="modern"] .login-wrapper .sso-badge-url,
+:root[data-ui="modern"] .login-wrapper .sso-badge-header {
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+:root[data-ui="modern"] .login-wrapper .sso-badge-icon {
+    fill: var(--md-sys-color-on-secondary-container);
+}
+
+:root[data-ui="modern"] .login-wrapper .input-group {
+    border-radius: var(--md-sys-shape-corner-medium);
+    border: 1px solid var(--md-sys-color-outline);
+    background: var(--md-sys-color-surface-container-lowest);
+}
+
+:root[data-ui="modern"] .login-wrapper .input-group:focus-within {
+    border-color: var(--md-sys-color-primary);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+}
+
+:root[data-ui="modern"] .login-wrapper .input-group input,
+:root[data-ui="modern"] .login-wrapper .input-group input:focus {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    min-block-size: auto;
+}
+
+:root[data-ui="modern"] .login-wrapper button {
+    border-radius: var(--md-sys-shape-corner-full);
+}

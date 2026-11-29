@@ -2,9 +2,11 @@
 
 ## Project Setup
 
+Use Node.js 24 or newer and npm.
+
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Start development server
 npm run dev
@@ -34,12 +36,12 @@ npm run format
 ### Conventions
 
 - **JavaScript/TypeScript**: 4-space indentation, single quotes, no semicolons
-- **Vue components**: PascalCase filenames, `<script setup>` preferred
-- **CSS**: BEM-like naming, scoped styles in components
+- **React components** use PascalCase filenames and typed function components in `.tsx`
+- **CSS** uses BEM-like names and page or component selectors
 
-## State Management (Pinia)
+## State Management
 
-Stores are located in `src/stores/`:
+Use component state for local interactions and TanStack Query for cached leaderboard requests. The shared client stores live in `src/stores/`.
 
 | Store | File | Purpose |
 |-------|------|---------|
@@ -62,9 +64,23 @@ const result = await post('/api/endpoint', { key: 'value' })
 ```
 
 The instance automatically:
-- Injects the ****** from localStorage
+- Injects the bearer token from localStorage
 - Redirects to `/login` on 401 responses
 - Times out after 10 seconds
+
+## Verification
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run test:auth
+npm run test:transport
+npm run test:card-theme
+```
+
+The Playwright suites run against the production build with mocked QAPI responses.
 
 ## Commit Convention
 
@@ -85,13 +101,14 @@ chore: build process or tool changes
 ```
 src/
 ├── assets/       Static assets and global CSS
-├── components/   Reusable Vue components
-├── composables/  Vue composable hooks
+├── components/   Reusable React components
+├── composables/  React hooks
 ├── data/         Static data definitions
 ├── locales/      i18n translation files
-├── router/       Vue Router configuration
+├── router/       React Router configuration
 ├── services/     API service modules
-├── stores/       Pinia state management
+├── stores/       Shared client state
 ├── utils/        Utility functions
-└── views/        Page-level Vue components
+├── pages/        Route components
+└── views/        Shared page styles and transport planner logic
 ```

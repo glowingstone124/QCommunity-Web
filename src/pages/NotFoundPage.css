@@ -1,0 +1,37 @@
+.not-found {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100dvh - var(--app-header-height));
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem;
+    background: var(--page-background, var(--background));
+}
+
+.not-found h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 8vw, 5.5rem);
+    line-height: 1;
+}
+
+.not-found .description {
+    max-width: 34rem;
+    margin: 1.25rem auto 1.75rem;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+}
+
+:root[data-ui="modern"] .not-found {
+    background: var(--md-sys-color-surface);
+}
+
+:root[data-ui="modern"] .not-found h1 {
+    color: var(--md-sys-color-on-surface);
+    text-wrap: balance;
+}
+
+:root[data-ui="modern"] .not-found .description {
+    color: var(--md-sys-color-on-surface-variant);
+    text-wrap: pretty;
+}

@@ -1,0 +1,9 @@
+.cas-login {
+    min-height: 60vh;
+    display: grid;
+    place-content: center;
+    gap: 1rem;
+    padding: 2rem;
+    color: var(--text-main);
+    text-align: center;
+}

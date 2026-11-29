@@ -10,7 +10,7 @@
 	align-content: start;
 }
 
-.query-shell {
+.query-page .query-shell {
 	width: 100%;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -18,8 +18,7 @@
 	align-items: start;
 }
 
-.query-panel,
-.result-panel {
+.query-page .query-panel, .query-page .result-panel {
 	background: var(--background);
 	border: 1px solid var(--split);
 	border-radius: 8px;
@@ -27,41 +26,41 @@
 	box-sizing: border-box;
 }
 
-.query-panel {
+.query-page .query-panel {
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;
 }
 
-.panel-heading h1 {
+.query-page .panel-heading h1 {
 	margin: 0 0 0.45rem;
 	color: var(--title-color);
 	font-size: 1.7rem;
 	line-height: 1.2;
 }
 
-.panel-heading p {
+.query-page .panel-heading p {
 	margin: 0;
 	color: var(--text-secondary);
 	line-height: 1.55;
 }
 
-.search-form {
+.query-page .search-form {
 	display: grid;
 	gap: 0.75rem;
 }
 
-.search-field {
+.query-page .search-field {
 	display: grid;
 	gap: 0.45rem;
 }
 
-.search-field span {
+.query-page .search-field span {
 	color: var(--text-secondary);
 	font-size: 0.9rem;
 }
 
-.search-field input {
+.query-page .search-field input {
 	width: 100%;
 	box-sizing: border-box;
 	border: 1px solid var(--split);
@@ -72,15 +71,15 @@
 	font-size: 1rem;
 }
 
-.search-field input:focus {
+.query-page .search-field input:focus {
 	border-color: var(--primary);
 }
 
-.search-field input:focus:not(:focus-visible) {
+.query-page .search-field input:focus:not(:focus-visible) {
 	outline: none;
 }
 
-.search-btn {
+.query-page .search-btn {
 	border: 1px solid var(--primary);
 	border-radius: 6px;
 	background: var(--button-primary-bg);
@@ -90,22 +89,22 @@
 	cursor: pointer;
 }
 
-.search-btn:hover:not(:disabled) {
+.query-page .search-btn:hover:not(:disabled) {
 	background: var(--button-primary-hover);
 }
 
-.search-btn:disabled {
+.query-page .search-btn:disabled {
 	cursor: not-allowed;
 	opacity: 0.56;
 }
 
-.helper-grid {
+.query-page .helper-grid {
 	display: grid;
 	gap: 0.55rem;
 	margin-top: auto;
 }
 
-.helper-item {
+.query-page .helper-item {
 	border: 1px solid var(--split);
 	border-radius: 6px;
 	padding: 0.75rem 0.85rem;
@@ -113,18 +112,18 @@
 	gap: 0.2rem;
 }
 
-.helper-item strong {
+.query-page .helper-item strong {
 	color: var(--text-main);
 	font-size: 0.95rem;
 }
 
-.helper-item span {
+.query-page .helper-item span {
 	color: var(--text-secondary);
 	font-size: 0.86rem;
 	line-height: 1.45;
 }
 
-.result-panel {
+.query-page .result-panel {
 	min-width: 0;
 	min-height: 0;
 	display: flex;
@@ -133,13 +132,12 @@
 	overflow: auto;
 }
 
-.result-panel :deep(.player-info) {
+.query-page .result-panel .player-info {
 	width: 100%;
 	margin: 0;
 }
 
-.empty-state,
-.affiliated-result {
+.query-page .empty-state, .query-page .affiliated-result {
 	width: min(520px, 100%);
 	border: 1px solid var(--split);
 	border-radius: 8px;
@@ -147,30 +145,28 @@
 	box-sizing: border-box;
 }
 
-.empty-state h2,
-.result-heading h2 {
+.query-page .empty-state h2, .query-page .result-heading h2 {
 	margin: 0 0 0.45rem;
 	color: var(--title-color);
 	font-size: 1.25rem;
 }
 
-.empty-state p,
-.result-heading p {
+.query-page .empty-state p, .query-page .result-heading p {
 	margin: 0;
 	color: var(--text-secondary);
 	line-height: 1.55;
 }
 
-.empty-state.error h2 {
+.query-page .empty-state.error h2 {
 	color: var(--error-text);
 }
 
-.affiliated-result {
+.query-page .affiliated-result {
 	display: grid;
 	gap: 1rem;
 }
 
-.result-label {
+.query-page .result-label {
 	width: fit-content;
 	border: 1px solid var(--primary);
 	border-radius: 4px;
@@ -180,7 +176,7 @@
 	font-weight: 700;
 }
 
-.affiliated-row {
+.query-page .affiliated-row {
 	display: flex;
 	justify-content: space-between;
 	gap: 1rem;
@@ -189,52 +185,49 @@
 	color: var(--text-secondary);
 }
 
-.affiliated-row strong {
+.query-page .affiliated-row strong {
 	color: var(--text-main);
 	word-break: break-word;
 }
 
 @media (max-width: 900px) {
-	.query-shell {
-		grid-template-columns: 1fr;
-		min-height: auto;
+	.query-page .query-shell {
+ grid-template-columns: 1fr;
+ min-height: auto;
 	}
 
-	.result-panel {
-		min-height: 420px;
+	.query-page .result-panel {
+ min-height: 420px;
 	}
 }
 
 @media (max-width: 640px) {
 	.query-page {
-		padding: 0.75rem;
+ padding: 0.75rem;
 	}
 
-	.query-panel,
-	.result-panel {
-		padding: 1rem;
+	.query-page .query-panel, .query-page .result-panel {
+ padding: 1rem;
 	}
 
-	.result-panel {
-		align-items: stretch;
-		min-height: 0;
+	.query-page .result-panel {
+ align-items: stretch;
+ min-height: 0;
 	}
 }
 
-/* Material Design 3 Query Workspace */
-:global(:root[data-ui="modern"] .query-page) {
+:root[data-ui="modern"] .query-page {
 	background: var(--md-sys-color-surface);
 }
 
-:global(:root[data-ui="modern"] .query-page .query-panel),
-:global(:root[data-ui="modern"] .query-page .result-panel) {
+:root[data-ui="modern"] .query-page .query-panel, :root[data-ui="modern"] .query-page .result-panel {
 	border: none;
 	border-radius: var(--md-sys-shape-corner-extra-large);
 	background: var(--md-sys-color-surface-container-low);
 	box-shadow: var(--md-sys-elevation-level1);
 }
 
-:global(:root[data-ui="modern"] .query-page .result-label) {
+:root[data-ui="modern"] .query-page .result-label {
 	border-radius: var(--md-sys-shape-corner-full);
 	border-color: transparent;
 	background: var(--md-sys-color-secondary-container);
@@ -242,14 +235,14 @@
 	padding: 0.25rem 0.7rem;
 }
 
-:global(:root[data-ui="modern"] .query-page .search-field input) {
+:root[data-ui="modern"] .query-page .search-field input {
 	border-radius: var(--md-sys-shape-corner-medium);
 	background: var(--md-sys-color-surface-container-highest);
 	border-color: color-mix(in srgb, var(--md-sys-color-outline) 45%, transparent);
 	padding: 0.85rem 1rem;
 }
 
-:global(:root[data-ui="modern"] .query-page .search-btn) {
+:root[data-ui="modern"] .query-page .search-btn {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
@@ -262,14 +255,13 @@
 	color: var(--md-sys-color-on-primary);
 }
 
-:global(:root[data-ui="modern"] .query-page .empty-state),
-:global(:root[data-ui="modern"] .query-page .affiliated-result) {
+:root[data-ui="modern"] .query-page .empty-state, :root[data-ui="modern"] .query-page .affiliated-result {
 	border-radius: var(--md-sys-shape-corner-large);
 	background: var(--md-sys-color-surface-container);
 	border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
 }
 
-:global(:root[data-ui="modern"] .query-page .empty-state--loading) {
+:root[data-ui="modern"] .query-page .empty-state--loading {
 	display: grid;
 	justify-items: center;
 	text-align: center;

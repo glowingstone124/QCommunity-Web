@@ -1,0 +1,74 @@
+.home-hero-section {
+    display: grid;
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+.home-hero-section .hero-copy {
+    padding: clamp(1.6rem, 3vw, 2.4rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.home-hero-section .hero-title {
+    margin: 0;
+    font-size: clamp(2.6rem, 7vw, 4.2rem);
+    font-weight: 600;
+    color: var(--title-color);
+    font-family: 'Bahnschrift', 'Inter', sans-serif;
+}
+
+.home-hero-section .hero-sub {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 36rem;
+}
+
+.home-hero-section .hero-actions {
+    display: flex;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.home-hero-section .action {
+    text-decoration: none;
+    padding: 0.85rem 1.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.home-hero-section .action.primary {
+    background: var(--button-primary-bg);
+    color: var(--button-primary-text);
+}
+
+.home-hero-section .action.primary:hover {
+    background: var(--button-primary-hover);
+}
+
+.home-hero-section .action.ghost {
+    background: transparent;
+    color: var(--text-main);
+    border-color: var(--split);
+}
+
+.home-hero-section .action.ghost:hover {
+    background: var(--button-secondary-hover);
+}
+
+@media (max-width: 900px) {
+    .home-hero-section {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .home-hero-section .hero-copy {
+        border-radius: 22px;
+    }
+}

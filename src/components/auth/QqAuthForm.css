@@ -1,0 +1,31 @@
+.qq-auth {
+    display: grid;
+    gap: 1rem;
+}
+
+.qq-auth label {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--text-main);
+}
+
+.qq-auth input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.9rem;
+    border: 1px solid var(--split);
+    background: var(--background-secondary);
+    color: var(--text-main);
+    font: inherit;
+}
+
+.qq-auth .qq-challenge {
+    padding: 1rem;
+    background: var(--background-secondary);
+}
+
+.qq-auth code {
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+    user-select: text;
+}

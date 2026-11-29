@@ -17,12 +17,12 @@
 	box-sizing: border-box;
 }
 
-:global(:root[data-theme='dark'] .advancement-page) {
+:root[data-theme='dark'] .advancement-page {
 	--advancement-border: color-mix(in srgb, var(--dark-text-primary) 18%, transparent);
 	--advancement-soft: color-mix(in srgb, var(--dark-text-primary) 7%, transparent);
 }
 
-.toolbar {
+.advancement-page .toolbar {
 	display: flex;
 	align-items: flex-end;
 	justify-content: space-between;
@@ -30,12 +30,12 @@
 	gap: 1rem 1.25rem;
 }
 
-.toolbar :deep(.ui-search) {
+.advancement-page .toolbar .ui-search {
 	flex: 1 1 280px;
 	max-width: 440px;
 }
 
-.achievement-layout {
+.advancement-page .achievement-layout {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 1.25rem;
@@ -43,18 +43,18 @@
 	min-height: 0;
 }
 
-.achievement-layout--single {
+.advancement-page .achievement-layout--single {
 	grid-template-columns: minmax(0, 1fr);
 }
 
-.achievement-section {
+.advancement-page .achievement-section {
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
 	min-width: 0;
 }
 
-.section-head {
+.advancement-page .section-head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -64,56 +64,55 @@
 	padding: 0.75rem 0.95rem;
 }
 
-.section-head h2 {
+.advancement-page .section-head h2 {
 	margin: 0;
 	font-size: 1.05rem;
 	line-height: 1.2;
 	color: var(--title-color);
 }
 
-.section-head span {
+.advancement-page .section-head span {
 	color: var(--text-secondary);
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
 
-.card-grid {
+.advancement-page .card-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
 	gap: 0.7rem;
 }
 
 @media (max-width: 1080px) {
-	.achievement-layout {
-		grid-template-columns: 1fr;
+	.advancement-page .achievement-layout {
+ grid-template-columns: 1fr;
 	}
 }
 
 @media (max-width: 640px) {
 	.advancement-page {
-		padding: 1rem;
+ padding: 1rem;
 	}
 
-	.toolbar :deep(.ui-search) {
-		max-width: none;
+	.advancement-page .toolbar .ui-search {
+ max-width: none;
 	}
 }
 
-/* Material Design 3 Advancements Workspace */
-:global(:root[data-ui="modern"] .advancement-page) {
+:root[data-ui="modern"] .advancement-page {
 	--advancement-surface: var(--md-sys-color-surface-container-low);
 	--advancement-soft: var(--md-sys-color-surface-container);
 	--advancement-border: color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
 	background: var(--md-sys-color-surface);
 }
 
-:global(:root[data-ui="modern"] .advancement-page .section-head) {
+:root[data-ui="modern"] .advancement-page .section-head {
 	border-radius: var(--md-sys-shape-corner-large);
 	border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
 	background: var(--md-sys-color-surface-container-low);
 }
 
-:global(:root[data-ui="modern"] .advancement-page .section-head span) {
+:root[data-ui="modern"] .advancement-page .section-head span {
 	display: inline-flex;
 	align-items: center;
 	min-height: 26px;

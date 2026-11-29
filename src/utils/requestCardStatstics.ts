@@ -1,3 +1,3 @@
-export function getQueryResult(query: string): any {
+export function getQueryResult(_query: string): any {
 
 }

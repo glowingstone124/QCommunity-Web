@@ -1,0 +1,167 @@
+.thulium-growth-card {
+    background: var(--glass-strong);
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.thulium-growth-card .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.thulium-growth-card .panel-title {
+    font-size: 1.35rem;
+    margin: 0;
+    color: var(--title-color);
+    line-height: 1.2;
+}
+
+.thulium-growth-card .panel-sub {
+    margin: 0.25rem 0 0;
+    color: var(--text-secondary);
+}
+
+.thulium-growth-card .pill {
+    padding: 0.35rem 0.65rem;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-soft);
+    color: var(--text-main);
+    font-size: 0.86rem;
+    white-space: nowrap;
+}
+
+.thulium-growth-card .growth-season-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.thulium-growth-card .pill-tonal {
+    background: color-mix(in srgb, var(--primary-color, #0b57d0) 14%, transparent);
+    color: var(--primary-color, #0b57d0);
+}
+
+.thulium-growth-card .growth-tracks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.thulium-growth-card .growth-track-item {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--text-main) 14%, transparent);
+    background: var(--background);
+}
+
+.thulium-growth-card .growth-track-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.thulium-growth-card .growth-track-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 700;
+    color: var(--title-color);
+}
+
+.thulium-growth-card .growth-track-icon {
+    font-size: 1.1rem;
+    color: var(--primary-color, #0b57d0);
+}
+
+.thulium-growth-card .growth-track-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.thulium-growth-card .growth-level-chip,
+.thulium-growth-card .growth-legacy-chip {
+    padding: 0.14rem 0.5rem;
+    font: 700 0.76rem var(--font-mono, monospace);
+    font-variant-numeric: tabular-nums;
+}
+
+.thulium-growth-card .growth-level-chip {
+    background: color-mix(in srgb, var(--primary-color, #0b57d0) 14%, transparent);
+    color: var(--primary-color, #0b57d0);
+}
+
+.thulium-growth-card .growth-legacy-chip {
+    background: color-mix(in srgb, var(--text-main) 10%, transparent);
+    color: var(--text-secondary);
+}
+
+.thulium-growth-card .growth-progress-track {
+    height: 6px;
+    background: color-mix(in srgb, var(--text-main) 14%, transparent);
+    overflow: hidden;
+}
+
+.thulium-growth-card .growth-progress-fill {
+    height: 100%;
+    background: var(--primary-color, #0b57d0);
+}
+
+.thulium-growth-card .growth-track-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.thulium-growth-card .growth-inherited-text {
+    color: var(--primary-color, #0b57d0);
+}
+
+.thulium-growth-card .growth-summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding-top: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+    .thulium-growth-card .growth-tracks-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+:root[data-ui="modern"] .thulium-growth-card .growth-track-item {
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container-high);
+}
+
+:root[data-ui="modern"] .thulium-growth-card .growth-level-chip {
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+}
+
+:root[data-ui="modern"] .thulium-growth-card .growth-legacy-chip {
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}

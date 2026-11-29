@@ -1,0 +1,211 @@
+.ta-upgrade-card {
+    border: 1px solid var(--border-soft, var(--split));
+    background: var(--surface-soft, transparent);
+    padding: 1.15rem;
+    display: grid;
+    gap: 0.9rem;
+}
+
+.ta-upgrade-card .ta-upgrade-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.ta-upgrade-card .ta-badge {
+    display: inline-block;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.16rem 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.ta-upgrade-card .ta-title {
+    margin: 0;
+    color: var(--title-color, var(--text-main));
+    font-size: 1.15rem;
+}
+
+.ta-upgrade-card .ta-progress-pill {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.92rem;
+}
+
+.ta-upgrade-card .ta-description {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.ta-upgrade-card .ta-progress-block {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.ta-upgrade-card .ta-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.ta-upgrade-card .ta-progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--border-soft, var(--split));
+    overflow: hidden;
+}
+
+.ta-upgrade-card .ta-progress-fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width 240ms ease;
+}
+
+.ta-upgrade-card .ta-progress-hint {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+}
+
+.ta-upgrade-card .ta-progress-hint.is-ready {
+    color: var(--success-text);
+}
+
+.ta-upgrade-card .ta-field {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.ta-upgrade-card .ta-field-label {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+.ta-upgrade-card .ta-input-row {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.ta-upgrade-card .ta-input {
+    flex: 1 1 220px;
+    min-width: 0;
+    border: 1px solid var(--border-soft, var(--split));
+    background: var(--background);
+    color: var(--text-main);
+    padding: 0.68rem 0.85rem;
+    font-size: 0.95rem;
+}
+
+.ta-upgrade-card .ta-input:focus {
+    border-color: var(--primary);
+}
+
+.ta-upgrade-card .ta-input:focus:not(:focus-visible) {
+    outline: none;
+}
+
+:root:not([data-ui="modern"]) .account .ta-submit-btn,
+:root:not([data-ui="modern"]) .account .ta-copy-btn {
+    border: 1px solid var(--primary);
+    background: var(--button-primary-bg);
+    color: var(--button-primary-text);
+    padding: 0.68rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+:root:not([data-ui="modern"]) .account .ta-submit-btn:hover:not(:disabled),
+:root:not([data-ui="modern"]) .account .ta-copy-btn:hover:not(:disabled) {
+    background: var(--button-primary-hover);
+}
+
+:root:not([data-ui="modern"]) .account .ta-submit-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.ta-upgrade-card .ta-pending-box {
+    border: 1px solid var(--primary);
+    background: var(--background);
+    padding: 0.95rem;
+    display: grid;
+    gap: 0.6rem;
+}
+
+.ta-upgrade-card .ta-pending-box h4 {
+    margin: 0;
+    color: var(--title-color, var(--text-main));
+    font-size: 1rem;
+}
+
+.ta-upgrade-card .ta-pending-box p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.ta-upgrade-card .ta-command-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.ta-upgrade-card .ta-command-code {
+    flex: 1 1 auto;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border-soft, var(--split));
+    color: var(--text-main);
+    font-size: 0.9rem;
+    word-break: break-all;
+}
+
+.ta-upgrade-card .ta-group-link {
+    width: fit-content;
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+:root[data-ui="modern"] .account .ta-upgrade-card {
+    border: none;
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container);
+    box-shadow: var(--md-sys-elevation-level1);
+}
+
+:root[data-ui="modern"] .account .ta-badge {
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+}
+
+:root[data-ui="modern"] .account .ta-progress-track {
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-highest);
+}
+
+:root[data-ui="modern"] .account .ta-progress-fill {
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-primary);
+}
+
+:root[data-ui="modern"] .account .ta-pending-box {
+    border-radius: var(--md-sys-shape-corner-large);
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
+    background: color-mix(in srgb, var(--md-sys-color-primary-container) 35%, var(--md-sys-color-surface-container-low));
+}
+
+:root[data-ui="modern"] .account .ta-command-code {
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-lowest);
+}

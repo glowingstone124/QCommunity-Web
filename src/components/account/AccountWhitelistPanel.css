@@ -1,0 +1,362 @@
+.account-whitelist-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-height: 100%;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    box-sizing: border-box;
+    background: var(--glass-strong);
+}
+
+.account-whitelist-panel .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--border-soft);
+    animation: whitelist-block-in 420ms var(--ease-out) both;
+}
+
+.account-whitelist-panel .panel-title {
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
+    margin: 0;
+    color: var(--title-color);
+    line-height: 1.2;
+}
+
+.account-whitelist-panel .panel-sub,
+.account-whitelist-panel .section-head p {
+    margin: 0.35rem 0 0;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.account-whitelist-panel .capacity {
+    width: min(240px, 32%);
+    display: grid;
+    gap: 0.55rem;
+    flex: 0 0 auto;
+}
+
+.account-whitelist-panel .capacity-copy {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+}
+
+.account-whitelist-panel .capacity-copy strong {
+    color: var(--text-main);
+    font-size: 1rem;
+}
+
+.account-whitelist-panel .capacity-track {
+    height: 6px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-soft);
+    overflow: hidden;
+}
+
+.account-whitelist-panel .capacity-track span {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+    transition: width 180ms var(--ease-out);
+}
+
+.account-whitelist-panel .workspace {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.8fr) minmax(360px, 1.2fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.account-whitelist-panel .section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border: 1px solid var(--border-soft);
+    padding: 1rem;
+    min-width: 0;
+    opacity: 0;
+    animation: whitelist-block-in 440ms var(--ease-out) forwards;
+}
+
+.account-whitelist-panel .section:nth-child(1) { animation-delay: 80ms; }
+.account-whitelist-panel .section:nth-child(2) { animation-delay: 150ms; }
+
+.account-whitelist-panel .section-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.account-whitelist-panel .section-head h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--title-color);
+}
+
+.account-whitelist-panel .section-head p {
+    font-size: 0.86rem;
+}
+
+.account-whitelist-panel .slot-count {
+    flex: 0 0 auto;
+    color: var(--primary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding-top: 0.1rem;
+}
+
+.account-whitelist-panel .form-row {
+    display: flex;
+    gap: 0.65rem;
+    align-items: stretch;
+}
+
+.account-whitelist-panel .ip-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.account-whitelist-panel input {
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 0.8rem;
+    background: var(--glass-soft);
+    border: 1px solid var(--border-soft);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+}
+
+.account-whitelist-panel input:focus {
+    outline: 2px solid color-mix(in srgb, var(--primary) 22%, transparent);
+    border-color: var(--primary);
+}
+
+:root:not([data-ui="modern"]) .account .primary-button,
+:root:not([data-ui="modern"]) .account .secondary-button,
+:root:not([data-ui="modern"]) .account .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border: 1px solid var(--border-soft);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+:root:not([data-ui="modern"]) .account .primary-button {
+    min-height: 44px;
+    padding: 0 1rem;
+    background: var(--button-primary-bg);
+    border-color: var(--primary);
+    color: var(--button-primary-text);
+    white-space: nowrap;
+}
+
+:root:not([data-ui="modern"]) .account .primary-button:hover:not(:disabled) {
+    background: var(--button-primary-hover);
+}
+
+:root:not([data-ui="modern"]) .account .secondary-button {
+    padding: 0.5rem 0.75rem;
+    background: transparent;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+:root:not([data-ui="modern"]) .account .secondary-button:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--surface-soft);
+}
+
+:root:not([data-ui="modern"]) .account .primary-button:disabled,
+:root:not([data-ui="modern"]) .account .secondary-button:disabled,
+:root:not([data-ui="modern"]) .account .icon-button:disabled {
+    opacity: 0.46;
+    cursor: not-allowed;
+}
+
+.account-whitelist-panel .helper {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.account-whitelist-panel .helper.invalid {
+    color: var(--error-text);
+}
+
+.account-whitelist-panel .ip-list {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.account-whitelist-panel .ip-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 38px;
+    gap: 0.7rem;
+    align-items: center;
+    min-height: 58px;
+    padding: 0.5rem 0.55rem;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-soft);
+}
+
+.account-whitelist-panel .ip-row.is-confirming {
+    grid-template-columns: 32px minmax(0, 1fr);
+    border-color: color-mix(in srgb, var(--error) 42%, var(--border-soft));
+}
+
+.account-whitelist-panel .ip-index {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.account-whitelist-panel .ip-copy {
+    min-width: 0;
+    display: grid;
+    gap: 0.2rem;
+}
+
+.account-whitelist-panel .ip-copy code {
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.account-whitelist-panel .ip-copy span {
+    color: var(--success-text);
+    font-size: 0.76rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.account-whitelist-panel .icon-button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.account-whitelist-panel .icon-button.danger:hover:not(:disabled) {
+    color: var(--error-text);
+    border-color: var(--error);
+    background: color-mix(in srgb, var(--error) 7%, transparent);
+}
+
+.account-whitelist-panel .remove-confirm {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--error) 28%, var(--border-soft));
+    animation: confirm-row-in 180ms var(--ease-out) both;
+}
+
+.account-whitelist-panel .remove-confirm span {
+    margin-right: auto;
+    color: var(--error-text);
+    font-size: 0.8rem;
+}
+
+@keyframes whitelist-block-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes confirm-row-in {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 800px) {
+    .account-whitelist-panel .panel-header { align-items: flex-start; }
+    .account-whitelist-panel .workspace { grid-template-columns: 1fr; }
+    .account-whitelist-panel .capacity { width: 180px; }
+}
+
+@media (max-width: 560px) {
+    .account-whitelist-panel { gap: 1rem; }
+    .account-whitelist-panel .panel-header { flex-direction: column; gap: 1rem; }
+    .account-whitelist-panel .capacity { width: 100%; }
+    .account-whitelist-panel .section { padding: 0.85rem; }
+    .account-whitelist-panel .form-row { flex-direction: column; }
+    .account-whitelist-panel .primary-button { width: 100%; }
+    .account-whitelist-panel .list-head { align-items: center; }
+    .account-whitelist-panel .list-head > div { min-width: 0; }
+    .account-whitelist-panel .ip-row { grid-template-columns: 26px minmax(0, 1fr) 38px; gap: 0.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .account-whitelist-panel .panel-header,
+    .account-whitelist-panel .section,
+    .account-whitelist-panel .remove-confirm {
+        opacity: 1;
+        animation: none;
+        transform: none;
+    }
+}
+
+.m3-capacity-progress {
+    width: 100%;
+    --md-linear-progress-track-height: 6px;
+    --md-linear-progress-active-indicator-height: 6px;
+    --md-linear-progress-track-shape: 999px;
+}
+
+:root[data-ui="modern"] .account .capacity,
+:root[data-ui="modern"] .account .section {
+    border: none;
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container);
+    box-shadow: var(--md-sys-elevation-level1);
+}
+
+:root[data-ui="modern"] .account .slot-count {
+    border: none;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    padding: 0.24rem 0.75rem;
+}
+
+:root[data-ui="modern"] .account .ip-field input {
+    border-radius: var(--md-sys-shape-corner-medium);
+    border-color: var(--md-sys-color-outline-variant);
+    background: var(--md-sys-color-surface-container-low);
+}
+
+:root[data-ui="modern"] .account .ip-row {
+    border-radius: var(--md-sys-shape-corner-medium);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+    background: var(--md-sys-color-surface-container-low);
+}
+
+:root[data-ui="modern"] .account .ip-row.is-confirming {
+    border-color: color-mix(in srgb, var(--md-sys-color-error) 55%, transparent);
+    background: color-mix(in srgb, var(--md-sys-color-error-container) 32%, var(--md-sys-color-surface-container-low));
+}
+
+:root[data-ui="modern"] .account .ip-row .icon-button {
+    min-width: 38px;
+    padding-inline: 0.55rem;
+}

@@ -1,0 +1,27 @@
+:root[data-ui="modern"] .card-list .card .overlay .apply {
+    z-index: 2;
+    margin-top: 0.35rem;
+}
+
+:root:not([data-ui="modern"]) .card-list .card .overlay .apply {
+    z-index: 9999;
+    margin-top: 5px;
+    font-size: 0.8rem;
+    border-radius: 0;
+    border: 1px solid var(--success);
+    padding: 6px 10px;
+    background-color: color-mix(in srgb, var(--success) 12%, transparent);
+    color: var(--success-text);
+    font-weight: 700;
+    transition:
+        background-color 0.18s var(--ease-out),
+        color 0.18s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :root:not([data-ui="modern"]) .card-list .card .overlay .apply:hover {
+        background-color: var(--success-solid);
+        color: #fff;
+        cursor: pointer;
+    }
+}

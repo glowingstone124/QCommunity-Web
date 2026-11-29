@@ -1,315 +1,280 @@
-.checkbox-input:checked + .checkbox-custom::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  left: 4px;
-  width: 4px;
-  height: 8px;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+.transport-page .checkbox-input:checked + .checkbox-custom::after {
+ content: '';
+ position: absolute;
+ top: 1px;
+ left: 4px;
+ width: 4px;
+ height: 8px;
+ border: solid white;
+ border-width: 0 2px 2px 0;
+ transform: rotate(45deg);
 }
 
-.checkbox-text {
-  color: var(--text-main);
-  font-size: 0.9rem;
+.transport-page .checkbox-text {
+ color: var(--text-main);
+ font-size: 0.9rem;
 }
 
-.current-settings {
-  margin-top: 1rem;
-  padding: 0.85rem;
-  background: var(--transport-soft);
-  border: 1px solid var(--transport-line);
+.transport-page .current-settings {
+ margin-top: 1rem;
+ padding: 0.85rem;
+ background: var(--transport-soft);
+ border: 1px solid var(--transport-line);
 }
 
-.current-settings p {
-  margin: 0.25rem 0;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
+.transport-page .current-settings p {
+ margin: 0.25rem 0;
+ font-size: 0.85rem;
+ color: var(--text-secondary);
 }
 
-.popup-footer {
-  text-align: right;
-  border-top: 1px solid var(--transport-line);
+.transport-page .popup-footer {
+ text-align: right;
+ border-top: 1px solid var(--transport-line);
 }
 
-button:focus-visible,
-.station-input:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+.transport-page button:focus-visible, .transport-page .station-input:focus-visible {
+ outline: 2px solid var(--primary);
+ outline-offset: 2px;
 }
 
 @media (min-width: 901px) {
-  .container {
-    min-height: 38rem;
-  }
+ .transport-page .container {
+ min-height: 38rem;
+ }
 
-  .query,
-  .result {
-    min-height: 100%;
-  }
+ .transport-page .query, .transport-page .result {
+ min-height: 100%;
+ }
 }
 
 @media (max-width: 900px) {
-  .container {
-    grid-template-columns: 1fr;
-  }
+ .transport-page .container {
+ grid-template-columns: 1fr;
+ }
 
-  .result,
-  .placeholder,
-  .loading-state {
-    min-height: 20rem;
-  }
+ .transport-page .result, .transport-page .placeholder, .transport-page .loading-state {
+ min-height: 20rem;
+ }
 }
 
 @media (max-width: 640px) {
-  .title,
-  .container {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-  }
+ .transport-page .title, .transport-page .container {
+ padding-left: 0.75rem;
+ padding-right: 0.75rem;
+ }
 
-  .button-group,
-  .preset-buttons,
-  .transport-checkboxes,
-  .dimension-checkboxes {
-    grid-template-columns: 1fr;
-  }
+ .transport-page .button-group, .transport-page .preset-buttons, .transport-page .transport-checkboxes, .transport-page .dimension-checkboxes {
+ grid-template-columns: 1fr;
+ }
 
-  .suggestion-item {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+ .transport-page .suggestion-item {
+ align-items: flex-start;
+ flex-direction: column;
+ }
 
-  .station-name-en {
-    text-align: left;
-  }
+ .transport-page .station-name-en {
+ text-align: left;
+ }
 
-  .transport-map-button {
-    min-height: 116px;
-    grid-template-columns: minmax(0, 1fr) 96px;
-    padding: 0.85rem;
-  }
+ .transport-page .transport-map-button {
+ min-height: 116px;
+ grid-template-columns: minmax(0, 1fr) 96px;
+ padding: 0.85rem;
+ }
 
-  .map-preview-overlay {
-    padding: 0;
-  }
+ .transport-page .map-preview-overlay {
+ padding: 0;
+ }
 
-  .map-preview-shell {
-    width: 100%;
-    height: 100dvh;
-    border-left: 0;
-    border-right: 0;
-  }
+ .transport-page .map-preview-shell {
+ width: 100%;
+ height: 100dvh;
+ border-left: 0;
+ border-right: 0;
+ }
 
-  .map-preview-header {
-    padding:
-        max(0.65rem, env(safe-area-inset-top, 0px))
-        max(0.75rem, env(safe-area-inset-right, 0px))
-        0.65rem
-        max(0.75rem, env(safe-area-inset-left, 0px));
-  }
+ .transport-page .map-preview-header {
+ padding:
+ max(0.65rem, env(safe-area-inset-top, 0px))
+ max(0.75rem, env(safe-area-inset-right, 0px))
+ 0.65rem
+ max(0.75rem, env(safe-area-inset-left, 0px));
+ }
 
 }
 
 @media (max-width: 420px) {
-  .title,
-  .container {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-  }
+ .transport-page .title, .transport-page .container {
+ padding-left: 0.5rem;
+ padding-right: 0.5rem;
+ }
 
-  .title {
-    padding-top: 0.5rem;
-    padding-bottom: 0.6rem;
-  }
+ .transport-page .title {
+ padding-top: 0.5rem;
+ padding-bottom: 0.6rem;
+ }
 
-  h1 {
-    font-size: 1.75rem;
-    line-height: 1.12;
-    overflow-wrap: anywhere;
-  }
+ .transport-page h1 {
+ font-size: 1.75rem;
+ line-height: 1.12;
+ overflow-wrap: anywhere;
+ }
 
-  h2 {
-    margin-top: 0.45rem;
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
+ .transport-page h2 {
+ margin-top: 0.45rem;
+ font-size: 0.9rem;
+ line-height: 1.4;
+ }
 
-  .container {
-    gap: 0.65rem;
-  }
+ .transport-page .container {
+ gap: 0.65rem;
+ }
 
-  .query,
-  .result {
-    padding: 0.75rem;
-  }
+ .transport-page .query, .transport-page .result {
+ padding: 0.75rem;
+ }
 
-  .query {
-    gap: 0.75rem;
-  }
+ .transport-page .query {
+ gap: 0.75rem;
+ }
 
-  .station-input {
-    padding: 0.72rem 0.75rem;
-    font-size: 0.95rem;
-  }
+ .transport-page .station-input {
+ padding: 0.72rem 0.75rem;
+ font-size: 0.95rem;
+ }
 
-  .button-group {
-    gap: 0.5rem;
-  }
+ .transport-page .button-group {
+ gap: 0.5rem;
+ }
 
-  .button-group button {
-    min-height: 42px;
-    padding-inline: 0.75rem;
-    font-size: 0.92rem;
-  }
+ .transport-page .button-group button {
+ min-height: 42px;
+ padding-inline: 0.75rem;
+ font-size: 0.92rem;
+ }
 
-  .transport-map-button {
-    min-height: 104px;
-    grid-template-columns: minmax(0, 1fr) 72px;
-    gap: 0.5rem;
-    padding: 0.7rem;
-  }
+ .transport-page .transport-map-button {
+ min-height: 104px;
+ grid-template-columns: minmax(0, 1fr) 72px;
+ gap: 0.5rem;
+ padding: 0.7rem;
+ }
 
-  .map-entry-copy strong {
-    font-size: 0.96rem;
-    overflow-wrap: anywhere;
-  }
+ .transport-page .map-entry-copy strong {
+ font-size: 0.96rem;
+ overflow-wrap: anywhere;
+ }
 
-  .map-entry-copy small {
-    font-size: 0.78rem;
-  }
+ .transport-page .map-entry-copy small {
+ font-size: 0.78rem;
+ }
 
-  .result,
-  .placeholder,
-  .loading-state {
-    min-height: 16rem;
-  }
+ .transport-page .result, .transport-page .placeholder, .transport-page .loading-state {
+ min-height: 16rem;
+ }
 
-  .route-timeline {
-    --timeline-track: 1.65rem;
-    --timeline-line-width: 0.34rem;
-    --timeline-node-size: 1.3rem;
-  }
+ .transport-page .route-timeline {
+ --timeline-track: 1.65rem;
+ --timeline-line-width: 0.34rem;
+ --timeline-node-size: 1.3rem;
+ }
 
-  .timeline-row {
-    gap: 0.55rem;
-  }
+ .transport-page .timeline-row {
+ gap: 0.55rem;
+ }
 
-  .node_stations {
-    min-width: 0;
-    font-size: 1.15rem;
-    overflow-wrap: anywhere;
-  }
+ .transport-page .node_stations {
+ min-width: 0;
+ font-size: 1.15rem;
+ overflow-wrap: anywhere;
+ }
 
-  .line_name,
-  .small_stations {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
+ .transport-page .line_name, .transport-page .small_stations {
+ min-width: 0;
+ overflow-wrap: anywhere;
+ }
 
-  .options-popup-overlay {
-    padding: 0;
-  }
+ .transport-page .options-popup-overlay {
+ padding: 0;
+ }
 
-  .options-popup {
-    width: 100%;
-    max-height: 100dvh;
-    min-height: 100dvh;
-    border-left: 0;
-    border-right: 0;
-  }
+ .transport-page .options-popup {
+ width: 100%;
+ max-height: 100dvh;
+ min-height: 100dvh;
+ border-left: 0;
+ border-right: 0;
+ }
 
-  .popup-header,
-  .popup-footer,
-  .popup-content {
-    padding: 0.75rem;
-  }
+ .transport-page .popup-header, .transport-page .popup-footer, .transport-page .popup-content {
+ padding: 0.75rem;
+ }
 
-  .map-preview-header {
-    min-height: 54px;
-    gap: 0.5rem;
-  }
+ .transport-page .map-preview-header {
+ min-height: 54px;
+ gap: 0.5rem;
+ }
 
-  .map-preview-header span {
-    display: none;
-  }
+ .transport-page .map-preview-header span {
+ display: none;
+ }
 
-  .map-preview-header h2 {
-    font-size: 0.95rem;
-  }
+ .transport-page .map-preview-header h2 {
+ font-size: 0.95rem;
+ }
 
-  .map-close-button {
-    width: 36px;
-    height: 36px;
-    font-size: 1.4rem;
-  }
+ .transport-page .map-close-button {
+ width: 36px;
+ height: 36px;
+ font-size: 1.4rem;
+ }
 }
 
 @media (max-width: 340px) {
-  .title,
-  .container {
-    padding-left: 0.375rem;
-    padding-right: 0.375rem;
-  }
+ .transport-page .title, .transport-page .container {
+ padding-left: 0.375rem;
+ padding-right: 0.375rem;
+ }
 
-  h1 {
-    font-size: 1.55rem;
-  }
+ .transport-page h1 {
+ font-size: 1.55rem;
+ }
 
-  .query,
-  .result {
-    padding: 0.625rem;
-  }
+ .transport-page .query, .transport-page .result {
+ padding: 0.625rem;
+ }
 
-  .transport-map-button {
-    grid-template-columns: minmax(0, 1fr) 58px;
-  }
+ .transport-page .transport-map-button {
+ grid-template-columns: minmax(0, 1fr) 58px;
+ }
 
-  .map-entry-copy small {
-    font-size: 0.76rem;
-  }
+ .transport-page .map-entry-copy small {
+ font-size: 0.76rem;
+ }
 
-  .suggestion-item {
-    gap: 0.2rem;
-    padding: 0.65rem;
-  }
+ .transport-page .suggestion-item {
+ gap: 0.2rem;
+ padding: 0.65rem;
+ }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .title,
-  .container,
-  .route-segment,
-  .route-segment::before,
-  .route-station-step,
-  .timeline-node,
-  .skeleton-bar {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
+ .transport-page .title, .transport-page .container, .transport-page .route-segment, .transport-page .route-segment::before, .transport-page .route-station-step, .transport-page .timeline-node, .transport-page .skeleton-bar {
+ animation: none;
+ opacity: 1;
+ transform: none;
+ }
 
-  .suggestions-enter-active,
-  .suggestions-leave-active,
-  .result-swap-enter-active,
-  .result-swap-leave-active,
-  .options-modal-enter-active,
-  .options-modal-leave-active,
-  .options-modal-enter-active .options-popup,
-  .options-modal-leave-active .options-popup {
-    transition: none;
-  }
+ .transport-page .suggestions-enter-active, .transport-page .suggestions-leave-active, .transport-page .result-swap-enter-active, .transport-page .result-swap-leave-active, .transport-page .options-modal-enter-active, .transport-page .options-modal-leave-active, .transport-page .options-modal-enter-active .options-popup, .transport-page .options-modal-leave-active .options-popup {
+ transition: none;
+ }
 
-  .transport-map-button:hover,
-  .search-button:hover:not(:disabled),
-  .options-button:hover:not(:disabled) {
-    transform: none;
-  }
+ .transport-page .transport-map-button:hover, .transport-page .search-button:hover:not(:disabled), .transport-page .options-button:hover:not(:disabled) {
+ transform: none;
+ }
 
-  .map-preview-enter-active,
-  .map-preview-leave-active,
-  .map-preview-enter-active .map-preview-shell,
-  .map-preview-leave-active .map-preview-shell {
-    transition: none;
-  }
+ .transport-page .map-preview-enter-active, .transport-page .map-preview-leave-active, .transport-page .map-preview-enter-active .map-preview-shell, .transport-page .map-preview-leave-active .map-preview-shell {
+ transition: none;
+ }
 }
