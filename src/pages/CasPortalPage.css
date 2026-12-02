@@ -102,6 +102,83 @@
     word-break: break-all;
 }
 
+.login-wrapper .sso-badge-brand-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.login-wrapper .sso-badge-brand-trigger {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    padding: 0.15rem 0.35rem;
+    margin: -0.15rem -0.35rem;
+    border: none;
+    border-radius: var(--ui-radius-sm, 0);
+    background: transparent;
+    color: var(--primary);
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s var(--ease-out);
+}
+
+.login-wrapper .sso-badge-brand-trigger:hover {
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.login-wrapper .sso-badge-brand-trigger:focus-visible {
+    outline: 2px solid var(--focus-ring, var(--primary));
+    outline-offset: 2px;
+}
+
+.login-wrapper .sso-badge-brand {
+    word-break: break-word;
+}
+
+.login-wrapper .sso-badge-info-icon {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+    opacity: 0.72;
+    flex-shrink: 0;
+}
+
+.login-wrapper .sso-badge-tooltip {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 20;
+    width: max-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--text-main) 20%, transparent);
+    background: var(--background);
+    color: var(--text-main);
+    font-family: monospace;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    word-break: break-all;
+}
+
+.login-wrapper .sso-badge-tooltip::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 8px;
+}
+
 .login-wrapper form {
     display: grid;
     gap: 0.85rem;
@@ -147,7 +224,7 @@
     color: var(--text-secondary);
 }
 
-.login-wrapper button:not(.ui-btn) {
+.login-wrapper button:not(.ui-btn):not(.sso-badge-brand-trigger) {
     width: 100%;
     min-height: 52px;
     padding: 0.95rem 1.25rem;
@@ -164,11 +241,11 @@
     align-items: center;
 }
 
-.login-wrapper button:not(.ui-btn):hover:not(:disabled) {
+.login-wrapper button:not(.ui-btn):not(.sso-badge-brand-trigger):hover:not(:disabled) {
     background: var(--button-primary-hover);
 }
 
-.login-wrapper button:not(.ui-btn):disabled {
+.login-wrapper button:not(.ui-btn):not(.sso-badge-brand-trigger):disabled {
     opacity: 0.7;
     cursor: not-allowed;
 }
@@ -226,8 +303,25 @@
 }
 
 :root[data-ui="modern"] .login-wrapper .sso-badge-url,
-:root[data-ui="modern"] .login-wrapper .sso-badge-header {
+:root[data-ui="modern"] .login-wrapper .sso-badge-header,
+:root[data-ui="modern"] .login-wrapper .sso-badge-brand-trigger {
     color: var(--md-sys-color-on-secondary-container);
+}
+
+:root[data-ui="modern"] .login-wrapper .sso-badge-brand-trigger {
+    border-radius: var(--md-sys-shape-corner-small);
+}
+
+:root[data-ui="modern"] .login-wrapper .sso-badge-brand-trigger:hover {
+    background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, transparent);
+}
+
+:root[data-ui="modern"] .login-wrapper .sso-badge-tooltip {
+    border-color: transparent;
+    border-radius: var(--md-sys-shape-corner-small);
+    background: var(--md-sys-color-inverse-surface);
+    color: var(--md-sys-color-inverse-on-surface);
+    box-shadow: var(--md-sys-elevation-level2);
 }
 
 :root[data-ui="modern"] .login-wrapper .sso-badge-icon {
@@ -253,6 +347,6 @@
     min-block-size: auto;
 }
 
-:root[data-ui="modern"] .login-wrapper button {
+:root[data-ui="modern"] .login-wrapper button:not(.sso-badge-brand-trigger) {
     border-radius: var(--md-sys-shape-corner-full);
 }

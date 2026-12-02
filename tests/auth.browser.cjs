@@ -46,6 +46,10 @@ const session = {success:true,user:'AuthTest',uid:4242,token:'service-token',cli
    const service=new URL(page.url()).searchParams.get('service');
    assert.equal(new URL(service).pathname,'/login');
    assert.equal(new URL(service).searchParams.get('redirect'),'/terms');
+   assert.equal(await page.locator('.sso-badge-brand').textContent(),'QuantumOriginal');
+   assert.equal(await page.locator('.sso-badge-tooltip').count(),0);
+   await page.locator('.sso-badge-brand-trigger').hover();
+   assert.equal(await page.locator('.sso-badge-tooltip').textContent(),'https://qoriginal.vip/login');
    await page.locator('input[autocomplete=username]').fill('AuthTest');
    await page.locator('input[autocomplete=current-password]').fill('test-only');
    await page.locator('button[type=submit]').click();
@@ -62,6 +66,9 @@ const session = {success:true,user:'AuthTest',uid:4242,token:'service-token',cli
    const callback='https://ai.qoriginal.vip/?view=builder#workspace';
    await page.route('https://ai.qoriginal.vip/**',route=>route.fulfill({contentType:'text/html',body:'Callback received'}));
    await page.goto('https://qoriginal.vip/cas?method=qq&service='+encodeURIComponent(callback));
+   assert.equal(await page.locator('.sso-badge-brand').textContent(),'Kotshi AI Service');
+   await page.locator('.sso-badge-brand-trigger').hover();
+   assert.equal(await page.locator('.sso-badge-tooltip').textContent(),'https://ai.qoriginal.vip/');
    assert.equal(await page.locator('input[type=password]').count(),0);
    await page.locator('input[inputmode=numeric]').fill('12345678');
    await page.locator('button[type=submit]').click();
@@ -120,6 +127,14 @@ const session = {success:true,user:'AuthTest',uid:4242,token:'service-token',cli
    await page.getByRole('button').waitFor();
    assert.equal(calls.filter(c=>c.path==='/qo/auth/serviceValidate').length,0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('token')),null);
+   await page.close();
+  }
+  {
+   const {page,errors}=await setup();
+   await page.goto('https://qoriginal.vip/cas?service='+encodeURIComponent('https://unknown.example.com/cb?token=ignore'));
+   assert.equal(await page.locator('.sso-badge-brand-trigger').count(),0);
+   assert.equal(await page.locator('.sso-badge-url').textContent(),'https://unknown.example.com/cb');
+   assert.deepEqual(errors,[]);
    await page.close();
   }
   for(const failure of [

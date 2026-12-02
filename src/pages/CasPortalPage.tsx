@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useId, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import LoginShaderBackground from '@/components/auth/LoginShaderBackground.tsx'
@@ -23,14 +23,22 @@ export function CasPortalPage() {
 
     const [username, setUsername] = useState<string>('')
     const [password, setPassword] = useState<string>('')
+    const [tooltipHovered, setTooltipHovered] = useState<boolean>(false)
+    const [tooltipFocused, setTooltipFocused] = useState<boolean>(false)
+    const [tooltipPinned, setTooltipPinned] = useState<boolean>(false)
+    const [tooltipDismissed, setTooltipDismissed] = useState<boolean>(false)
+    const tooltipId = useId()
 
-    const { targetService, ssoServiceDisplay, errorMessage, loading, completeLogin, login } = useCasPortal({
+    const { targetService, ssoServiceBrand, ssoServiceDisplay, errorMessage, loading, completeLogin, login } = useCasPortal({
         username,
         password,
         setPassword,
         isCallback,
         qqMode,
     })
+
+    const isTooltipVisible =
+        Boolean(ssoServiceBrand) && !tooltipDismissed && (tooltipHovered || tooltipFocused || tooltipPinned)
 
     if (isCallback) {
         return <CasLoginPage />
@@ -63,7 +71,57 @@ export function CasPortalPage() {
                             </svg>
                             <span>{t('loginPage.sso_target')}</span>
                         </div>
-                        <div className="sso-badge-url">{ssoServiceDisplay}</div>
+                        {ssoServiceBrand ? (
+                            <div
+                                className="sso-badge-brand-wrap"
+                                onMouseEnter={() => {
+                                    setTooltipDismissed(false)
+                                    setTooltipHovered(true)
+                                }}
+                                onMouseLeave={() => {
+                                    setTooltipHovered(false)
+                                    setTooltipDismissed(false)
+                                }}
+                                onKeyDown={event => {
+                                    if (event.key === 'Escape') {
+                                        setTooltipDismissed(true)
+                                        setTooltipPinned(false)
+                                    }
+                                }}
+                            >
+                                <button
+                                    type="button"
+                                    className="sso-badge-brand-trigger"
+                                    aria-expanded={isTooltipVisible}
+                                    aria-controls={tooltipId}
+                                    onClick={() => {
+                                        setTooltipDismissed(false)
+                                        setTooltipPinned(prev => !prev)
+                                    }}
+                                    onFocus={() => {
+                                        setTooltipDismissed(false)
+                                        setTooltipFocused(true)
+                                    }}
+                                    onBlur={() => {
+                                        setTooltipFocused(false)
+                                        setTooltipPinned(false)
+                                        setTooltipDismissed(false)
+                                    }}
+                                >
+                                    <span className="sso-badge-brand">{ssoServiceBrand}</span>
+                                    <svg className="sso-badge-info-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z" />
+                                    </svg>
+                                </button>
+                                {isTooltipVisible && (
+                                    <div id={tooltipId} role="tooltip" className="sso-badge-tooltip">
+                                        {ssoServiceDisplay}
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="sso-badge-url">{ssoServiceDisplay}</div>
+                        )}
                     </div>
                 )}
 

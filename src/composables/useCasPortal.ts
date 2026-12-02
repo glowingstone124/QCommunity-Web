@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CAS_TOKEN_KEY, grantServiceTicket } from '../utils/casPortal.js'
+import { CAS_TOKEN_KEY, grantServiceTicket, resolveCasServiceInfo } from '../utils/casPortal.js'
 import { prepareQhubCallback } from '../utils/casCallback.js'
 
 const API_BASE_URL: string =
@@ -36,14 +36,9 @@ export function useCasPortal({
             : prepareQhubCallback(window.location.origin, '/')
     }, [location.search])
 
-    const ssoServiceDisplay = useMemo<string>(() => {
-        try {
-            const service = new URL(targetService)
-            return service.origin + service.pathname
-        } catch {
-            return targetService
-        }
-    }, [targetService])
+    const ssoServiceInfo = useMemo(() => resolveCasServiceInfo(targetService), [targetService])
+    const ssoServiceBrand = ssoServiceInfo.brandName
+    const ssoServiceDisplay = ssoServiceInfo.displayUrl
 
     const completeLogin = useCallback(
         async (token: string): Promise<void> => {
@@ -115,6 +110,7 @@ export function useCasPortal({
 
     return {
         targetService,
+        ssoServiceBrand,
         ssoServiceDisplay,
         errorMessage,
         setErrorMessage,
