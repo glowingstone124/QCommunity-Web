@@ -194,7 +194,7 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 			if (url.pathname === '/qo/download/avatar') {
 				return json({ url: 'https://bucket.glowingstone.cn/avatars/default.png', special: false });
 			}
-			if (url.pathname === '/qo/thulium/growth/me') {
+			if (url.pathname === '/qo/thulium/growth/v2/me') {
 				return json({ found: false });
 			}
 			if (url.pathname === '/qo/authorization/status') {

@@ -14,20 +14,13 @@ export interface GrowthTrackProgress {
     level: number
     levelStartXp: number
     nextLevelXp: number
-    inheritedXp: number
-    legacyPoints: number
-    legacyLevel: number
 }
 
 export interface ThuliumGrowthProfile {
     seasonId?: string
     seasonEndMs?: number
     tracks?: Record<string, GrowthTrackProgress>
-    uniqueFoodsSeason?: number
-    totalUniqueFoods?: number
-    uniqueBiomesSeason?: number
-    totalUniqueBiomes?: number
-    seasonsParticipated?: number
+    career?: GrowthTrackProgress
 }
 
 export interface ThuliumGrowthCardProps {
@@ -39,8 +32,8 @@ export interface ThuliumGrowthCardProps {
 const TRACK_META: Record<string, { icon: string; labelKey: string }> = {
     mining: { icon: 'construction', labelKey: 'thuliumGrowth.tracks.mining' },
     combat: { icon: 'swords', labelKey: 'thuliumGrowth.tracks.combat' },
-    diet: { icon: 'restaurant', labelKey: 'thuliumGrowth.tracks.diet' },
-    travel: { icon: 'explore', labelKey: 'thuliumGrowth.tracks.travel' },
+    ore: { icon: 'diamond', labelKey: 'thuliumGrowth.tracks.ore' },
+    career: { icon: 'military_tech', labelKey: 'thuliumGrowth.tracks.career' },
 }
 
 export function ThuliumGrowthCard({
@@ -63,15 +56,12 @@ export function ThuliumGrowthCard({
 
     const trackCards = useMemo(
         () =>
-            GROWTH_TRACK_IDS.map((id: string) => {
-                const data: GrowthTrackProgress = profile?.tracks?.[id] || {
+            [...GROWTH_TRACK_IDS, 'career'].map(id => {
+                const data: GrowthTrackProgress = (id === 'career' ? profile?.career : profile?.tracks?.[id]) || {
                     seasonXp: 0,
                     level: 0,
                     levelStartXp: 0,
-                    nextLevelXp: 155,
-                    inheritedXp: 0,
-                    legacyPoints: 0,
-                    legacyLevel: 0,
+                    nextLevelXp: id === 'career' ? 500 : 250,
                 }
                 const meta = TRACK_META[id]
                 return {
@@ -93,7 +83,7 @@ export function ThuliumGrowthCard({
                     <h2 id="thulium-growth-heading" className="panel-title">
                         {t('thuliumGrowth.title')}
                     </h2>
-                    <p className="panel-sub">{t('thuliumGrowth.inheritRule')}</p>
+                    <p className="panel-sub">{t('thuliumGrowth.seasonRule')}</p>
                 </div>
                 {profile?.seasonId && (
                     <div className="growth-season-pills">
@@ -134,13 +124,7 @@ export function ThuliumGrowthCard({
                                                 level: track.data.level,
                                             })}
                                         </span>
-                                        {track.data.legacyLevel > 0 && (
-                                            <span className="growth-legacy-chip">
-                                                {t('thuliumGrowth.legacyShort', {
-                                                    level: track.data.legacyLevel,
-                                                })}
-                                            </span>
-                                        )}
+
                                     </div>
                                 </div>
 
@@ -170,37 +154,13 @@ export function ThuliumGrowthCard({
                                             ? t('thuliumGrowth.xpMax', { xp: track.data.seasonXp })
                                             : `${track.data.seasonXp} / ${track.data.nextLevelXp} XP`}
                                     </span>
-                                    {track.data.inheritedXp > 0 && (
-                                        <span className="growth-inherited-text">
-                                            {t('thuliumGrowth.inheritedXp', {
-                                                xp: track.data.inheritedXp,
-                                            })}
-                                        </span>
-                                    )}
+
                                 </div>
                             </article>
                         ))}
                     </div>
 
-                    <footer className="growth-summary-bar">
-                        <span>
-                            {t('thuliumGrowth.foodsCount', {
-                                season: profile.uniqueFoodsSeason ?? 0,
-                                total: profile.totalUniqueFoods ?? 0,
-                            })}
-                        </span>
-                        <span>
-                            {t('thuliumGrowth.biomesCount', {
-                                season: profile.uniqueBiomesSeason ?? 0,
-                                total: profile.totalUniqueBiomes ?? 0,
-                            })}
-                        </span>
-                        <span>
-                            {t('thuliumGrowth.seasonsCount', {
-                                count: profile.seasonsParticipated ?? 0,
-                            })}
-                        </span>
-                    </footer>
+
                 </>
             )}
         </section>

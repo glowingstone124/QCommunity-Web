@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { getLeaderboards } from '@/services/rankings.ts'
-import { getThuliumGrowthLeaderboard } from '@/services/thuliumGrowth.ts'
+import { getThuliumGrowthLeaderboard, GROWTH_TRACK_IDS } from '@/services/thuliumGrowth.ts'
 import UiPageHeader from '@/components/ui/UiPageHeader.tsx'
 import UiTabs from '@/components/ui/UiTabs.tsx'
 import UiButton from '@/components/ui/UiButton.tsx'
@@ -46,7 +46,7 @@ export function RankingsPage() {
         label: t(option.labelKey),
         description: t(option.hintKey),
     }))
-    const growthTrackTabs = ['overall', 'mining', 'combat', 'diet', 'travel'].map(track => ({
+    const growthTrackTabs = ['overall', ...GROWTH_TRACK_IDS, 'career'].map(track => ({
         key: track,
         label: t(`thuliumGrowthBoard.tracks.${track}`),
     }))
@@ -206,10 +206,10 @@ export function RankingsPage() {
                                             {t('thuliumGrowthBoard.tracks.combat')} {entry.combatLevel}
                                         </span>
                                         <span>
-                                            {t('thuliumGrowthBoard.tracks.diet')} {entry.dietLevel}
+                                            {t('thuliumGrowthBoard.tracks.ore')} {entry.oreLevel}
                                         </span>
                                         <span>
-                                            {t('thuliumGrowthBoard.tracks.travel')} {entry.travelLevel}
+                                            {t('thuliumGrowthBoard.tracks.career')} {entry.careerLevel}
                                         </span>
                                     </div>
                                     <output>{Math.round(entry.score).toLocaleString()} XP</output>
