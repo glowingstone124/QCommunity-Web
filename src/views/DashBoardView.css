@@ -405,3 +405,11 @@
 	border-radius: var(--md-sys-shape-corner-large);
 	background: var(--md-sys-color-surface-container);
 }
+
+:root[data-ui="modern"] .dashboard .player-count {
+	border-radius: var(--md-sys-shape-corner-full);
+	background: var(--md-sys-color-primary-container);
+	color: var(--md-sys-color-on-primary-container);
+	border: none;
+	padding-inline: 0.7rem;
+}

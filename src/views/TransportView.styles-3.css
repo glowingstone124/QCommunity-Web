@@ -38,16 +38,6 @@
  outline-offset: 2px;
 }
 
-@media (min-width: 901px) {
- .transport-page .container {
- min-height: 38rem;
- }
-
- .transport-page .query, .transport-page .result {
- min-height: 100%;
- }
-}
-
 @media (max-width: 900px) {
  .transport-page .container {
  grid-template-columns: 1fr;
