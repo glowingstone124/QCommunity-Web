@@ -422,6 +422,7 @@
 }
 
 .cover-panel .preview-frame {
+ position: relative;
  display: flex;
  align-items: center;
  justify-content: center;
@@ -439,6 +440,20 @@
  max-height: min(68vh, 680px);
  object-fit: contain;
  background: var(--code-bg);
+}
+
+.cover-panel .cover-motion-canvas {
+ position: absolute;
+ inset: 50% auto auto 50%;
+ transform: translate(-50%, -50%);
+ pointer-events: none;
+}
+
+.cover-panel .cover-motion-controls {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 0.55rem 1rem;
 }
 
 .cover-panel .preview-caption {

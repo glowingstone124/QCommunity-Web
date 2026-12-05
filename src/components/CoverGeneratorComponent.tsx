@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import UiButton from '@/components/ui/UiButton.tsx'
 import UiStatePanel from '@/components/ui/UiStatePanel.tsx'
+import UiSwitch from '@/components/ui/UiSwitch.tsx'
 import { useUiPreferences } from '@/composables/useUiPreferences.ts'
 import {
     COVER_EFFECTS,
@@ -63,6 +64,7 @@ export function CoverGeneratorComponent() {
     const { isModernUi } = useUiPreferences()
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
+    const motionCanvasRef = useRef<HTMLCanvasElement | null>(null)
     const backgroundImageDataRef = useRef<ImageData | null>(null)
     const backgroundRenderRef = useRef<ReturnType<typeof createCoverBackground> | null>(null)
     const backgroundKeyRef = useRef<string>('')
@@ -90,7 +92,11 @@ export function CoverGeneratorComponent() {
     const [chromaScale, setChromaScale] = useState<number>(DEFAULT_COLOR_CONFIG.chromaScale)
     const [hueShift, setHueShift] = useState<number>(DEFAULT_COLOR_CONFIG.hueShift)
     const [effect, setEffect] = useState<string>('aurora')
-    const theme = effect === 'diamondWave' ? diamondTheme : baseTheme
+    const isDiamondWave = effect === 'diamondWave'
+    const theme = isDiamondWave ? diamondTheme : baseTheme
+    const [glitch, setGlitch] = useState(false)
+    const [playMotion, setPlayMotion] = useState(false)
+    const useGlitch = isDiamondWave && glitch
     const [width, setWidth] = useState<number>(DEFAULT_COVER_WIDTH)
     const [height, setHeight] = useState<number>(DEFAULT_COVER_HEIGHT)
     const [format, setFormat] = useState<'webp' | 'png'>('webp')
@@ -219,7 +225,7 @@ export function CoverGeneratorComponent() {
 
             try {
                 const { width: imageWidth, height: imageHeight } = dimensions
-                const cacheKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${imageWidth}\u0000${imageHeight}`
+                const cacheKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${useGlitch}\u0000${imageWidth}\u0000${imageHeight}`
                 const needsBackground =
                     regenerateBackground ||
                     !backgroundImageDataRef.current ||
@@ -230,7 +236,8 @@ export function CoverGeneratorComponent() {
                         imageHeight,
                         effectiveSeed,
                         effect,
-                        colorRamp
+                        colorRamp,
+                        { glitch: useGlitch }
                     )
                     backgroundRenderRef.current = background
                     backgroundImageDataRef.current = background.imageData
@@ -272,6 +279,7 @@ export function CoverGeneratorComponent() {
             titleColorMode,
             titleDocument,
             titleMarkupError,
+            useGlitch,
             validFontSize,
         ]
     )
@@ -280,7 +288,7 @@ export function CoverGeneratorComponent() {
     const hasMountedRenderRef = useRef<boolean>(false)
 
     useEffect(() => {
-        const bgDepsKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${width}\u0000${height}`
+        const bgDepsKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${useGlitch}\u0000${width}\u0000${height}`
         const bgChanged = prevBgDepsRef.current !== bgDepsKey
         prevBgDepsRef.current = bgDepsKey
 
@@ -319,6 +327,7 @@ export function CoverGeneratorComponent() {
         titleColorMode,
         titleDocument,
         titleFontSize,
+        useGlitch,
         width,
     ])
 
@@ -339,6 +348,52 @@ export function CoverGeneratorComponent() {
             }
         }
     }, [])
+
+    const showMotion = isDiamondWave && playMotion && !isRecording && fontReady &&
+        !!dimensions && !titleMarkupError && validFontSize !== null
+    const previewLoopMs = videoDuration >= 2 && videoDuration <= 12 ? videoDuration * 1000 : 4000
+
+    useEffect(() => {
+        if (!showMotion || !dimensions || validFontSize === null) return
+        const canvas = motionCanvasRef.current
+        const context = canvas?.getContext('2d', { alpha: false })
+        if (!canvas || !context) return
+
+        const scale = Math.min(1, 900 / Math.max(dimensions.width, dimensions.height))
+        const previewWidth = Math.max(64, Math.round(dimensions.width * scale))
+        const previewHeight = Math.max(64, Math.round(dimensions.height * scale))
+        canvas.width = previewWidth
+        canvas.height = previewHeight
+
+        const background = createCoverBackground(
+            previewWidth, previewHeight, effectiveSeed, effect, colorRamp,
+            { glitch: useGlitch }
+        )
+        const startedAt = performance.now()
+        let lastFrame = startedAt - 50
+        let requestId = 0
+        const animate = (now: number) => {
+            if (now - lastFrame >= 49) {
+                const frame = background.renderFrame(null, ((now - startedAt) % previewLoopMs) / previewLoopMs)
+                context.putImageData(frame, 0, 0)
+                drawCoverTitle(context, frame, titleDocument, {
+                    fontSize: Math.max(1, validFontSize * scale),
+                    fontFamily,
+                    colorMode: titleColorMode,
+                    textColor: titleColor,
+                    colorRamp,
+                    effect,
+                })
+                lastFrame = now
+            }
+            requestId = requestAnimationFrame(animate)
+        }
+        animate(startedAt)
+        return () => cancelAnimationFrame(requestId)
+    }, [
+        showMotion, dimensions, validFontSize, effectiveSeed, effect, colorRamp, useGlitch,
+        previewLoopMs, titleDocument, fontFamily, titleColorMode, titleColor,
+    ])
 
     const setVideoPreview = (blob: Blob, formatName: string) => {
         if (videoPreviewObjectUrlRef.current) {
@@ -442,7 +497,7 @@ export function CoverGeneratorComponent() {
                     const elapsed = Math.min(duration * 1000, Math.max(0, now - startedAt))
                     const progress = duration ? elapsed / (duration * 1000) : 1
                     const angle = baseAngle + Math.sin(progress * Math.PI * 2) * (sweep / 2)
-                    const frameImageData = background.renderFrame(angle)
+                    const frameImageData = background.renderFrame(angle, progress)
                     context.putImageData(frameImageData, 0, 0)
                     drawCoverTitle(context, frameImageData, titleDocument, {
                         fontSize: validFontSize,
@@ -584,7 +639,35 @@ export function CoverGeneratorComponent() {
                             })}
                             role="img"
                         />
+                        {showMotion ? (
+                            <canvas
+                                ref={motionCanvasRef}
+                                className="cover-canvas cover-motion-canvas"
+                                style={{ aspectRatio: canvasAspectRatio }}
+                                aria-hidden="true"
+                            />
+                        ) : null}
                     </div>
+                    {isDiamondWave ? (
+                        <div className="cover-motion-controls">
+                            <UiButton
+                                variant="tonal"
+                                size="sm"
+                                icon={playMotion ? 'pause' : 'play_arrow'}
+                                disabled={!dimensions || isRecording || !!titleMarkupError}
+                                onClick={() => setPlayMotion((playing) => !playing)}
+                            >
+                                {t(playMotion ? 'coverPage.pauseMotion' : 'coverPage.playMotion')}
+                            </UiButton>
+                            <UiSwitch
+                                label={t('coverPage.glitchStrips')}
+                                checked={glitch}
+                                disabled={isRecording}
+                                onChange={setGlitch}
+                                size="compact"
+                            />
+                        </div>
+                    ) : null}
                     <p className="preview-caption" aria-live="polite">
                         {t('coverPage.seedCaption', { seed: effectiveSeed })}
                     </p>

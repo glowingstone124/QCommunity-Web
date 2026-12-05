@@ -136,7 +136,7 @@ export default {
 		rampPreview: 'Monochromatic color ramp preview',
 		contrastTarget: 'Foreground contrast target: {ratio}:1', chroma: 'Chroma', toneRange: 'Tone range', hueShift: 'Hue shift',
 		effect: 'Background effect', aurora: 'Flowing gradient', ascii: 'ASCII art',
-		pixel: 'Pixel blocks', diamondWave: 'Diamond wave', halftone: 'Halftone', contour: 'Contour lines',
+		pixel: 'Pixel blocks', playMotion: 'Play motion', pauseMotion: 'Pause motion', glitchStrips: 'Glitch strips', diamondWave: 'Diamond wave', halftone: 'Halftone', contour: 'Contour lines',
 		shuffle: 'Shuffle', download: 'Download PNG', defaultTitle: 'Quantum Original visual refresh',
 	},
 	homeCampaign: {

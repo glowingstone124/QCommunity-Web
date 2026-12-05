@@ -166,6 +166,33 @@ test('diamond wave keeps open space, hue-aware ink, and a stable ground in video
     assert.notDeepEqual(frame.data, night.imageData.data)
 })
 
+test('diamond motion curls the lattice and closes its loop without changing the poster', () => {
+    const background = createCoverBackground(320, 180, 'loop', 'diamondWave', TEST_RAMP)
+    assert.deepEqual(background.renderFrame(null, 0).data, background.imageData.data)
+    assert.deepEqual(background.renderFrame(null, 1).data, background.imageData.data)
+    assert.notDeepEqual(background.renderFrame(null, 0.23).data, background.imageData.data)
+    assert.deepEqual(background.renderFrame().data, background.imageData.data)
+})
+
+test('glitch is opt-in, localized and quiet between scheduled shifts', () => {
+    const plain = createCoverBackground(320, 180, 'glitch', 'diamondWave', TEST_RAMP)
+    const glitch = createCoverBackground(320, 180, 'glitch', 'diamondWave', TEST_RAMP, { glitch: true })
+    assert.notDeepEqual(glitch.imageData.data, plain.imageData.data)
+    assert.notDeepEqual(glitch.renderFrame(null, 0.21).data, plain.renderFrame(null, 0.21).data)
+    assert.deepEqual(glitch.renderFrame(null, 0).data, plain.renderFrame(null, 0).data)
+    assert.deepEqual(glitch.renderFrame(null, 1).data, glitch.renderFrame(null, 0).data)
+    const changed = new Set()
+    const field = plain.scalarField
+    for (let index = 0; index < field.length; index += 1) {
+        if (field[index] !== glitch.scalarField[index]) changed.add(Math.floor(index / 320))
+    }
+    assert.ok(changed.size > 0 && changed.size < 60, 'avoid full-frame shifts')
+    assert.deepEqual(
+        createCoverBackground(128, 72, 'grain', 'halftone', TEST_RAMP, { glitch: true }).imageData.data,
+        createCoverBackground(128, 72, 'grain', 'halftone', TEST_RAMP).renderFrame(null, 0.21).data
+    )
+})
+
 test('unknown effects and invalid color ramps are rejected', () => {
     assert.throws(
         () => generateCoverBackground(128, 72, 'seed', 'unknown', TEST_RAMP),

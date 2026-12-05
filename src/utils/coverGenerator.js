@@ -72,6 +72,11 @@ function createEffectRandom(seed, effect, width, height) {
     return createRandom(stableHash(`${seed}\u0000${effect}\u0000${width}\u0000${height}`))
 }
 
+function createDiamondRandom(seed) {
+    // Preview and export use the same folds even at different resolutions.
+    return createRandom(stableHash(`${seed}\u0000diamondWave`))
+}
+
 function chooseComposition(random) {
     return COVER_COMPOSITIONS[Math.floor(random() * COVER_COMPOSITIONS.length)]
 }
@@ -336,10 +341,10 @@ function createFieldSampler(fields, darkFields, lights) {
     }
 }
 
-export function generateCoverScalarField(width, height, seed, effect = 'aurora') {
+export function generateCoverScalarField(width, height, seed, effect = 'aurora', { glitch = false } = {}) {
     validateCoverRequest(width, height, effect)
     if (effect === 'diamondWave') {
-        return renderDiamondWave(width, height, createEffectRandom(seed, effect, width, height))
+        return renderDiamondWave(width, height, createDiamondRandom(seed), null, glitch)
     }
     const random = createSeededRandom(seed, width, height)
     const composition = chooseComposition(random)
@@ -501,15 +506,24 @@ function renderScalarField(width, height, scalarField, rampLookup, lightAngle, d
 /**
  * @param {import('./coverColorRamp.js').ColorRamp} colorRamp
  */
-export function createCoverBackground(width, height, seed, effect = 'aurora', colorRamp) {
+export function createCoverBackground(width, height, seed, effect = 'aurora', colorRamp, { glitch = false } = {}) {
     validateCoverRequest(width, height, effect)
     const rampLookup = createRampLookup(colorRamp)
-    const scalarField = generateCoverScalarField(width, height, seed, effect)
+    const scalarField = generateCoverScalarField(width, height, seed, effect, { glitch })
     const diamondWave = effect === 'diamondWave'
     const invert = diamondWave && colorRamp.theme === 'light'
-    /** @param {number | null} [lightAngle=null] */
-    const renderFrame = (lightAngle = null) =>
-        renderScalarField(width, height, scalarField, rampLookup, lightAngle, diamondWave, invert)
+    /**
+     * @param {number | null} [lightAngle]
+     * @param {number | null} [motionProgress] Loop phase from 0 to 1.
+     */
+    const renderFrame = (lightAngle = null, motionProgress = null) => {
+        const field = diamondWave && Number.isFinite(motionProgress)
+            ? renderDiamondWave(
+                width, height, createDiamondRandom(seed), motionProgress, glitch
+            )
+            : scalarField
+        return renderScalarField(width, height, field, rampLookup, lightAngle, diamondWave, invert)
+    }
 
     return Object.freeze({
         width,

@@ -83,7 +83,8 @@ function drawDiamond(field, width, height, centerX, centerY, radius, value) {
     }
 }
 
-export function renderDiamondWave(width, height, random) {
+/** @param {number | null} [progress] */
+export function renderDiamondWave(width, height, random, progress = null, glitch = false) {
     const field = new Uint8Array(width * height)
     const pitch = Math.max(4, Math.min(width, height) / 37)
     const rowPitch = pitch / 2
@@ -91,20 +92,46 @@ export function renderDiamondWave(width, height, random) {
     const bend = random() * Math.PI * 2
     const direction = random() < 0.5 ? -1 : 1
     const shift = random() * pitch
+    const turn = (progress === null ? 0 : progress % 1) * Math.PI * 2
+    const span = Math.min(width, height)
+    const padding = Math.ceil(span * 0.08 / pitch) * pitch + 5 * pitch
+    const strips = glitch ? [
+        { top: 0.24 + random() * 0.07, height: 0.045, shift: 3.9, at: 0.21 },
+        { top: 0.64 + random() * 0.09, height: 0.032, shift: -2.8, at: 0.71 },
+        { top: 0.76 + random() * 0.08, height: 0.012, shift: 1.5, at: 0.76 },
+    ].map((strip) => {
+        const distance = progress === null ? 0 : Math.abs((progress % 1) - strip.at)
+        const strength = progress === null ? 0.88 : clamp(1 - distance / 0.105, 0, 1) ** 2
+        return { ...strip, offset: direction * strip.shift * pitch * strength, strength }
+    }) : []
 
-    for (let row = -1; row * rowPitch < height + rowPitch; row += 1) {
+    for (let row = -Math.ceil(padding / rowPitch); row * rowPitch < height + padding; row += 1) {
         const y = row * rowPitch
         const v = y / height
         const stagger = (Math.abs(row % 2) * pitch) / 2
-        for (let x = shift + stagger - 2 * pitch; x < width + pitch; x += pitch) {
+        for (let x = shift + stagger - padding; x < width + padding; x += pitch) {
             const u = x / width
-            const wave = Math.sin(17 * u + direction * 12 * v + 1.6 * Math.sin(6 * v + bend) + phase)
-            const fold = Math.sin(8 * u - direction * 10 * v + bend)
+            const drape = 1.6 * Math.sin(6 * v + bend - turn)
+            const wave = Math.sin(17 * u + direction * 12 * v + drape + phase + turn)
+            const fold = Math.sin(8 * u - direction * 10 * v + bend - turn)
+            const waveX = span * (0.048 * Math.sin(7 * v + 3 * u + bend - turn) +
+                0.018 * Math.sin(12 * u - 5 * v + phase + turn))
+            const waveY = span * (0.034 * Math.sin(6 * u + 4 * v + phase + turn) +
+                0.014 * Math.sin(15 * u - 5 * v + bend - turn))
+            const shiftedY = y + waveY
+            let shiftedX = x + waveX
+            let shade = 1
+            for (const strip of strips) {
+                const line = shiftedY / height
+                if (line < strip.top || line >= strip.top + strip.height) continue
+                shiftedX += strip.offset
+                shade *= 1 - 0.21 * strip.strength
+            }
             const density = clamp(0.49 + 0.42 * wave + 0.17 * fold, 0, 1)
             const edge = clamp(1 - 0.38 * ((2 * u - 1) ** 2 + (2 * v - 1) ** 2), 0.35, 1)
             const radius = pitch * (0.04 + 0.3 * density ** 1.25)
-            const value = Math.round(255 * edge * (0.24 + 0.72 * density))
-            drawDiamond(field, width, height, x, y, radius, value)
+            const value = Math.round(255 * edge * (0.24 + 0.72 * density) * shade)
+            drawDiamond(field, width, height, shiftedX, shiftedY, radius, value)
         }
     }
     return field
