@@ -350,6 +350,29 @@ function adjustGradientForContrast(samples, gradientStops) {
     return bestColors
 }
 
+function chooseRampAccent(samples, foreground, tint, targetContrast) {
+    // The ramp stops describe the background, not a readable foreground. Start
+    // from the corresponding text ink and allow only as much tint as will fit.
+    for (const strength of [0.16, 0.08, 0.04]) {
+        const colors = [0, strength / 2, strength].map((amount) =>
+            foreground.map((channel, index) =>
+                Math.round(channel + (tint[index] - channel) * amount)
+            )
+        )
+        const lower = foreground.map((channel, index) => Math.min(channel, colors[2][index]))
+        const upper = foreground.map((channel, index) => Math.max(channel, colors[2][index]))
+        const lowLuminance = relativeLuminance(...lower)
+        const highLuminance = relativeLuminance(...upper)
+        const readable = samples.every((background) =>
+            (background > highLuminance && contrastFromLuminance(background, highLuminance) >= targetContrast) ||
+            (background < lowLuminance && contrastFromLuminance(background, lowLuminance) >= targetContrast)
+        )
+        if (readable) return colors
+    }
+
+    return null
+}
+
 function resolveLetterSpacing(typography, fontSize) {
     const em = Number(typography.letterSpacingEm)
     if (Number.isFinite(em) && em !== 0) return em * fontSize
@@ -1012,8 +1035,9 @@ function roundedRect(context, rect) {
     context.fill()
 }
 
-function getAccentGroupKey(run) {
-    return `${run.accentId}:${run.lineIndex}`
+function getAccentGroupKey(run, rampBound) {
+    const key = `${run.accentId}:${run.lineIndex}`
+    return rampBound ? `${key}:${run.solidId}` : key
 }
 
 function createAccentGradient(context, bounds, colors) {
@@ -1149,7 +1173,7 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
     const accentGroups = new Map()
     for (const run of layout.runs) {
         if (run.accentId === null || !run.text.trim()) continue
-        const key = getAccentGroupKey(run)
+        const key = getAccentGroupKey(run, theme.rampBound)
         let group = accentGroups.get(key)
         if (!group) {
             group = {
@@ -1182,7 +1206,20 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
 
     const accentFills = new Map()
     for (const [key, group] of accentGroups) {
-        const gradientColors = adjustGradientForContrast(group.samples, theme.accentGradient)
+        const badge = solidColors.get(group.runs[0].solidId)
+        const accentForeground = badge?.foreground || parseHexColor(options.colorRamp?.foreground)
+        const gradientColors = theme.rampBound
+            ? chooseRampAccent(
+                  group.samples,
+                  accentForeground,
+                  parseHexColor(theme.accentGradient[1]),
+                  badge ? TITLE_MIN_CONTRAST : (options.colorRamp.contrastRatio ?? TITLE_MIN_CONTRAST)
+              )
+            : adjustGradientForContrast(group.samples, theme.accentGradient)
+        if (!gradientColors) {
+            accentFills.set(key, { gradient: colorToHex(accentForeground), representative: accentForeground })
+            continue
+        }
         const gradient = createAccentGradient(
             context,
             {
@@ -1198,7 +1235,7 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
 
     for (const run of layout.runs) {
         if (!run.text.trim()) continue
-        const accentFill = run.accentId === null ? null : accentFills.get(getAccentGroupKey(run))
+        const accentFill = run.accentId === null ? null : accentFills.get(getAccentGroupKey(run, theme.rampBound))
         const solidColor = run.solidId === null ? null : solidColors.get(run.solidId)
         const textColor = solidColor?.foreground || baseForeground
         const paintedColor = accentFill?.representative || textColor

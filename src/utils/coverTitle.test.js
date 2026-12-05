@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import { after, test } from 'node:test'
+import path from 'node:path'
+import { createServer } from 'vite'
 
 import { COVER_EFFECTS, generateCoverBackground } from './coverGenerator.js'
 import {
@@ -15,6 +17,17 @@ import {
     resolveCoverTitleRuns,
     tokenizeCoverTitleMarkup,
 } from './coverTitleMarkup.js'
+
+const vite = await createServer({
+    configFile: false,
+    root: path.resolve('src'),
+    appType: 'custom',
+    server: { middlewareMode: true },
+    optimizeDeps: { noDiscovery: true, entries: [] },
+    ssr: { noExternal: ['@material/material-color-utilities'] },
+})
+const { generateColorRamp } = await vite.ssrLoadModule('/utils/coverColorRamp.js')
+after(() => vite.close())
 
 if (!globalThis.ImageData) {
     globalThis.ImageData = class ImageData {
@@ -1130,4 +1143,42 @@ test('aurora title styling matches the default styling', () => {
     drawCoverTitle(explicit, background, markup, { effect: 'aurora', fontSize: 96 })
     drawCoverTitle(implicit, background, markup, { fontSize: 96 })
     assert.deepEqual(explicit.events, implicit.events)
+})
+
+test('automatic accents meet the ramp contrast target on light and dark generated covers', () => {
+    const markup = '<title>Rendering with <accent>Iris</accent></title>'
+    for (const theme of ['light', 'dark']) {
+        const ramp = generateColorRamp({ theme })
+        for (const effect of ['aurora', 'halftone']) {
+            const background = generateCoverBackground(640, 360, '44a047122622eecf', effect, ramp)
+            const layout = layoutCoverTitle(createContext(), markup, 640, 360, { effect })
+            const run = layout.runs.find(({ text }) => text === 'Iris')
+            const context = createContext()
+            drawCoverTitle(context, background, markup, { effect, colorRamp: ramp })
+            const accent = context.events.find(({ text }) => text === 'Iris').color
+            const colors = typeof accent === 'string' ? [accent] : accent.stops.map(({ color }) => color)
+            for (const color of colors) {
+                const foreground = relativeLuminance(color)
+                let minimum = Infinity
+                for (let y = Math.floor(run.y); y < Math.ceil(run.y + run.height); y += 1) {
+                    for (let x = Math.floor(run.x); x < Math.ceil(run.x + run.width); x += 1) {
+                        const offset = 4 * (y * background.width + x)
+                        const pixel = relativeLuminanceFromChannels(background.data.subarray(offset, offset + 3))
+                        minimum = Math.min(minimum, (Math.max(pixel, foreground) + 0.05) /
+                            (Math.min(pixel, foreground) + 0.05))
+                    }
+                }
+                assert.ok(minimum >= ramp.contrastRatio, `${theme} ${effect}: ${minimum.toFixed(2)}:1`)
+            }
+        }
+    }
+})
+
+test('accents fall back to solid foreground when no tint can meet the contrast target', () => {
+    const context = createContext()
+    const ramp = generateColorRamp({ theme: 'light', contrastRatio: 21 })
+    drawCoverTitle(context, createImageData(640, 360, 255), '<title><accent>Iris</accent></title>', {
+        colorRamp: ramp,
+    })
+    assert.equal(context.events.find(({ text }) => text === 'Iris').color, '#000000')
 })
