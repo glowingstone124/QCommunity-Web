@@ -19,6 +19,7 @@ import {
  *
  * @typedef {object} ColorRamp
  * @property {string} sourceColor
+ * @property {ColorTheme} [theme]
  * @property {string} foreground
  * @property {number} contrastRatio
  * @property {string} darkForeground
@@ -222,6 +223,7 @@ export function generateColorRamp(config = {}) {
 
     return Object.freeze({
         sourceColor: normalized.sourceColor,
+        theme: normalized.theme,
         foreground,
         contrastRatio: normalized.contrastRatio,
         darkForeground,

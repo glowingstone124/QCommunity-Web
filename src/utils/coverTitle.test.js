@@ -1053,7 +1053,7 @@ test('markup only changes title rendering, never the seeded background', () => {
 })
 
 test('every cover effect defines a smaller default title size', () => {
-    const expected = { aurora: 168, ascii: 140, pixel: 160, halftone: 148, contour: 152 }
+    const expected = { aurora: 168, diamondWave: 156, ascii: 140, pixel: 160, halftone: 148, contour: 152 }
     for (const effect of COVER_EFFECTS) {
         assert.ok(COVER_TITLE_EFFECTS[effect], `${effect} title style`)
         const fontSize = getCoverTitleEffectFontSize(effect)
@@ -1064,7 +1064,7 @@ test('every cover effect defines a smaller default title size', () => {
 test('effects switch the title font family and letter spacing', () => {
     const markup = '<title>Build Apps Using AI</title>'
     const monoEffects = new Set(['ascii', 'pixel'])
-    const spacingEm = { aurora: 0, ascii: 0.02, pixel: 0.02, halftone: 0.01, contour: 0.015 }
+    const spacingEm = { aurora: 0, diamondWave: 0, ascii: 0.02, pixel: 0.02, halftone: 0.01, contour: 0.015 }
 
     for (const effect of COVER_EFFECTS) {
         const context = createContext()

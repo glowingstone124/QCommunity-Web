@@ -84,11 +84,13 @@ export function CoverGeneratorComponent() {
     const [titleColor, setTitleColor] = useState<string>('#173A59')
     const [seed, setSeed] = useState<string>(() => createCoverSeed())
     const [sourceColor, setSourceColor] = useState<string>(DEFAULT_COLOR_CONFIG.sourceColor)
-    const [theme, setTheme] = useState<'light' | 'dark'>('light')
+    const [baseTheme, setBaseTheme] = useState<'light' | 'dark'>('light')
+    const [diamondTheme, setDiamondTheme] = useState<'light' | 'dark'>('dark')
     const [toneRange, setToneRange] = useState<number>(DEFAULT_COLOR_CONFIG.toneRange)
     const [chromaScale, setChromaScale] = useState<number>(DEFAULT_COLOR_CONFIG.chromaScale)
     const [hueShift, setHueShift] = useState<number>(DEFAULT_COLOR_CONFIG.hueShift)
     const [effect, setEffect] = useState<string>('aurora')
+    const theme = effect === 'diamondWave' ? diamondTheme : baseTheme
     const [width, setWidth] = useState<number>(DEFAULT_COVER_WIDTH)
     const [height, setHeight] = useState<number>(DEFAULT_COVER_HEIGHT)
     const [format, setFormat] = useState<'webp' | 'png'>('webp')
@@ -819,7 +821,8 @@ export function CoverGeneratorComponent() {
                                             checked={theme === coverTheme}
                                             onChange={() => {
                                                 setDownloadError('')
-                                                setTheme(coverTheme)
+                                                if (effect === 'diamondWave') setDiamondTheme(coverTheme)
+                                                else setBaseTheme(coverTheme)
                                             }}
                                         />
                                         <span className="style-option-face">

@@ -67,6 +67,15 @@ export const COVER_TITLE_EFFECTS = Object.freeze({
         typography: Object.freeze({}),
         themeLightness: null,
     }),
+    diamondWave: Object.freeze({
+        defaultFontSize: 156,
+        maxWidthRatio: 0.75,
+        maxHeightRatio: 0.72,
+        foreground: 'auto',
+        stabilize: 1,
+        typography: Object.freeze({}),
+        themeLightness: null,
+    }),
     ascii: Object.freeze({
         defaultFontSize: 140,
         maxWidthRatio: 0.72,

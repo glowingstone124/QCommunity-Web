@@ -1,4 +1,4 @@
-import { COVER_EFFECTS, renderCoverEffect } from './coverEffects.js'
+import { COVER_EFFECTS, renderCoverEffect, renderDiamondWave } from './coverEffects.js'
 
 export { COVER_EFFECTS }
 
@@ -338,6 +338,9 @@ function createFieldSampler(fields, darkFields, lights) {
 
 export function generateCoverScalarField(width, height, seed, effect = 'aurora') {
     validateCoverRequest(width, height, effect)
+    if (effect === 'diamondWave') {
+        return renderDiamondWave(width, height, createEffectRandom(seed, effect, width, height))
+    }
     const random = createSeededRandom(seed, width, height)
     const composition = chooseComposition(random)
     const { fields, lights, darkFields } = createFields(random, width / height, composition)
@@ -463,7 +466,7 @@ function shadowWeightAt(x, y, light) {
     return 0.035 * (1 - (progress - 0.48) / 0.52)
 }
 
-function renderScalarField(width, height, scalarField, rampLookup, lightAngle = null) {
+function renderScalarField(width, height, scalarField, rampLookup, lightAngle, diamondWave, invert) {
     const pixelCount = width * height
     if (scalarField.length !== pixelCount) {
         throw new RangeError('Scalar field size must match the cover dimensions.')
@@ -477,11 +480,14 @@ function renderScalarField(width, height, scalarField, rampLookup, lightAngle = 
             const x = index % width + 0.5
             const y = Math.floor(index / width) + 0.5
             const distanceRatio = Math.hypot(x - light.centerX, y - light.centerY) / light.radius
-            const brighter = scalar + (1 - scalar) * radialLightWeight(distanceRatio)
+            const lightWeight = radialLightWeight(distanceRatio)
+            const brighter = diamondWave
+                ? scalar * (1 + lightWeight)
+                : scalar + (1 - scalar) * lightWeight
             scalar = clamp(brighter * (1 - shadowWeightAt(x, y, light)), 0, 1)
         }
 
-        const lookupOffset = Math.round(scalar * 255) * 3
+        const lookupOffset = Math.round((invert ? 1 - scalar : scalar) * 255) * 3
         const dataOffset = index * 4
         data[dataOffset] = rampLookup[lookupOffset]
         data[dataOffset + 1] = rampLookup[lookupOffset + 1]
@@ -499,9 +505,11 @@ export function createCoverBackground(width, height, seed, effect = 'aurora', co
     validateCoverRequest(width, height, effect)
     const rampLookup = createRampLookup(colorRamp)
     const scalarField = generateCoverScalarField(width, height, seed, effect)
+    const diamondWave = effect === 'diamondWave'
+    const invert = diamondWave && colorRamp.theme === 'light'
     /** @param {number | null} [lightAngle=null] */
     const renderFrame = (lightAngle = null) =>
-        renderScalarField(width, height, scalarField, rampLookup, lightAngle)
+        renderScalarField(width, height, scalarField, rampLookup, lightAngle, diamondWave, invert)
 
     return Object.freeze({
         width,

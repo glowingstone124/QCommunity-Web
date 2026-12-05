@@ -176,6 +176,7 @@
         "aurora": "流动渐变",
         "ascii": "字符画",
         "pixel": "像素块",
+        "diamondWave": "菱形点阵",
         "halftone": "半调网点",
         "contour": "等高线",
         "width": "宽度（px）",

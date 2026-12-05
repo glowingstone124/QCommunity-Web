@@ -136,6 +136,36 @@ test('renderers and animated lighting only emit colors from the supplied ramp', 
     }
 })
 
+test('diamond wave keeps open space, hue-aware ink, and a stable ground in video', () => {
+    const width = 320
+    const height = 180
+    const seed = 'night-wave'
+    const dark = { ...TEST_RAMP, theme: 'dark' }
+    const light = { ...ALTERNATE_TEST_RAMP, theme: 'light' }
+    const alt = { ...ALTERNATE_TEST_RAMP, theme: 'dark' }
+    const night = createCoverBackground(width, height, seed, 'diamondWave', dark)
+    const day = createCoverBackground(width, height, seed, 'diamondWave', light)
+    const tinted = createCoverBackground(width, height, seed, 'diamondWave', alt)
+
+    assert.deepEqual(night.scalarField, day.scalarField)
+    assert.deepEqual(night.scalarField, tinted.scalarField)
+    assert.notDeepEqual(night.imageData.data, tinted.imageData.data)
+    const firstEmpty = night.scalarField.indexOf(0)
+    assert.ok(firstEmpty >= 0)
+    let groundPixels = 0
+    for (const value of night.scalarField) {
+        if (value === 0) groundPixels += 1
+    }
+    assert.ok(groundPixels > width * height * 0.45)
+    const pixel = (image, index) => Array.from(image.data.slice(index * 4, index * 4 + 3))
+    const expected = (hex) => hex.slice(1).match(/../g).map((channel) => Number.parseInt(channel, 16))
+    assert.deepEqual(pixel(night.imageData, firstEmpty), expected(dark.sample(0)))
+    assert.deepEqual(pixel(day.imageData, firstEmpty), expected(light.sample(1)))
+    const frame = night.renderFrame(137)
+    assert.deepEqual(pixel(frame, firstEmpty), expected(dark.sample(0)))
+    assert.notDeepEqual(frame.data, night.imageData.data)
+})
+
 test('unknown effects and invalid color ramps are rejected', () => {
     assert.throws(
         () => generateCoverBackground(128, 72, 'seed', 'unknown', TEST_RAMP),

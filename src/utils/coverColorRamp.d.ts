@@ -27,6 +27,7 @@ export interface ColorConfig {
 
 export interface ColorRamp {
     readonly sourceColor: string
+    readonly theme?: ColorTheme
     readonly foreground: string
     readonly darkForeground: string
     readonly lightForeground: string
