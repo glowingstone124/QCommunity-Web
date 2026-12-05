@@ -47,7 +47,7 @@ const SOLID_LINE_GAP_SCALE = 0.1
 
 export const COVER_TITLE_EFFECTS = Object.freeze({
     aurora: Object.freeze({
-        defaultFontSize: 208,
+        defaultFontSize: 168,
         maxWidthRatio: 0.76,
         maxHeightRatio: 0.76,
         foreground: 'auto',
@@ -56,7 +56,7 @@ export const COVER_TITLE_EFFECTS = Object.freeze({
         themeLightness: null,
     }),
     ascii: Object.freeze({
-        defaultFontSize: 176,
+        defaultFontSize: 140,
         maxWidthRatio: 0.72,
         maxHeightRatio: 0.68,
         foreground: 'light',
@@ -77,7 +77,7 @@ export const COVER_TITLE_EFFECTS = Object.freeze({
         themeColors: Object.freeze({ lightForeground: '#FFF3E0' }),
     }),
     pixel: Object.freeze({
-        defaultFontSize: 200,
+        defaultFontSize: 160,
         maxWidthRatio: 0.78,
         maxHeightRatio: 0.72,
         foreground: 'auto',
@@ -94,7 +94,7 @@ export const COVER_TITLE_EFFECTS = Object.freeze({
         themeLightness: null,
     }),
     halftone: Object.freeze({
-        defaultFontSize: 184,
+        defaultFontSize: 148,
         maxWidthRatio: 0.72,
         maxHeightRatio: 0.7,
         foreground: 'dark',
@@ -113,7 +113,7 @@ export const COVER_TITLE_EFFECTS = Object.freeze({
         }),
     }),
     contour: Object.freeze({
-        defaultFontSize: 192,
+        defaultFontSize: 152,
         maxWidthRatio: 0.74,
         maxHeightRatio: 0.72,
         foreground: 'auto',

@@ -1050,11 +1050,12 @@ test('markup only changes title rendering, never the seeded background', () => {
     assert.deepEqual(first.data, repeated.data)
 })
 
-test('every cover effect ships a title style with its own default size', () => {
+test('every cover effect defines a smaller default title size', () => {
+    const expected = { aurora: 168, ascii: 140, pixel: 160, halftone: 148, contour: 152 }
     for (const effect of COVER_EFFECTS) {
         assert.ok(COVER_TITLE_EFFECTS[effect], `${effect} title style`)
         const fontSize = getCoverTitleEffectFontSize(effect)
-        assert.ok(Number.isInteger(fontSize) && fontSize >= 16, `${effect} default font size`)
+        assert.equal(fontSize, expected[effect], `${effect} default font size`)
     }
 })
 
