@@ -127,6 +127,7 @@ export default {
 		avatarAlt: '玩家头像', ping: 'Ping：{value}ms', health: '生命值：{value}', position: '位置：({x}, {y}, {z})',
 	},
 	coverPage: {
+		titleFont: '标题字体', titleFontAuto: '跟随背景风格',
 		title: '标题', titlePlaceholder: '输入新闻或指南标题', seed: '种子', seedPlaceholder: '留空使用标题',
 		theme: '背景明暗', dark: '深色', light: '浅色', layout: '布局', left: '左下', center: '居中', right: '右下',
 		colorRamp: '单色渐变', sourceColor: '主色', presets: '预置色',

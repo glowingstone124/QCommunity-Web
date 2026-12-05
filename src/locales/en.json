@@ -140,6 +140,8 @@
         "titleMarkupError": "Line {line}, column {column}: {message}",
         "titleSize": "Title font size (px)",
         "fontSizeError": "Title font size must be a whole number from 16 to 1024 px.",
+        "titleFont": "Title font",
+        "titleFontAuto": "Match background style",
         "titleColor": "Title color",
         "titleColorAuto": "Automatic theme color",
         "titleColorDark": "Dark theme color",

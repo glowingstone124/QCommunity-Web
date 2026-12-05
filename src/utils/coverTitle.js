@@ -5,6 +5,18 @@ import {
     resolveCoverTitleRuns,
 } from './coverTitleMarkup.js'
 
+const COVER_TITLE_FONT_FAMILIES = Object.freeze({
+    inter: COVER_TITLE_FONT_FAMILY,
+    jetbrains: COVER_TITLE_MONO_FAMILY,
+    spaceMono: `"SpaceMono", ${COVER_TITLE_MONO_FAMILY}`,
+})
+
+export function getCoverTitleFontFamily(effect, font = 'auto') {
+    return Object.hasOwn(COVER_TITLE_FONT_FAMILIES, font)
+        ? COVER_TITLE_FONT_FAMILIES[font]
+        : getEffectStyle(effect).typography.fontFamily || COVER_TITLE_FONT_FAMILY
+}
+
 export const COVER_TITLE_THEMES = Object.freeze({
     blue: Object.freeze({
         darkForeground: '#173A59',
@@ -402,14 +414,14 @@ function measureRun(context, text, typography, fontSize) {
         fontMetrics.fontBoundingBoxDescent >= 0
             ? fontMetrics.fontBoundingBoxDescent
             : descent
-    const glyphAscent =
-        Number.isFinite(measured.actualBoundingBoxAscent) && measured.actualBoundingBoxAscent > 0
-            ? measured.actualBoundingBoxAscent
-            : ascent
-    const glyphDescent =
-        Number.isFinite(measured.actualBoundingBoxDescent) && measured.actualBoundingBoxDescent > 0
-            ? measured.actualBoundingBoxDescent
-            : descent
+    // Glyph bounds can be zero or signed. For example, uppercase Latin has no
+    // descender, so using the reference glyph's descent would add false padding.
+    const glyphAscent = Number.isFinite(measured.actualBoundingBoxAscent)
+        ? measured.actualBoundingBoxAscent
+        : ascent
+    const glyphDescent = Number.isFinite(measured.actualBoundingBoxDescent)
+        ? measured.actualBoundingBoxDescent
+        : descent
     return {
         text,
         fontSize,
@@ -498,6 +510,8 @@ function createTextAtoms(sourceRun, context, baseSize, scale) {
 function createSolidAtom(sourceRuns, context, baseSize, scale) {
     const parts = sourceRuns.map((sourceRun) => createRun(sourceRun, context, baseSize, scale))
     const contentWidth = parts.reduce((total, part) => total + part.width, 0)
+    const inkParts = parts.filter((part) => part.text.trim())
+    const boundsParts = inkParts.length ? inkParts : parts
     const maxFontSize = Math.max(...parts.map((part) => part.fontSize))
     const solidStyle = sourceRuns[0].style.paint
     const paddingX = maxFontSize * solidStyle.paddingX
@@ -518,8 +532,8 @@ function createSolidAtom(sourceRuns, context, baseSize, scale) {
         descent,
         fontAscent,
         fontDescent,
-        glyphAscent: Math.max(...parts.map((part) => part.glyphAscent)),
-        glyphDescent: Math.max(...parts.map((part) => part.glyphDescent)),
+        glyphAscent: Math.max(...boundsParts.map((part) => part.glyphAscent)),
+        glyphDescent: Math.max(...boundsParts.map((part) => part.glyphDescent)),
         lineHeight: Math.max(...parts.map((part) => part.lineHeight)),
         maxFontSize,
         solidId: solidStyle.solidId,
@@ -822,7 +836,10 @@ function layoutSegments(segments, context, width, height, baseSize, maxWidth, sc
 export function layoutCoverTitle(context, markup, width, height, options = {}) {
     const document = typeof markup === 'string' ? parseCoverTitleMarkup(markup) : markup
     const effectStyle = getEffectStyle(options.effect)
-    const sourceRuns = resolveCoverTitleRuns(document, effectStyle.typography)
+    const sourceRuns = resolveCoverTitleRuns(document, {
+        ...effectStyle.typography,
+        fontFamily: options.fontFamily || getCoverTitleFontFamily(options.effect),
+    })
     if (!sourceRuns.some((run) => run.type === 'text' && run.value.trim())) return null
 
     const segments = [[]]

@@ -9,6 +9,7 @@ import {
     COVER_TITLE_THEMES,
     drawCoverTitle,
     getCoverTitleEffectFontSize,
+    getCoverTitleFontFamily,
     layoutCoverTitle,
 } from './coverTitle.js'
 import {
@@ -96,6 +97,7 @@ function createContext() {
                 B: [0.68, 0.19],
                 C: [0.61, 0.02],
                 Hg: [0.78, 0.22],
+                'QHUB DEVLOG': [0.72, 0],
                 Ill: [0.4, 0.02],
                 Wgy: [0.74, 0.2],
             }[text] || [0.61, 0.07]
@@ -1182,4 +1184,39 @@ test('accents fall back to solid foreground when no tint can meet the contrast t
         colorRamp: ramp,
     })
     assert.equal(context.events.find(({ text }) => text === 'Iris').color, '#000000')
+})
+
+test('cover fonts follow the effect by default and a selected font overrides rich text', () => {
+    assert.match(getCoverTitleFontFamily('aurora'), /^"Inter"/)
+    assert.match(getCoverTitleFontFamily('ascii'), /^"JetBrains Mono"/)
+    for (const [selection, family] of [
+        ['inter', '"Inter"'],
+        ['jetbrains', '"JetBrains Mono"'],
+        ['spaceMono', '"SpaceMono"'],
+    ]) {
+        const fontFamily = getCoverTitleFontFamily('ascii', selection)
+        assert.ok(fontFamily.startsWith(family), selection)
+        const layout = layoutCoverTitle(
+            createContext(),
+            '<title>Title</title><newline/><subtitle><solid>Subtitle</solid></subtitle>',
+            640, 360, { effect: 'ascii', fontFamily }
+        )
+        assert.ok(layout.runs.every((run) => run.fontFamily === fontFamily), selection)
+    }
+})
+
+test('uppercase badge ink has equal top and bottom padding without a phantom descender', () => {
+    const layout = layoutCoverTitle(
+        createContext(),
+        '<subtitle><solid>QHUB DEVLOG</solid></subtitle><newline/><title>Model Rendering</title>',
+        640,
+        360,
+        { effect: 'ascii' }
+    )
+    const badge = layout.solidRects[0]
+    const run = layout.runs.find((item) => item.text === 'QHUB DEVLOG')
+    const inkTop = run.baseline - run.glyphAscent
+    const inkBottom = run.baseline
+    assert.equal(run.glyphDescent, 0)
+    assert.ok(Math.abs(inkTop - badge.top - (badge.top + badge.height - inkBottom)) < 1e-6)
 })

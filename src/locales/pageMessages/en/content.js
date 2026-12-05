@@ -127,6 +127,7 @@ export default {
 		avatarAlt: 'Player avatar', ping: 'Ping: {value}ms', health: 'Health: {value}', position: 'Position: ({x}, {y}, {z})',
 	},
 	coverPage: {
+		titleFont: 'Title font', titleFontAuto: 'Match background style',
 		title: 'Title', titlePlaceholder: 'Enter a news or guide title', seed: 'Seed', seedPlaceholder: 'Leave blank to use the title',
 		theme: 'Background tone', dark: 'Dark', light: 'Light', layout: 'Layout', left: 'Bottom left', center: 'Center', right: 'Bottom right',
 		colorRamp: 'Color ramp', sourceColor: 'Source color', presets: 'Presets',

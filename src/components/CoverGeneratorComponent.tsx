@@ -16,7 +16,7 @@ import {
     generateColorRamp,
 } from '@/utils/coverColorRamp.js'
 import type { ColorConfig } from '@/utils/coverColorRamp.js'
-import { drawCoverTitle, getCoverTitleEffectFontSize } from '@/utils/coverTitle.js'
+import { drawCoverTitle, getCoverTitleEffectFontSize, getCoverTitleFontFamily } from '@/utils/coverTitle.js'
 import { parseCoverTitleMarkup, resolveCoverTitleRuns } from '@/utils/coverTitleMarkup.js'
 import './CoverGeneratorComponent.css'
 
@@ -78,6 +78,8 @@ export function CoverGeneratorComponent() {
     const [titleFontSize, setTitleFontSize] = useState<number>(() =>
         getCoverTitleEffectFontSize('aurora')
     )
+    const [titleFont, setTitleFont] = useState('auto')
+    const [loadedFontFamily, setLoadedFontFamily] = useState<string | null>(null)
     const [titleColorMode, setTitleColorMode] = useState<string>('auto')
     const [titleColor, setTitleColor] = useState<string>('#173A59')
     const [seed, setSeed] = useState<string>(() => createCoverSeed())
@@ -157,8 +159,23 @@ export function CoverGeneratorComponent() {
             : null
     }, [titleFontSize])
 
+    const fontFamily = getCoverTitleFontFamily(effect, titleFont)
+    const fontReady = loadedFontFamily === fontFamily || !title.trim()
+
+    useEffect(() => {
+        let cancelled = false
+        const fontName = fontFamily.split(',')[0]
+        const fonts = [400, 700].map((weight) => document.fonts.load(`${weight} 16px ${fontName}`))
+        void Promise.allSettled(fonts).then(() => {
+            if (!cancelled) setLoadedFontFamily(fontFamily)
+        })
+        return () => {
+            cancelled = true
+        }
+    }, [fontFamily])
+
     const canDownload = Boolean(
-        dimensions && validFontSize !== null && !renderError && !titleMarkupError
+        dimensions && validFontSize !== null && !renderError && !titleMarkupError && fontReady
     )
     const canGenerateVideo =
         canDownload &&
@@ -185,7 +202,7 @@ export function CoverGeneratorComponent() {
 
     const renderCover = useCallback(
         (regenerateBackground = false) => {
-            if (titleMarkupError) return
+            if (titleMarkupError || !fontReady) return
             if (!dimensions) {
                 setRenderError(t('coverPage.sizeError'))
                 return
@@ -228,6 +245,7 @@ export function CoverGeneratorComponent() {
                 context.putImageData(bgData, 0, 0)
                 drawCoverTitle(context, bgData, titleDocument, {
                     fontSize: validFontSize,
+                    fontFamily,
                     colorMode: titleColorMode,
                     textColor: titleColor,
                     colorRamp,
@@ -245,6 +263,8 @@ export function CoverGeneratorComponent() {
             dimensions,
             effect,
             effectiveSeed,
+            fontFamily,
+            fontReady,
             t,
             titleColor,
             titleColorMode,
@@ -424,6 +444,7 @@ export function CoverGeneratorComponent() {
                     context.putImageData(frameImageData, 0, 0)
                     drawCoverTitle(context, frameImageData, titleDocument, {
                         fontSize: validFontSize,
+                        fontFamily,
                         colorMode: titleColorMode,
                         textColor: titleColor,
                         colorRamp,
@@ -472,7 +493,7 @@ export function CoverGeneratorComponent() {
 
     const downloadCover = async () => {
         setDownloadError('')
-        if (titleMarkupError) return
+        if (titleMarkupError || !fontReady) return
         if (!dimensions) {
             setRenderError(t('coverPage.sizeError'))
             return
@@ -651,6 +672,22 @@ export function CoverGeneratorComponent() {
                                 setTitleFontSize(parseNumberOrNaN(event.target.value))
                             }}
                         />
+                    </label>
+
+                    <label className="field">
+                        <span>{t('coverPage.titleFont')}</span>
+                        <select
+                            value={titleFont}
+                            onChange={(event) => {
+                                setDownloadError('')
+                                setTitleFont(event.target.value)
+                            }}
+                        >
+                            <option value="auto">{t('coverPage.titleFontAuto')}</option>
+                            <option value="inter">Inter</option>
+                            <option value="jetbrains">JetBrains Mono</option>
+                            <option value="spaceMono">Space Mono</option>
+                        </select>
                     </label>
 
                     <label className="field">

@@ -140,6 +140,8 @@
         "titleMarkupError": "第 {line} 行，第 {column} 列：{message}",
         "titleSize": "标题字号（px）",
         "fontSizeError": "标题字号必须是 16–1024 px 的整数。",
+        "titleFont": "标题字体",
+        "titleFontAuto": "跟随背景风格",
         "titleColor": "标题颜色",
         "titleColorAuto": "自动主题色",
         "titleColorDark": "深主题色",
