@@ -341,7 +341,7 @@ function createFieldSampler(fields, darkFields, lights) {
     }
 }
 
-export function generateCoverScalarField(width, height, seed, effect = 'aurora', { glitch = false } = {}) {
+export function generateCoverScalarField(width, height, seed, effect = 'aurora', { glitch = 'none' } = {}) {
     validateCoverRequest(width, height, effect)
     if (effect === 'diamondWave') {
         return renderDiamondWave(width, height, createDiamondRandom(seed), null, glitch)
@@ -506,7 +506,7 @@ function renderScalarField(width, height, scalarField, rampLookup, lightAngle, d
 /**
  * @param {import('./coverColorRamp.js').ColorRamp} colorRamp
  */
-export function createCoverBackground(width, height, seed, effect = 'aurora', colorRamp, { glitch = false } = {}) {
+export function createCoverBackground(width, height, seed, effect = 'aurora', colorRamp, { glitch = 'none' } = {}) {
     validateCoverRequest(width, height, effect)
     const rampLookup = createRampLookup(colorRamp)
     const scalarField = generateCoverScalarField(width, height, seed, effect, { glitch })

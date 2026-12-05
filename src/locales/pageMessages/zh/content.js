@@ -136,7 +136,7 @@ export default {
 		rampPreview: '单色渐变预览',
 		contrastTarget: '前景对比度目标：{ratio}:1', chroma: '彩度', toneRange: '明度跨度', hueShift: '色相偏移',
 		effect: '背景效果', aurora: '流动渐变', ascii: '字符画', pixel: '像素块',
-		playMotion: '播放动态', pauseMotion: '暂停动态', glitchStrips: '故障条带', diamondWave: '菱形点阵', halftone: '半调网点', contour: '等高线',
+		playMotion: '播放动态', pauseMotion: '暂停动态', glitchEffect: '故障效果', glitchOff: '关闭', glitchMelt: '融化故障 (Melting Glitch)', glitchStrips: '故障条带', diamondWave: '菱形点阵', halftone: '半调网点', contour: '等高线',
 		shuffle: '换一张', download: '下载 PNG', defaultTitle: 'Quantum Original 官方网站视觉更新',
 	},
 	homeCampaign: {

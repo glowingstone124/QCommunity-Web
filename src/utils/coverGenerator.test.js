@@ -176,7 +176,7 @@ test('diamond motion curls the lattice and closes its loop without changing the 
 
 test('glitch is opt-in, localized and quiet between scheduled shifts', () => {
     const plain = createCoverBackground(320, 180, 'glitch', 'diamondWave', TEST_RAMP)
-    const glitch = createCoverBackground(320, 180, 'glitch', 'diamondWave', TEST_RAMP, { glitch: true })
+    const glitch = createCoverBackground(320, 180, 'glitch', 'diamondWave', TEST_RAMP, { glitch: 'strips' })
     assert.notDeepEqual(glitch.imageData.data, plain.imageData.data)
     assert.notDeepEqual(glitch.renderFrame(null, 0.21).data, plain.renderFrame(null, 0.21).data)
     assert.deepEqual(glitch.renderFrame(null, 0).data, plain.renderFrame(null, 0).data)
@@ -188,9 +188,35 @@ test('glitch is opt-in, localized and quiet between scheduled shifts', () => {
     }
     assert.ok(changed.size > 0 && changed.size < 60, 'avoid full-frame shifts')
     assert.deepEqual(
-        createCoverBackground(128, 72, 'grain', 'halftone', TEST_RAMP, { glitch: true }).imageData.data,
+        createCoverBackground(128, 72, 'grain', 'halftone', TEST_RAMP, { glitch: 'strips' }).imageData.data,
         createCoverBackground(128, 72, 'grain', 'halftone', TEST_RAMP).renderFrame(null, 0.21).data
     )
+})
+
+test('melting glitch drips vertically, preserves dark space, and loops', () => {
+    const args = [320, 180, 'liquid', 'diamondWave', TEST_RAMP]
+    const plain = createCoverBackground(...args)
+    const stripes = createCoverBackground(...args, { glitch: 'strips' })
+    const melted = createCoverBackground(...args, { glitch: 'melt' })
+    assert.notDeepEqual(melted.scalarField, plain.scalarField)
+    assert.notDeepEqual(melted.scalarField, stripes.scalarField)
+    assert.deepEqual(melted.imageData.data, createCoverBackground(...args, { glitch: 'melt' }).imageData.data)
+    assert.deepEqual(melted.renderFrame(null, 0).data, melted.renderFrame(null, 1).data)
+    assert.notDeepEqual(melted.renderFrame(null, 0.38).data, melted.renderFrame(null, 0.65).data)
+
+    const longestColumn = (field) => {
+        let longest = 0
+        for (let x = 0; x < 320; x += 1) {
+            let run = 0
+            for (let y = 0; y < 180; y += 1) {
+                run = field[y * 320 + x] > 22 ? run + 1 : 0
+                longest = Math.max(longest, run)
+            }
+        }
+        return longest
+    }
+    assert.ok(longestColumn(melted.scalarField) > longestColumn(plain.scalarField))
+    assert.ok(melted.scalarField.filter((pixel) => pixel === 0).length > 320 * 180 * 0.35)
 })
 
 test('unknown effects and invalid color ramps are rejected', () => {

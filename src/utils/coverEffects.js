@@ -83,8 +83,24 @@ function drawDiamond(field, width, height, centerX, centerY, radius, value) {
     }
 }
 
+function drawMeltTrail(field, width, height, x, y, length, radius, value) {
+    const bottom = Math.min(height, Math.ceil(y + length))
+    for (let row = Math.max(0, Math.floor(y)); row < bottom; row += 1) {
+        const fall = clamp((row + 0.5 - y) / length, 0, 1)
+        const taper = Math.max(0.45, radius * (1 - fall * 0.86))
+        const ink = value * (1 - fall * 0.78)
+        const left = Math.max(0, Math.floor(x - taper))
+        const right = Math.min(width, Math.ceil(x + taper))
+        for (let column = left; column < right; column += 1) {
+            const coverage = clamp(taper - Math.abs(column + 0.5 - x) + 0.5, 0, 1)
+            const index = row * width + column
+            field[index] = Math.max(field[index], Math.round(ink * coverage))
+        }
+    }
+}
+
 /** @param {number | null} [progress] */
-export function renderDiamondWave(width, height, random, progress = null, glitch = false) {
+export function renderDiamondWave(width, height, random, progress = null, glitch = 'none') {
     const field = new Uint8Array(width * height)
     const pitch = Math.max(4, Math.min(width, height) / 37)
     const rowPitch = pitch / 2
@@ -95,7 +111,7 @@ export function renderDiamondWave(width, height, random, progress = null, glitch
     const turn = (progress === null ? 0 : progress % 1) * Math.PI * 2
     const span = Math.min(width, height)
     const padding = Math.ceil(span * 0.08 / pitch) * pitch + 5 * pitch
-    const strips = glitch ? [
+    const strips = glitch === 'strips' ? [
         { top: 0.24 + random() * 0.07, height: 0.045, shift: 3.9, at: 0.21 },
         { top: 0.64 + random() * 0.09, height: 0.032, shift: -2.8, at: 0.71 },
         { top: 0.76 + random() * 0.08, height: 0.012, shift: 1.5, at: 0.76 },
@@ -103,6 +119,18 @@ export function renderDiamondWave(width, height, random, progress = null, glitch
         const distance = progress === null ? 0 : Math.abs((progress % 1) - strip.at)
         const strength = progress === null ? 0.88 : clamp(1 - distance / 0.105, 0, 1) ** 2
         return { ...strip, offset: direction * strip.shift * pitch * strength, strength }
+    }) : []
+
+    const melts = glitch === 'melt' ? Array.from({ length: 6 }, (_, index) => {
+        const phaseOffset = index * 0.173 + random() * 0.16
+        const age = ((progress === null ? 0.43 : progress % 1) + phaseOffset) % 1
+        return {
+            center: (index + 0.22 + random() * 0.56) / 6,
+            width: 0.026 + random() * 0.054,
+            head: 0.11 + age * (0.68 + random() * 0.2),
+            strength: Math.sin(Math.PI * age) ** 1.25,
+            length: span * (0.075 + random() * 0.085),
+        }
     }) : []
 
     for (let row = -Math.ceil(padding / rowPitch); row * rowPitch < height + padding; row += 1) {
@@ -131,7 +159,20 @@ export function renderDiamondWave(width, height, random, progress = null, glitch
             const edge = clamp(1 - 0.38 * ((2 * u - 1) ** 2 + (2 * v - 1) ** 2), 0.35, 1)
             const radius = pitch * (0.04 + 0.3 * density ** 1.25)
             const value = Math.round(255 * edge * (0.24 + 0.72 * density) * shade)
-            drawDiamond(field, width, height, shiftedX, shiftedY, radius, value)
+            let drop = 0
+            for (const melt of melts) {
+                const channel = 1 - Math.abs(shiftedX / width - melt.center) / melt.width
+                if (channel <= 0) continue
+                const behindHead = melt.head - shiftedY / height
+                const window = behindHead < 0
+                    ? clamp(1 + behindHead / 0.105, 0, 1)
+                    : clamp(1 - behindHead / 0.34, 0, 1)
+                drop = Math.max(drop, melt.length * channel ** 1.25 * window * melt.strength)
+            }
+            if (drop > 1 && value > 18) {
+                drawMeltTrail(field, width, height, shiftedX, shiftedY, drop, radius * 0.7, value * 0.76)
+            }
+            drawDiamond(field, width, height, shiftedX, shiftedY + drop, radius, value)
         }
     }
     return field

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import UiButton from '@/components/ui/UiButton.tsx'
 import UiStatePanel from '@/components/ui/UiStatePanel.tsx'
-import UiSwitch from '@/components/ui/UiSwitch.tsx'
 import { useUiPreferences } from '@/composables/useUiPreferences.ts'
 import {
     COVER_EFFECTS,
@@ -94,9 +93,9 @@ export function CoverGeneratorComponent() {
     const [effect, setEffect] = useState<string>('aurora')
     const isDiamondWave = effect === 'diamondWave'
     const theme = isDiamondWave ? diamondTheme : baseTheme
-    const [glitch, setGlitch] = useState(false)
+    const [glitch, setGlitch] = useState('none')
     const [playMotion, setPlayMotion] = useState(false)
-    const useGlitch = isDiamondWave && glitch
+    const glitchMode = isDiamondWave ? glitch : 'none'
     const [width, setWidth] = useState<number>(DEFAULT_COVER_WIDTH)
     const [height, setHeight] = useState<number>(DEFAULT_COVER_HEIGHT)
     const [format, setFormat] = useState<'webp' | 'png'>('webp')
@@ -225,7 +224,7 @@ export function CoverGeneratorComponent() {
 
             try {
                 const { width: imageWidth, height: imageHeight } = dimensions
-                const cacheKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${useGlitch}\u0000${imageWidth}\u0000${imageHeight}`
+                const cacheKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${glitchMode}\u0000${imageWidth}\u0000${imageHeight}`
                 const needsBackground =
                     regenerateBackground ||
                     !backgroundImageDataRef.current ||
@@ -237,7 +236,7 @@ export function CoverGeneratorComponent() {
                         effectiveSeed,
                         effect,
                         colorRamp,
-                        { glitch: useGlitch }
+                        { glitch: glitchMode }
                     )
                     backgroundRenderRef.current = background
                     backgroundImageDataRef.current = background.imageData
@@ -279,7 +278,7 @@ export function CoverGeneratorComponent() {
             titleColorMode,
             titleDocument,
             titleMarkupError,
-            useGlitch,
+            glitchMode,
             validFontSize,
         ]
     )
@@ -288,7 +287,7 @@ export function CoverGeneratorComponent() {
     const hasMountedRenderRef = useRef<boolean>(false)
 
     useEffect(() => {
-        const bgDepsKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${useGlitch}\u0000${width}\u0000${height}`
+        const bgDepsKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${glitchMode}\u0000${width}\u0000${height}`
         const bgChanged = prevBgDepsRef.current !== bgDepsKey
         prevBgDepsRef.current = bgDepsKey
 
@@ -327,7 +326,7 @@ export function CoverGeneratorComponent() {
         titleColorMode,
         titleDocument,
         titleFontSize,
-        useGlitch,
+        glitchMode,
         width,
     ])
 
@@ -367,7 +366,7 @@ export function CoverGeneratorComponent() {
 
         const background = createCoverBackground(
             previewWidth, previewHeight, effectiveSeed, effect, colorRamp,
-            { glitch: useGlitch }
+            { glitch: glitchMode }
         )
         const startedAt = performance.now()
         let lastFrame = startedAt - 50
@@ -391,7 +390,7 @@ export function CoverGeneratorComponent() {
         animate(startedAt)
         return () => cancelAnimationFrame(requestId)
     }, [
-        showMotion, dimensions, validFontSize, effectiveSeed, effect, colorRamp, useGlitch,
+        showMotion, dimensions, validFontSize, effectiveSeed, effect, colorRamp, glitchMode,
         previewLoopMs, titleDocument, fontFamily, titleColorMode, titleColor,
     ])
 
@@ -659,13 +658,18 @@ export function CoverGeneratorComponent() {
                             >
                                 {t(playMotion ? 'coverPage.pauseMotion' : 'coverPage.playMotion')}
                             </UiButton>
-                            <UiSwitch
-                                label={t('coverPage.glitchStrips')}
-                                checked={glitch}
-                                disabled={isRecording}
-                                onChange={setGlitch}
-                                size="compact"
-                            />
+                            <label className="field cover-glitch-picker">
+                                <span>{t('coverPage.glitchEffect')}</span>
+                                <select
+                                    value={glitch}
+                                    disabled={isRecording}
+                                    onChange={(event) => setGlitch(event.target.value)}
+                                >
+                                    <option value="none">{t('coverPage.glitchOff')}</option>
+                                    <option value="strips">{t('coverPage.glitchStrips')}</option>
+                                    <option value="melt">{t('coverPage.glitchMelt')}</option>
+                                </select>
+                            </label>
                         </div>
                     ) : null}
                     <p className="preview-caption" aria-live="polite">

@@ -456,6 +456,18 @@
  gap: 0.55rem 1rem;
 }
 
+.cover-panel .cover-glitch-picker {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 0.45rem;
+}
+
+.cover-panel .cover-glitch-picker select {
+ width: auto;
+ max-width: 100%;
+}
+
 .cover-panel .preview-caption {
  margin: 0;
  overflow-wrap: anywhere;
