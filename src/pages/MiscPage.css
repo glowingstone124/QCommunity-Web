@@ -21,6 +21,13 @@
     min-height: 0;
 }
 
+/* `.page-shell` sets `overflow-x: hidden`, which turns the page into a scroll container that
+   never scrolls and breaks `position: sticky` inside it. Clipping keeps the horizontal guard
+   without creating a scroll container, so the sticky preview tracks `.app-main`. */
+.misc-page.page-shell {
+    overflow-x: clip;
+}
+
 @media (max-width: 760px) {
     .misc-page {
         padding: 1rem;

@@ -1,5 +1,6 @@
 import {
     COVER_TITLE_FONT_FAMILY,
+    COVER_TITLE_MONO_FAMILY,
     parseCoverTitleMarkup,
     resolveCoverTitleRuns,
 } from './coverTitleMarkup.js'
@@ -44,6 +45,98 @@ const LARGE_TITLE_MIN_CONTRAST = 3
 const COLOR_ADJUSTMENT_STEP = 0.03
 const SOLID_LINE_GAP_SCALE = 0.1
 
+export const COVER_TITLE_EFFECTS = Object.freeze({
+    aurora: Object.freeze({
+        defaultFontSize: 208,
+        maxWidthRatio: 0.76,
+        maxHeightRatio: 0.76,
+        foreground: 'auto',
+        stabilize: 1,
+        typography: Object.freeze({}),
+        themeLightness: null,
+    }),
+    ascii: Object.freeze({
+        defaultFontSize: 176,
+        maxWidthRatio: 0.72,
+        maxHeightRatio: 0.68,
+        foreground: 'light',
+        stabilize: 1.7,
+        stabilizeMode: 'dim',
+        scrimPadding: 0.4,
+        typography: Object.freeze({
+            fontFamily: COVER_TITLE_MONO_FAMILY,
+            title: Object.freeze({ fontWeight: 600, letterSpacingEm: 0.02, lineHeight: 1.24 }),
+            subtitle: Object.freeze({ fontWeight: 500, letterSpacingEm: 0.04, lineHeight: 1.24 }),
+            solid: Object.freeze({ radius: 0.3 }),
+        }),
+        themeLightness: Object.freeze({
+            lightForeground: 0.03,
+            solidSurface: -0.22,
+            accentGradient: 0.08,
+        }),
+        themeColors: Object.freeze({ lightForeground: '#FFF3E0' }),
+    }),
+    pixel: Object.freeze({
+        defaultFontSize: 200,
+        maxWidthRatio: 0.78,
+        maxHeightRatio: 0.72,
+        foreground: 'auto',
+        stabilize: 3,
+        stabilizeMode: 'scrim',
+        scrimPadding: 0.45,
+        minContrast: 4.5,
+        typography: Object.freeze({
+            fontFamily: COVER_TITLE_MONO_FAMILY,
+            title: Object.freeze({ fontWeight: 700, letterSpacingEm: 0.02, lineHeight: 1.12 }),
+            subtitle: Object.freeze({ fontWeight: 600, letterSpacingEm: 0.04, lineHeight: 1.16 }),
+            solid: Object.freeze({ radius: 0 }),
+        }),
+        themeLightness: null,
+    }),
+    halftone: Object.freeze({
+        defaultFontSize: 184,
+        maxWidthRatio: 0.72,
+        maxHeightRatio: 0.7,
+        foreground: 'dark',
+        stabilize: 2.6,
+        stabilizeMode: 'scrim',
+        scrimPadding: 0.45,
+        minContrast: 4.5,
+        typography: Object.freeze({
+            title: Object.freeze({ fontWeight: 640, letterSpacingEm: 0.01 }),
+            subtitle: Object.freeze({ fontWeight: 560, letterSpacingEm: 0.02 }),
+            solid: Object.freeze({ radius: 0.6 }),
+        }),
+        themeLightness: Object.freeze({
+            darkForeground: -0.04,
+            accentGradient: -0.06,
+        }),
+    }),
+    contour: Object.freeze({
+        defaultFontSize: 192,
+        maxWidthRatio: 0.74,
+        maxHeightRatio: 0.72,
+        foreground: 'auto',
+        stabilize: 2.2,
+        stabilizeMode: 'scrim',
+        scrimPadding: 0.45,
+        minContrast: 4.5,
+        typography: Object.freeze({
+            title: Object.freeze({ fontWeight: 600, letterSpacingEm: 0.015 }),
+            subtitle: Object.freeze({ fontWeight: 540, letterSpacingEm: 0.03 }),
+        }),
+        themeLightness: null,
+    }),
+})
+
+function getEffectStyle(effect) {
+    return COVER_TITLE_EFFECTS[effect] || COVER_TITLE_EFFECTS.aurora
+}
+
+export function getCoverTitleEffectFontSize(effect) {
+    return getEffectStyle(effect).defaultFontSize
+}
+
 function linearChannel(value) {
     const channel = value / 255
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
@@ -65,7 +158,25 @@ function parseHexColor(value) {
     ]
 }
 
-function getTheme(themeStyle) {
+function getTheme(themeStyle, colorRamp = null) {
+    if (colorRamp) {
+        const foregroundColor = parseHexColor(colorRamp.foreground)
+        const accentGradient = colorRamp.quantize(3)
+        if (!foregroundColor || !Array.isArray(accentGradient) || accentGradient.length !== 3) {
+            throw new TypeError('Cover title colors require a valid ColorRamp.')
+        }
+
+        const hasDarkForeground = relativeLuminance(...foregroundColor) < 0.5
+        return {
+            darkForeground: colorRamp.darkForeground || (hasDarkForeground ? colorRamp.foreground : '#000000'),
+            lightForeground: colorRamp.lightForeground || (hasDarkForeground ? '#FFFFFF' : colorRamp.foreground),
+            solidSurface: colorRamp.foreground,
+            solidForeground: hasDarkForeground ? '#FFFFFF' : '#000000',
+            accentGradient,
+            rampBound: true,
+        }
+    }
+
     return COVER_TITLE_THEMES[themeStyle] || COVER_TITLE_THEMES.blue
 }
 
@@ -211,7 +322,7 @@ function chooseThemeForeground(samples, theme, targetContrast) {
 
 function chooseSolidPaint(theme) {
     return {
-        foreground: parseHexColor(SOLID_FOREGROUND),
+        foreground: parseHexColor(theme.solidForeground || SOLID_FOREGROUND),
         backgroundColor: parseHexColor(theme.solidSurface),
     }
 }
@@ -239,9 +350,16 @@ function adjustGradientForContrast(samples, gradientStops) {
     return bestColors
 }
 
+function resolveLetterSpacing(typography, fontSize) {
+    const em = Number(typography.letterSpacingEm)
+    if (Number.isFinite(em) && em !== 0) return em * fontSize
+    return typography.letterSpacing || 0
+}
+
 function measureRun(context, text, typography, fontSize) {
+    const letterSpacing = resolveLetterSpacing(typography, fontSize)
     context.font = `${typography.fontWeight} ${fontSize}px ${typography.fontFamily || COVER_TITLE_FONT_FAMILY}`
-    context.letterSpacing = `${typography.letterSpacing || 0}px`
+    context.letterSpacing = `${letterSpacing}px`
     const measured = context.measureText(text)
     const fontMetrics = context.measureText('Hg')
     const ascent =
@@ -274,7 +392,7 @@ function measureRun(context, text, typography, fontSize) {
         fontSize,
         fontWeight: typography.fontWeight,
         fontFamily: typography.fontFamily || COVER_TITLE_FONT_FAMILY,
-        letterSpacing: typography.letterSpacing || 0,
+        letterSpacing,
         width: measured.width,
         ascent,
         descent,
@@ -680,7 +798,8 @@ function layoutSegments(segments, context, width, height, baseSize, maxWidth, sc
 
 export function layoutCoverTitle(context, markup, width, height, options = {}) {
     const document = typeof markup === 'string' ? parseCoverTitleMarkup(markup) : markup
-    const sourceRuns = resolveCoverTitleRuns(document)
+    const effectStyle = getEffectStyle(options.effect)
+    const sourceRuns = resolveCoverTitleRuns(document, effectStyle.typography)
     if (!sourceRuns.some((run) => run.type === 'text' && run.value.trim())) return null
 
     const segments = [[]]
@@ -703,8 +822,8 @@ export function layoutCoverTitle(context, markup, width, height, options = {}) {
                       Math.min(Math.floor(height * 0.145), Math.floor(width * 0.09)) * sizeScale
                   )
               )
-    const maxWidth = width * 0.76
-    const maxHeight = height * 0.76
+    const maxWidth = width * effectStyle.maxWidthRatio
+    const maxHeight = height * effectStyle.maxHeightRatio
     let scale = 1
     let layout = layoutSegments(segments, context, width, height, baseSize, maxWidth, scale)
 
@@ -788,47 +907,91 @@ function expandRect(rect, width, height, padding) {
     }
 }
 
-function stabilizeTitleRegion(context, rect, strength) {
+function oppositeForegroundColor(color, theme) {
+    return relativeLuminance(...color) > 0.5
+        ? parseHexColor(theme.darkForeground)
+        : parseHexColor(theme.lightForeground)
+}
+
+function stabilizeTitleRegion(context, rect, strength, mode = 'flatten', scrimTarget = null) {
     if (!context.getImageData || !context.putImageData || !rect.width || !rect.height) return null
     const region = context.getImageData(rect.left, rect.top, rect.width, rect.height)
     const { data, width, height } = region
-    const step = Math.max(1, Math.floor(Math.min(width, height) / 40))
     const mean = [0, 0, 0]
-    let count = 0
-    for (let y = 0; y < height; y += step) {
-        for (let x = 0; x < width; x += step) {
-            const offset = (y * width + x) * 4
-            mean[0] += data[offset]
-            mean[1] += data[offset + 1]
-            mean[2] += data[offset + 2]
-            count += 1
+    if (mode === 'flatten') {
+        const step = Math.max(1, Math.floor(Math.min(width, height) / 40))
+        let count = 0
+        for (let y = 0; y < height; y += step) {
+            for (let x = 0; x < width; x += step) {
+                const offset = (y * width + x) * 4
+                mean[0] += data[offset]
+                mean[1] += data[offset + 1]
+                mean[2] += data[offset + 2]
+                count += 1
+            }
         }
+        for (let channel = 0; channel < 3; channel += 1) mean[channel] /= count
     }
-    for (let channel = 0; channel < 3; channel += 1) mean[channel] /= count
 
+    const target = mode === 'scrim' && scrimTarget ? scrimTarget : mean
     for (let y = 0; y < height; y += 1) {
         const normalizedY = (y + 0.5 - height / 2) / Math.max(1, height / 2)
         for (let x = 0; x < width; x += 1) {
             const normalizedX = (x + 0.5 - width / 2) / Math.max(1, width / 2)
             const mask = strength * Math.exp(-2.6 * (normalizedX ** 2 + normalizedY ** 2))
             const offset = (y * width + x) * 4
-            data[offset] += (mean[0] - data[offset]) * mask
-            data[offset + 1] += (mean[1] - data[offset + 1]) * mask
-            data[offset + 2] += (mean[2] - data[offset + 2]) * mask
+            if (mode === 'dim') {
+                const shading = 1 - mask
+                data[offset] *= shading
+                data[offset + 1] *= shading
+                data[offset + 2] *= shading
+                continue
+            }
+            data[offset] += (target[0] - data[offset]) * mask
+            data[offset + 1] += (target[1] - data[offset + 1]) * mask
+            data[offset + 2] += (target[2] - data[offset + 2]) * mask
         }
     }
     context.putImageData(region, rect.left, rect.top)
     return region
 }
 
-function chooseTextColor(samples, options, theme, targetContrast) {
+function chooseTextColor(samples, options, theme, targetContrast, foregroundPreference = 'auto') {
     if (options.colorMode === 'dark') return parseHexColor(theme.darkForeground)
     if (options.colorMode === 'light') return parseHexColor(theme.lightForeground)
     if (options.colorMode === 'custom') {
         const customColor = parseHexColor(options.textColor)
         if (customColor) return customColor
     }
+    if (options.colorRamp) return parseHexColor(options.colorRamp.foreground)
+    if (foregroundPreference === 'light') {
+        return adjustForContrast(parseHexColor(theme.lightForeground), samples, 1, targetContrast)
+    }
+    if (foregroundPreference === 'dark') {
+        return adjustForContrast(parseHexColor(theme.darkForeground), samples, -1, targetContrast)
+    }
     return chooseThemeForeground(samples, theme, targetContrast)
+}
+
+function applyThemeLightness(theme, deltas) {
+    if (!deltas) return theme
+    const adjust = (hex, amount) =>
+        amount ? colorToHex(shiftLightness(parseHexColor(hex), amount)) : hex
+    return {
+        darkForeground: adjust(theme.darkForeground, deltas.darkForeground),
+        lightForeground: adjust(theme.lightForeground, deltas.lightForeground),
+        solidSurface: adjust(theme.solidSurface, deltas.solidSurface),
+        solidForeground: theme.solidForeground || SOLID_FOREGROUND,
+        accentGradient: deltas.accentGradient
+            ? theme.accentGradient.map((stop) => adjust(stop, deltas.accentGradient))
+            : theme.accentGradient,
+    }
+}
+
+function applyEffectTheme(theme, effectStyle) {
+    if (theme.rampBound) return theme
+    const adjusted = applyThemeLightness(theme, effectStyle.themeLightness)
+    return effectStyle.themeColors ? { ...adjusted, ...effectStyle.themeColors } : adjusted
 }
 
 function roundedRect(context, rect) {
@@ -891,25 +1054,55 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
     const layout = layoutCoverTitle(context, markup, imageData.width, imageData.height, options)
     if (!layout) return
 
-    const theme = getTheme(options.themeStyle)
+    const effectStyle = getEffectStyle(options.effect)
+    const theme = applyEffectTheme(getTheme(options.themeStyle, options.colorRamp), effectStyle)
     const smallestRunSize = Math.min(
         ...layout.runs.filter((run) => run.text.trim()).map((run) => run.fontSize)
     )
-    const targetContrast = smallestRunSize >= 24 ? LARGE_TITLE_MIN_CONTRAST : TITLE_MIN_CONTRAST
+    const targetContrast = Math.max(
+        effectStyle.minContrast || 0,
+        smallestRunSize >= 24 ? LARGE_TITLE_MIN_CONTRAST : TITLE_MIN_CONTRAST
+    )
     const analysisBounds = expandRect(
         layout.textRect,
         imageData.width,
         imageData.height,
-        layout.fontSize * 0.15
+        layout.fontSize * (effectStyle.scrimPadding ?? 0.15)
     )
     let stabilizedRegion = null
     let stabilizedOrigin = { x: 0, y: 0 }
     let blockSamples = sampleRegion(imageData, analysisBounds)
-    let baseForeground = chooseTextColor(blockSamples.values, options, theme, targetContrast)
+    let baseForeground = chooseTextColor(
+        blockSamples.values,
+        options,
+        theme,
+        targetContrast,
+        effectStyle.foreground
+    )
     const bestBlockContrast = scoreForeground(blockSamples.values, baseForeground)
-    if (blockSamples.stdDev > 0.12 && bestBlockContrast < Math.min(targetContrast, 3.6)) {
-        const strength = Math.min(0.12, Math.max(0.05, blockSamples.stdDev * 0.36))
-        stabilizedRegion = stabilizeTitleRegion(context, analysisBounds, strength)
+    const needsStabilizing =
+        !options.colorRamp &&
+        blockSamples.stdDev > 0.12 &&
+        bestBlockContrast < Math.min(targetContrast, 3.6)
+    const forcedStabilizing =
+        !options.colorRamp && effectStyle.stabilize > 1 && blockSamples.stdDev > 0.05
+    if (needsStabilizing || forcedStabilizing) {
+        const baseStrength = Math.min(0.12, Math.max(0.05, blockSamples.stdDev * 0.36))
+        const strength =
+            effectStyle.stabilize > 1
+                ? Math.min(0.92, Math.max(baseStrength, 0.3 * effectStyle.stabilize))
+                : baseStrength
+        const scrimTarget =
+            effectStyle.stabilizeMode === 'scrim'
+                ? oppositeForegroundColor(baseForeground, theme)
+                : null
+        stabilizedRegion = stabilizeTitleRegion(
+            context,
+            analysisBounds,
+            strength,
+            effectStyle.stabilizeMode,
+            scrimTarget
+        )
         if (stabilizedRegion) {
             stabilizedOrigin = { x: analysisBounds.left, y: analysisBounds.top }
             blockSamples = sampleRegion(
@@ -918,7 +1111,13 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
                 stabilizedOrigin.x,
                 stabilizedOrigin.y
             )
-            baseForeground = chooseTextColor(blockSamples.values, options, theme, targetContrast)
+            baseForeground = chooseTextColor(
+                blockSamples.values,
+                options,
+                theme,
+                targetContrast,
+                effectStyle.foreground
+            )
         }
     }
 

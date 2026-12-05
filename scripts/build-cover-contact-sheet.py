@@ -148,8 +148,8 @@ def create_contact_sheet(entries, title_samples, rich_title_samples, width, heig
     records = [
         {
             **entry,
-            "label": f"style {entry['style']} · seed {entry['seed']}",
-            "detail": f"composition {entry['composition']} · no title",
+            "label": f"{entry['effect']} | {entry['sourceColorName']} | seed {entry['seed']}",
+            "detail": f"composition {entry['composition']} | no title",
         }
         for entry in entries
     ]
@@ -157,16 +157,16 @@ def create_contact_sheet(entries, title_samples, rich_title_samples, width, heig
         {
             **sample["entry"],
             "fileName": sample["fileName"],
-            "label": f"style {sample['entry']['style']} · seed {sample['entry']['seed']}",
-            "detail": f"composition {sample['entry']['composition']} · {sample['variant']}",
+            "label": f"{sample['entry']['effect']} | {sample['entry']['sourceColorName']} | seed {sample['entry']['seed']}",
+            "detail": f"composition {sample['entry']['composition']} | {sample['variant']}",
         }
         for sample in title_samples
     )
     records.extend(
         {
             **sample,
-            "label": f"style {sample['style']} · seed {sample['seed']}",
-            "detail": f"composition {sample['composition']} · {sample['variant']}",
+            "label": f"{sample.get('effect', 'aurora')} | {sample['sourceColorName']} | seed {sample['seed']}",
+            "detail": f"composition {sample['composition']} | {sample['variant']}",
         }
         for sample in rich_title_samples
         if (output_directory / sample["fileName"]).exists()

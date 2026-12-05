@@ -128,7 +128,14 @@ export default {
 	},
 	coverPage: {
 		title: '标题', titlePlaceholder: '输入新闻或指南标题', seed: '种子', seedPlaceholder: '留空使用标题',
-		theme: '主题', dark: '深色', light: '浅色', layout: '布局', left: '左下', center: '居中', right: '右下',
+		theme: '背景明暗', dark: '深色', light: '浅色', layout: '布局', left: '左下', center: '居中', right: '右下',
+		colorRamp: '单色渐变', sourceColor: '主色', presets: '预置色',
+		blue: '蓝色', cyan: '青色', green: '绿色', violet: '紫色', orange: '橙色',
+		amber: '琥珀色', sage: '鼠尾草绿', slateBlue: '板岩蓝', dustyRose: '灰玫瑰色',
+		rampPreview: '单色渐变预览',
+		contrastTarget: '前景对比度目标：{ratio}:1', chroma: '彩度', toneRange: '明度跨度', hueShift: '色相偏移',
+		effect: '背景效果', aurora: '流动渐变', ascii: '字符画', pixel: '像素块',
+		halftone: '半调网点', contour: '等高线',
 		shuffle: '换一张', download: '下载 PNG', defaultTitle: 'Quantum Original 官方网站视觉更新',
 	},
 	homeCampaign: {

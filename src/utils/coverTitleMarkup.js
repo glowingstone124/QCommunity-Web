@@ -1,6 +1,8 @@
 const SUPPORTED_TAGS = new Set(['title', 'subtitle', 'solid', 'accent', 'newline'])
 export const COVER_TITLE_FONT_FAMILY =
     '"Inter", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif'
+export const COVER_TITLE_MONO_FAMILY =
+    '"JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, "Noto Sans Mono CJK SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", monospace'
 const ENTITY_VALUES = Object.freeze({
     '&lt;': '<',
     '&gt;': '>',
@@ -256,7 +258,7 @@ function trimBoundaryWhitespace(runs) {
     return result.filter((run) => run.type !== 'text' || run.value)
 }
 
-export function resolveCoverTitleRuns(document) {
+export function resolveCoverTitleRuns(document, typography = {}) {
     const runs = []
     let nextSolidId = 1
     let nextAccentId = 1
@@ -295,16 +297,18 @@ export function resolveCoverTitleRuns(document) {
             if (node.name === 'title') {
                 style.typography.sizeScale = 1
                 style.typography.fontWeight = 570
+                Object.assign(style.typography, typography.title)
             } else if (node.name === 'subtitle') {
                 style.typography.sizeScale = 0.7
                 style.typography.fontWeight = 500
+                Object.assign(style.typography, typography.subtitle)
             } else if (node.name === 'solid') {
                 if (style.paint.solidId === null) {
                     style.paint.solid = true
                     style.paint.background = 'theme.solidSurface'
                     style.paint.paddingX = 0.35
                     style.paint.paddingY = 0.22
-                    style.paint.radius = 1
+                    style.paint.radius = typography.solid?.radius ?? 1
                     style.paint.solidId = nextSolidId++
                 }
             } else if (node.name === 'accent') {
@@ -334,6 +338,9 @@ export function resolveCoverTitleRuns(document) {
                 fontWeight: 550,
                 lineHeight: 1.18,
                 letterSpacing: 0,
+                letterSpacingEm: 0,
+                ...typography.base,
+                ...(typography.fontFamily ? { fontFamily: typography.fontFamily } : {}),
             },
             paint: {
                 foreground: null,

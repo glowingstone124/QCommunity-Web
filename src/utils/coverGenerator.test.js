@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-    COVER_STYLES,
+    COVER_EFFECTS,
+    createCoverBackground,
+    generateCoverScalarField,
     generateCoverBackground,
     getCoverComposition,
     isValidCoverDimensions,
@@ -18,32 +20,128 @@ if (!globalThis.ImageData) {
     }
 }
 
-test('cover output and composition are stable for a style, seed, and size', () => {
-    for (const style of COVER_STYLES) {
-        const first = generateCoverBackground(128, 72, style, 'stable-example-seed')
-        const repeated = generateCoverBackground(128, 72, style, 'stable-example-seed')
-        assert.equal(
-            getCoverComposition(style, 'stable-example-seed', 128, 72),
-            getCoverComposition(style, 'stable-example-seed', 128, 72)
+function createTestRamp(start, end) {
+    const sample = (position) => {
+        const channel = Math.round(start + (end - start) * Math.min(1, Math.max(0, position)))
+            .toString(16)
+            .padStart(2, '0')
+        return `#${channel}${channel}${channel}`
+    }
+
+    return Object.freeze({
+        sourceColor: '#647da8',
+        foreground: '#000000',
+        background: sample(0),
+        sample,
+        quantize(count) {
+            return Object.freeze(
+                Array.from({ length: count }, (_, index) => sample(index / (count - 1)))
+            )
+        },
+    })
+}
+
+const TEST_RAMP = createTestRamp(45, 220)
+const ALTERNATE_TEST_RAMP = createTestRamp(20, 180)
+
+function assertPixelsUseRamp(imageData, ramp) {
+    const colors = new Set(ramp.quantize(256))
+    for (let offset = 0; offset < imageData.data.length; offset += 4) {
+        const color = `#${[0, 1, 2]
+            .map((channel) => imageData.data[offset + channel].toString(16).padStart(2, '0'))
+            .join('')}`
+        assert.ok(colors.has(color), color)
+    }
+}
+
+test('cover output and composition are stable for a seed, effect, and size', () => {
+    for (const effect of COVER_EFFECTS) {
+        const first = generateCoverBackground(
+            128,
+            72,
+            'stable-example-seed',
+            effect,
+            TEST_RAMP
         )
-        assert.deepEqual(repeated.data, first.data)
+        const repeated = generateCoverBackground(
+            128,
+            72,
+            'stable-example-seed',
+            effect,
+            TEST_RAMP
+        )
+        assert.equal(
+            getCoverComposition('stable-example-seed', 128, 72),
+            getCoverComposition('stable-example-seed', 128, 72)
+        )
+        assert.deepEqual(repeated.data, first.data, effect)
     }
 })
 
 test('different seeds change composition and generated pixels', () => {
     const seeds = ['aurora-21', 'field-104', 'drift-7', 'vector-630', 'quiet-88']
-    for (const style of COVER_STYLES) {
-        const compositions = new Set(seeds.map((seed) => getCoverComposition(style, seed, 128, 72)))
+    const compositions = new Set(seeds.map((seed) => getCoverComposition(seed, 128, 72)))
+    assert.ok(compositions.size > 1, 'Seeds should vary composition')
+    for (const effect of COVER_EFFECTS) {
         const images = seeds.map((seed) =>
-            Buffer.from(generateCoverBackground(128, 72, style, seed).data).toString('base64')
+            Buffer.from(generateCoverBackground(128, 72, seed, effect, TEST_RAMP).data).toString(
+                'base64'
+            )
         )
-        assert.ok(compositions.size > 1, `${style} should vary composition across seeds`)
-        assert.equal(
-            new Set(images).size,
-            seeds.length,
-            `${style} should render each seed differently`
-        )
+        assert.equal(new Set(images).size, seeds.length, `${effect} should vary by seed`)
     }
+})
+
+test('each effect renders its own pixels for the same seed', () => {
+    const images = COVER_EFFECTS.map((effect) =>
+        Buffer.from(generateCoverBackground(128, 72, 'effect-matrix', effect, TEST_RAMP).data).toString(
+            'base64'
+        )
+    )
+    assert.equal(new Set(images).size, COVER_EFFECTS.length)
+})
+
+test('seeded scalar fields stay independent from the selected color ramp', () => {
+    const firstField = generateCoverScalarField(128, 72, 'fixed-seed')
+    const repeatedField = generateCoverScalarField(128, 72, 'fixed-seed')
+    const firstBackground = createCoverBackground(128, 72, 'fixed-seed', 'aurora', TEST_RAMP)
+    const alternateBackground = createCoverBackground(
+        128,
+        72,
+        'fixed-seed',
+        'aurora',
+        ALTERNATE_TEST_RAMP
+    )
+
+    assert.deepEqual(firstField, repeatedField)
+    assert.deepEqual(firstBackground.scalarField, alternateBackground.scalarField)
+    assert.notDeepEqual(firstBackground.imageData.data, alternateBackground.imageData.data)
+})
+
+test('flowing gradients use a broad range of the color ramp across different seeds', () => {
+    for (const seed of ['aurora-21', 'field-104', 'drift-7', 'vector-630', 'quiet-88']) {
+        const field = generateCoverScalarField(256, 144, seed, 'aurora')
+        const sorted = [...field].sort((first, second) => first - second)
+        const lower = sorted[Math.floor(sorted.length * 0.05)]
+        const upper = sorted[Math.floor(sorted.length * 0.95)]
+        assert.ok(upper - lower >= 155, `${seed}: ${lower} to ${upper}`)
+    }
+})
+
+test('renderers and animated lighting only emit colors from the supplied ramp', () => {
+    for (const effect of COVER_EFFECTS) {
+        const background = createCoverBackground(128, 72, 'ramp-map', effect, TEST_RAMP)
+        assertPixelsUseRamp(background.imageData, TEST_RAMP)
+        assertPixelsUseRamp(background.renderFrame(137), TEST_RAMP)
+    }
+})
+
+test('unknown effects and invalid color ramps are rejected', () => {
+    assert.throws(
+        () => generateCoverBackground(128, 72, 'seed', 'unknown', TEST_RAMP),
+        RangeError
+    )
+    assert.throws(() => generateCoverBackground(128, 72, 'seed', 'aurora'), TypeError)
 })
 
 test('cover dimensions retain their safety bounds', () => {
@@ -55,9 +153,11 @@ test('cover dimensions retain their safety bounds', () => {
     assert.equal(isValidCoverDimensions(8192, 8192), false)
 })
 
-test('4K background generation returns full-resolution pixels', () => {
-    const image = generateCoverBackground(3840, 2160, 'blue', '4k-cover')
-    assert.equal(image.width, 3840)
-    assert.equal(image.height, 2160)
-    assert.equal(image.data.length, 3840 * 2160 * 4)
+test('4K background generation returns full-resolution pixels for every effect', () => {
+    for (const effect of COVER_EFFECTS) {
+        const image = generateCoverBackground(3840, 2160, '4k-cover', effect, TEST_RAMP)
+        assert.equal(image.width, 3840)
+        assert.equal(image.height, 2160)
+        assert.equal(image.data.length, 3840 * 2160 * 4)
+    }
 })

@@ -128,7 +128,14 @@ export default {
 	},
 	coverPage: {
 		title: 'Title', titlePlaceholder: 'Enter a news or guide title', seed: 'Seed', seedPlaceholder: 'Leave blank to use the title',
-		theme: 'Theme', dark: 'Dark', light: 'Light', layout: 'Layout', left: 'Bottom left', center: 'Center', right: 'Bottom right',
+		theme: 'Background tone', dark: 'Dark', light: 'Light', layout: 'Layout', left: 'Bottom left', center: 'Center', right: 'Bottom right',
+		colorRamp: 'Color ramp', sourceColor: 'Source color', presets: 'Presets',
+		blue: 'Blue', cyan: 'Cyan', green: 'Green', violet: 'Violet', orange: 'Orange',
+		amber: 'Amber', sage: 'Sage', slateBlue: 'Slate blue', dustyRose: 'Dusty rose',
+		rampPreview: 'Monochromatic color ramp preview',
+		contrastTarget: 'Foreground contrast target: {ratio}:1', chroma: 'Chroma', toneRange: 'Tone range', hueShift: 'Hue shift',
+		effect: 'Background effect', aurora: 'Flowing gradient', ascii: 'ASCII art',
+		pixel: 'Pixel blocks', halftone: 'Halftone', contour: 'Contour lines',
 		shuffle: 'Shuffle', download: 'Download PNG', defaultTitle: 'Quantum Original visual refresh',
 	},
 	homeCampaign: {

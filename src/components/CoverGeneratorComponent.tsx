@@ -4,13 +4,19 @@ import UiButton from '@/components/ui/UiButton.tsx'
 import UiStatePanel from '@/components/ui/UiStatePanel.tsx'
 import { useUiPreferences } from '@/composables/useUiPreferences.ts'
 import {
-    COVER_STYLES,
+    COVER_EFFECTS,
     MAX_COVER_DIMENSION,
     createCoverSeed,
-    generateCoverBackground,
+    createCoverBackground,
     isValidCoverDimensions,
 } from '@/utils/coverGenerator.js'
-import { drawCoverTitle } from '@/utils/coverTitle.js'
+import {
+    COVER_SOURCE_PRESETS,
+    DEFAULT_COLOR_CONFIG,
+    generateColorRamp,
+} from '@/utils/coverColorRamp.js'
+import type { ColorConfig } from '@/utils/coverColorRamp.js'
+import { drawCoverTitle, getCoverTitleEffectFontSize } from '@/utils/coverTitle.js'
 import { parseCoverTitleMarkup, resolveCoverTitleRuns } from '@/utils/coverTitleMarkup.js'
 import './CoverGeneratorComponent.css'
 
@@ -33,41 +39,6 @@ interface Dimensions {
 function parseNumberOrNaN(raw: string): number {
     if (raw.trim() === '') return Number.NaN
     return Number(raw)
-}
-
-function drawDynamicLight(
-    context: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-    angle: number
-) {
-    const radians = ((angle - 90) * Math.PI) / 180
-    const distance = Math.hypot(width, height) * 0.62
-    const centerX = width / 2 + Math.cos(radians) * distance
-    const centerY = height / 2 + Math.sin(radians) * distance
-    const radius = Math.hypot(width, height) * 0.9
-    const light = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius)
-    light.addColorStop(0, 'rgba(255, 255, 255, 0.22)')
-    light.addColorStop(0.28, 'rgba(255, 255, 255, 0.09)')
-    light.addColorStop(0.72, 'rgba(255, 255, 255, 0.015)')
-    light.addColorStop(1, 'rgba(255, 255, 255, 0)')
-
-    const shadowAngle = radians + Math.PI
-    const shadowX = width / 2 + Math.cos(shadowAngle) * distance * 0.72
-    const shadowY = height / 2 + Math.sin(shadowAngle) * distance * 0.72
-    const shadow = context.createLinearGradient(shadowX, shadowY, centerX, centerY)
-    shadow.addColorStop(0, 'rgba(0, 0, 0, 0.16)')
-    shadow.addColorStop(0.48, 'rgba(0, 0, 0, 0.035)')
-    shadow.addColorStop(1, 'rgba(0, 0, 0, 0)')
-
-    context.save()
-    context.globalCompositeOperation = 'screen'
-    context.fillStyle = light
-    context.fillRect(0, 0, width, height)
-    context.globalCompositeOperation = 'multiply'
-    context.fillStyle = shadow
-    context.fillRect(0, 0, width, height)
-    context.restore()
 }
 
 function getVideoMimeType(formatName: string): string {
@@ -93,20 +64,29 @@ export function CoverGeneratorComponent() {
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
     const backgroundImageDataRef = useRef<ImageData | null>(null)
+    const backgroundRenderRef = useRef<ReturnType<typeof createCoverBackground> | null>(null)
     const backgroundKeyRef = useRef<string>('')
     const renderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const forceBackgroundRef = useRef<boolean>(false)
     const activeVideoRecorderRef = useRef<MediaRecorder | null>(null)
     const activeVideoStreamRef = useRef<MediaStream | null>(null)
     const videoPreviewObjectUrlRef = useRef<string>('')
+    const effectDefaultFontSizeRef = useRef<number>(getCoverTitleEffectFontSize('aurora'))
     const mountedRef = useRef<boolean>(true)
 
     const [title, setTitle] = useState<string>('')
-    const [titleFontSize, setTitleFontSize] = useState<number>(208)
+    const [titleFontSize, setTitleFontSize] = useState<number>(() =>
+        getCoverTitleEffectFontSize('aurora')
+    )
     const [titleColorMode, setTitleColorMode] = useState<string>('auto')
     const [titleColor, setTitleColor] = useState<string>('#173A59')
     const [seed, setSeed] = useState<string>(() => createCoverSeed())
-    const [style, setStyle] = useState<string>('blue')
+    const [sourceColor, setSourceColor] = useState<string>(DEFAULT_COLOR_CONFIG.sourceColor)
+    const [theme, setTheme] = useState<'light' | 'dark'>('light')
+    const [toneRange, setToneRange] = useState<number>(DEFAULT_COLOR_CONFIG.toneRange)
+    const [chromaScale, setChromaScale] = useState<number>(DEFAULT_COLOR_CONFIG.chromaScale)
+    const [hueShift, setHueShift] = useState<number>(DEFAULT_COLOR_CONFIG.hueShift)
+    const [effect, setEffect] = useState<string>('aurora')
     const [width, setWidth] = useState<number>(DEFAULT_COVER_WIDTH)
     const [height, setHeight] = useState<number>(DEFAULT_COVER_HEIGHT)
     const [format, setFormat] = useState<'webp' | 'png'>('webp')
@@ -148,6 +128,21 @@ export function CoverGeneratorComponent() {
     const titleDocument = parsedTitleState.doc
     const titleMarkupError = parsedTitleState.error
     const effectiveSeed = seed.trim() || 'cover'
+    const colorConfig = useMemo<ColorConfig>(
+        () => ({
+            sourceColor,
+            theme,
+            contrastRatio: DEFAULT_COLOR_CONFIG.contrastRatio,
+            toneRange,
+            chromaScale,
+            hueShift,
+            gamma: DEFAULT_COLOR_CONFIG.gamma,
+        }),
+        [chromaScale, hueShift, sourceColor, theme, toneRange]
+    )
+    const colorConfigKey = JSON.stringify(colorConfig)
+    const colorRamp = useMemo(() => generateColorRamp(colorConfig), [colorConfig])
+    const colorRampStops = useMemo(() => colorRamp.quantize(6), [colorRamp])
 
     const dimensions = useMemo<Dimensions | null>(() => {
         if (!isValidCoverDimensions(width, height)) return null
@@ -205,18 +200,21 @@ export function CoverGeneratorComponent() {
 
             try {
                 const { width: imageWidth, height: imageHeight } = dimensions
-                const cacheKey = `${effectiveSeed}\u0000${style}\u0000${imageWidth}\u0000${imageHeight}`
+                const cacheKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${imageWidth}\u0000${imageHeight}`
                 const needsBackground =
                     regenerateBackground ||
                     !backgroundImageDataRef.current ||
                     backgroundKeyRef.current !== cacheKey
                 if (needsBackground) {
-                    backgroundImageDataRef.current = generateCoverBackground(
+                    const background = createCoverBackground(
                         imageWidth,
                         imageHeight,
-                        style,
-                        effectiveSeed
+                        effectiveSeed,
+                        effect,
+                        colorRamp
                     )
+                    backgroundRenderRef.current = background
+                    backgroundImageDataRef.current = background.imageData
                     backgroundKeyRef.current = cacheKey
                 }
 
@@ -232,7 +230,8 @@ export function CoverGeneratorComponent() {
                     fontSize: validFontSize,
                     colorMode: titleColorMode,
                     textColor: titleColor,
-                    themeStyle: style,
+                    colorRamp,
+                    effect,
                 })
                 setRenderError('')
             } catch (error) {
@@ -241,9 +240,11 @@ export function CoverGeneratorComponent() {
             }
         },
         [
+            colorConfigKey,
+            colorRamp,
             dimensions,
+            effect,
             effectiveSeed,
-            style,
             t,
             titleColor,
             titleColorMode,
@@ -257,7 +258,7 @@ export function CoverGeneratorComponent() {
     const hasMountedRenderRef = useRef<boolean>(false)
 
     useEffect(() => {
-        const bgDepsKey = `${effectiveSeed}\u0000${style}\u0000${width}\u0000${height}`
+        const bgDepsKey = `${effectiveSeed}\u0000${colorConfigKey}\u0000${effect}\u0000${width}\u0000${height}`
         const bgChanged = prevBgDepsRef.current !== bgDepsKey
         prevBgDepsRef.current = bgDepsKey
 
@@ -287,10 +288,11 @@ export function CoverGeneratorComponent() {
             }
         }
     }, [
+        colorConfigKey,
         effectiveSeed,
+        effect,
         height,
         renderCover,
-        style,
         titleColor,
         titleColorMode,
         titleDocument,
@@ -365,8 +367,8 @@ export function CoverGeneratorComponent() {
         }
 
         renderCover(false)
-        const bgData = backgroundImageDataRef.current
-        if (!bgData) return
+        const background = backgroundRenderRef.current
+        if (!background) return
 
         const recordingCanvas = document.createElement('canvas')
         recordingCanvas.width = dimensions.width
@@ -418,13 +420,14 @@ export function CoverGeneratorComponent() {
                     const elapsed = Math.min(duration * 1000, Math.max(0, now - startedAt))
                     const progress = duration ? elapsed / (duration * 1000) : 1
                     const angle = baseAngle + Math.sin(progress * Math.PI * 2) * (sweep / 2)
-                    context.putImageData(bgData, 0, 0)
-                    drawDynamicLight(context, dimensions.width, dimensions.height, angle)
-                    drawCoverTitle(context, bgData, titleDocument, {
+                    const frameImageData = background.renderFrame(angle)
+                    context.putImageData(frameImageData, 0, 0)
+                    drawCoverTitle(context, frameImageData, titleDocument, {
                         fontSize: validFontSize,
                         colorMode: titleColorMode,
                         textColor: titleColor,
-                        themeStyle: style,
+                        colorRamp,
+                        effect,
                         animationProgress: progress,
                         wordDuration: 0.44 / Number(animationSpeed),
                         wordStagger: 0.12 / Number(animationSpeed),
@@ -527,7 +530,7 @@ export function CoverGeneratorComponent() {
         )
     }
 
-    const coverStyles = COVER_STYLES as string[]
+    const coverEffects = COVER_EFFECTS as string[]
 
     return (
         <section className="cover-panel">
@@ -699,27 +702,178 @@ export function CoverGeneratorComponent() {
                         />
                     </label>
 
+                    <fieldset className="style-picker color-ramp-picker">
+                        <legend>{t('coverPage.colorRamp')}</legend>
+                        <label className="field">
+                            <span>{t('coverPage.sourceColor')}</span>
+                            <span className="color-source-control">
+                                <input
+                                    type="color"
+                                    value={sourceColor}
+                                    aria-label={t('coverPage.sourceColor')}
+                                    onChange={(event) => {
+                                        setDownloadError('')
+                                        setSourceColor(event.target.value)
+                                    }}
+                                />
+                                <output>{sourceColor.toUpperCase()}</output>
+                            </span>
+                        </label>
+
+                        <fieldset className="style-picker color-preset-picker">
+                            <legend>{t('coverPage.presets')}</legend>
+                            <div className="style-options style-options--presets">
+                                {COVER_SOURCE_PRESETS.map((preset) => (
+                                    <label key={preset.name} className="style-option">
+                                        <input
+                                            type="radio"
+                                            name="cover-source-preset"
+                                            value={preset.sourceColor}
+                                            checked={
+                                                sourceColor.toLowerCase() ===
+                                                preset.sourceColor.toLowerCase()
+                                            }
+                                            onChange={() => {
+                                                setDownloadError('')
+                                                setSourceColor(preset.sourceColor)
+                                            }}
+                                        />
+                                        <span className="style-option-face">
+                                            <span
+                                                className="cover-preset-swatch"
+                                                style={{ backgroundColor: preset.sourceColor }}
+                                                aria-hidden="true"
+                                            />
+                                            <span>{t(`coverPage.${preset.name}`)}</span>
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+
+                        <div
+                            className="color-ramp-preview"
+                            role="img"
+                            aria-label={t('coverPage.rampPreview')}
+                            style={{
+                                background: `linear-gradient(90deg, ${colorRampStops
+                                    .map(
+                                        (color, index) =>
+                                            `${color} ${(index / (colorRampStops.length - 1)) * 100}%`
+                                    )
+                                    .join(', ')})`,
+                            }}
+                        />
+                        <p className="color-ramp-contrast">
+                            {t('coverPage.contrastTarget', {
+                                ratio: colorConfig.contrastRatio.toFixed(1),
+                            })}
+                        </p>
+
+                        <fieldset className="style-picker color-theme-picker">
+                            <legend>{t('coverPage.theme')}</legend>
+                            <div className="style-options style-options--theme">
+                                {(['light', 'dark'] as const).map((coverTheme) => (
+                                    <label key={coverTheme} className="style-option">
+                                        <input
+                                            type="radio"
+                                            name="cover-theme"
+                                            value={coverTheme}
+                                            checked={theme === coverTheme}
+                                            onChange={() => {
+                                                setDownloadError('')
+                                                setTheme(coverTheme)
+                                            }}
+                                        />
+                                        <span className="style-option-face">
+                                            <span>{t(`coverPage.${coverTheme}`)}</span>
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+
+                        <label className="field cover-range-field">
+                            <span className="cover-range-label">
+                                <span>{t('coverPage.chroma')}</span>
+                                <output>{Math.round(chromaScale * 100)}%</output>
+                            </span>
+                            <input
+                                type="range"
+                                min={0}
+                                max={150}
+                                step={1}
+                                value={Math.round(chromaScale * 100)}
+                                onChange={(event) => {
+                                    setDownloadError('')
+                                    setChromaScale(Number(event.target.value) / 100)
+                                }}
+                            />
+                        </label>
+
+                        <label className="field cover-range-field">
+                            <span className="cover-range-label">
+                                <span>{t('coverPage.toneRange')}</span>
+                                <output>{toneRange}</output>
+                            </span>
+                            <input
+                                type="range"
+                                min={0}
+                                max={50}
+                                step={1}
+                                value={toneRange}
+                                onChange={(event) => {
+                                    setDownloadError('')
+                                    setToneRange(Number(event.target.value))
+                                }}
+                            />
+                        </label>
+
+                        <label className="field cover-range-field">
+                            <span className="cover-range-label">
+                                <span>{t('coverPage.hueShift')}</span>
+                                <output>{`${hueShift > 0 ? '+' : ''}${hueShift}°`}</output>
+                            </span>
+                            <input
+                                type="range"
+                                min={-8}
+                                max={8}
+                                step={1}
+                                value={hueShift}
+                                onChange={(event) => {
+                                    setDownloadError('')
+                                    setHueShift(Number(event.target.value))
+                                }}
+                            />
+                        </label>
+                    </fieldset>
+
                     <fieldset className="style-picker">
-                        <legend>{t('coverPage.style')}</legend>
-                        <div className="style-options">
-                            {coverStyles.map((coverStyle) => (
-                                <label key={coverStyle} className="style-option">
+                        <legend>{t('coverPage.effect')}</legend>
+                        <div className="style-options style-options--effects">
+                            {coverEffects.map((coverEffect) => (
+                                <label key={coverEffect} className="style-option">
                                     <input
                                         type="radio"
-                                        name="cover-style"
-                                        value={coverStyle}
-                                        checked={style === coverStyle}
+                                        name="cover-effect"
+                                        value={coverEffect}
+                                        checked={effect === coverEffect}
                                         onChange={(event) => {
+                                            const nextEffect = event.target.value
+                                            const nextDefault =
+                                                getCoverTitleEffectFontSize(nextEffect)
                                             setDownloadError('')
-                                            setStyle(event.target.value)
+                                            setTitleFontSize((current) =>
+                                                current === effectDefaultFontSizeRef.current
+                                                    ? nextDefault
+                                                    : current
+                                            )
+                                            effectDefaultFontSizeRef.current = nextDefault
+                                            setEffect(nextEffect)
                                         }}
                                     />
                                     <span className="style-option-face">
-                                        <span
-                                            className={`style-swatch style-swatch--${coverStyle}`}
-                                            aria-hidden="true"
-                                        />
-                                        <span>{t(`coverPage.${coverStyle}`)}</span>
+                                        <span>{t(`coverPage.${coverEffect}`)}</span>
                                     </span>
                                 </label>
                             ))}

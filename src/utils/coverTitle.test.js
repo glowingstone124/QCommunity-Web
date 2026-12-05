@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { generateCoverBackground } from './coverGenerator.js'
-import { COVER_TITLE_THEMES, drawCoverTitle, layoutCoverTitle } from './coverTitle.js'
+import { COVER_EFFECTS, generateCoverBackground } from './coverGenerator.js'
+import {
+    COVER_TITLE_EFFECTS,
+    COVER_TITLE_THEMES,
+    drawCoverTitle,
+    getCoverTitleEffectFontSize,
+    layoutCoverTitle,
+} from './coverTitle.js'
 import {
     CoverTitleMarkupError,
     parseCoverTitleMarkup,
@@ -102,6 +108,23 @@ function createImageData(width, height, color = 128) {
     }
     return { data, width, height }
 }
+
+const TEST_COVER_RAMP = Object.freeze({
+    sourceColor: '#647da8',
+    foreground: '#000000',
+    background: '#505050',
+    sample(position) {
+        const channel = Math.round(80 + 120 * Math.min(1, Math.max(0, position)))
+            .toString(16)
+            .padStart(2, '0')
+        return `#${channel}${channel}${channel}`
+    },
+    quantize(count) {
+        return Object.freeze(
+            Array.from({ length: count }, (_, index) => this.sample(index / (count - 1)))
+        )
+    },
+})
 
 function relativeLuminance(hex) {
     const channels = [1, 3, 5].map(
@@ -564,7 +587,7 @@ test('solid badge color stays consistent across bright and dark background regio
 test('accent paints only marked glyphs with a per-run, theme-specific gradient', () => {
     const markup = '<title>Powered by <accent>AI</accent></title>'
     const themeStops = new Set()
-    for (const themeStyle of ['blue', 'cyan', 'green', 'violet', 'orange']) {
+    for (const themeStyle of Object.keys(COVER_TITLE_THEMES)) {
         const context = createContext()
         const background = createImageData(1200, 630, 128)
         const layout = layoutCoverTitle(context, markup, 1200, 630)
@@ -586,7 +609,7 @@ test('accent paints only marked glyphs with a per-run, theme-specific gradient',
         assert.equal(new Set(accentEvent.color.stops.map((stop) => stop.color)).size, 3)
         themeStops.add(accentEvent.color.stops.map((stop) => stop.color).join(','))
     }
-    assert.equal(themeStops.size, 5)
+    assert.equal(themeStops.size, Object.keys(COVER_TITLE_THEMES).length)
 })
 
 test('multiple accent spans each use their own complete gradient', () => {
@@ -811,9 +834,15 @@ test('rich titles keep one headline color and a distinct readable badge for ever
     const width = 1200
     const height = 630
 
-    for (const themeStyle of ['blue', 'cyan', 'green', 'violet', 'orange']) {
+    for (const themeStyle of Object.keys(COVER_TITLE_THEMES)) {
         const context = createContext()
-        const background = generateCoverBackground(width, height, themeStyle, 'rich-title-color')
+        const background = generateCoverBackground(
+            width,
+            height,
+            'rich-title-color',
+            'aurora',
+            TEST_COVER_RAMP
+        )
         const layout = layoutCoverTitle(createContext(), markup, width, height)
         drawCoverTitle(context, background, markup, { themeStyle })
 
@@ -923,6 +952,54 @@ test('custom headline color leaves the readable badge and accent gradient intact
     assert.ok(contrastRatio('#FFFFFF', solidBackground.color) >= 4.5)
 })
 
+test('color ramps supply the automatic title color and monochromatic title accents', () => {
+    const context = createContext()
+    const markup =
+        '<title>One <accent>color</accent></title><newline/><subtitle><solid>One ramp</solid></subtitle>'
+    drawCoverTitle(context, createImageData(1200, 630, 128), markup, {
+        colorRamp: TEST_COVER_RAMP,
+    })
+
+    const textEvents = context.events.filter((event) => event.type === 'text')
+    const normalText = textEvents.find((event) => event.text === 'One')
+    const accentText = textEvents.find((event) => event.text === 'color')
+    const badgeText = textEvents.find((event) => event.text === 'One ramp')
+    const surface = context.events.find((event) => event.type === 'background')
+
+    assert.equal(normalText?.color, TEST_COVER_RAMP.foreground)
+    assert.ok(accentText?.color && Array.isArray(accentText.color.stops))
+    assert.ok(
+        accentText.color.stops.every(({ color }) => {
+            const channels = [1, 3, 5].map((index) =>
+                Number.parseInt(color.slice(index, index + 2), 16)
+            )
+            return Math.max(...channels) - Math.min(...channels) <= 2
+        })
+    )
+    assert.equal(surface?.color, TEST_COVER_RAMP.foreground)
+    assert.equal(badgeText?.color, '#FFFFFF')
+})
+
+test('dark color ramps keep automatic text and solid badges readable and theme-colored', () => {
+    const context = createContext()
+    const ramp = {
+        ...TEST_COVER_RAMP,
+        foreground: '#ffdbcc',
+        darkForeground: '#542000',
+        lightForeground: '#ffdbcc',
+        background: '#1e0800',
+    }
+    drawCoverTitle(context, createImageData(1200, 630, 30),
+        '<title>Theme <solid>badge</solid></title>', { colorRamp: ramp })
+
+    const ordinaryText = context.events.find((event) => event.type === 'text' && event.text === 'Theme')
+    const badgeText = context.events.find((event) => event.type === 'text' && event.text === 'badge')
+    const surface = context.events.find((event) => event.type === 'background')
+    assert.equal(ordinaryText?.color, '#FFDBCC')
+    assert.equal(surface?.color, '#FFDBCC')
+    assert.ok(contrastRatio(badgeText.color, surface.color) >= 4.5)
+})
+
 test('title size remains adjustable while long titles fit their centered block', () => {
     const context = createContext()
     const smaller = layoutCoverTitle(context, 'Powering K2', 1200, 630, { sizeScale: 0.7 })
@@ -948,14 +1025,109 @@ test('title size remains adjustable while long titles fit their centered block',
 })
 
 test('markup only changes title rendering, never the seeded background', () => {
-    const first = generateCoverBackground(128, 72, 'green', 'abc')
+    const first = generateCoverBackground(128, 72, 'abc', 'aurora', TEST_COVER_RAMP)
     const plain = resolveCoverTitleRuns(parseCoverTitleMarkup('Hello'))
     const rich = resolveCoverTitleRuns(
         parseCoverTitleMarkup(
             '<title>Hello</title><newline/><subtitle><solid>World</solid></subtitle>'
         )
     )
-    const repeated = generateCoverBackground(128, 72, 'green', 'abc')
+    const repeated = generateCoverBackground(128, 72, 'abc', 'aurora', TEST_COVER_RAMP)
     assert.notDeepEqual(plain, rich)
     assert.deepEqual(first.data, repeated.data)
+})
+
+test('every cover effect ships a title style with its own default size', () => {
+    for (const effect of COVER_EFFECTS) {
+        assert.ok(COVER_TITLE_EFFECTS[effect], `${effect} title style`)
+        const fontSize = getCoverTitleEffectFontSize(effect)
+        assert.ok(Number.isInteger(fontSize) && fontSize >= 16, `${effect} default font size`)
+    }
+})
+
+test('effects switch the title font family and letter spacing', () => {
+    const markup = '<title>Build Apps Using AI</title>'
+    const monoEffects = new Set(['ascii', 'pixel'])
+    const spacingEm = { aurora: 0, ascii: 0.02, pixel: 0.02, halftone: 0.01, contour: 0.015 }
+
+    for (const effect of COVER_EFFECTS) {
+        const context = createContext()
+        drawCoverTitle(context, createImageData(1200, 630, 128), markup, { effect, fontSize: 120 })
+        const event = context.events.find((item) => item.type === 'text')
+        assert.ok(event, `${effect} draws text`)
+        assert.equal(
+            event.font.includes('monospace'),
+            monoEffects.has(effect),
+            `${effect} font family`
+        )
+        const runSize = Number(/(\d+(?:\.\d+)?)px/.exec(event.font)[1])
+        assert.equal(event.letterSpacing, `${spacingEm[effect] * runSize}px`, `${effect} spacing`)
+    }
+})
+
+test('effects narrow the title fit box to their own ratios', () => {
+    const markup = '<title>Build Apps Using AI</title>'
+    for (const effect of COVER_EFFECTS) {
+        const layout = layoutCoverTitle(createContext(), markup, 1200, 630, { effect, fontSize: 96 })
+        assert.equal(layout.maxWidth, 1200 * COVER_TITLE_EFFECTS[effect].maxWidthRatio, effect)
+    }
+})
+
+test('pixel effect renders square solid badges', () => {
+    const markup = '<title>Build <solid>Apps</solid></title>'
+    const pixelLayout = layoutCoverTitle(createContext(), markup, 1200, 630, {
+        effect: 'pixel',
+        fontSize: 96,
+    })
+    const auroraLayout = layoutCoverTitle(createContext(), markup, 1200, 630, {
+        effect: 'aurora',
+        fontSize: 96,
+    })
+    assert.equal(pixelLayout.solidRects[0].radius, 0)
+    assert.ok(auroraLayout.solidRects[0].radius > 0)
+})
+
+test('effects bias the foreground toward the tone of their background', () => {
+    const markup = '<title>Build Apps</title>'
+    const asciiContext = createContext()
+    drawCoverTitle(asciiContext, createImageData(1200, 630, 24), markup, {
+        effect: 'ascii',
+        fontSize: 96,
+    })
+    const asciiColor = asciiContext.events.find((event) => event.type === 'text').color
+    assert.ok(relativeLuminance(asciiColor) > 0.5, 'ascii keeps a light foreground on dark')
+
+    const halftoneContext = createContext()
+    drawCoverTitle(halftoneContext, createImageData(1200, 630, 232), markup, {
+        effect: 'halftone',
+        fontSize: 96,
+    })
+    const halftoneColor = halftoneContext.events.find((event) => event.type === 'text').color
+    assert.ok(relativeLuminance(halftoneColor) < 0.5, 'halftone keeps a dark foreground on light')
+})
+
+test('ascii effect deepens the solid badge surface and keeps its text readable', () => {
+    const theme = COVER_TITLE_THEMES.blue
+    const context = createContext()
+    drawCoverTitle(context, createImageData(1200, 630, 40), '<title><solid>Apps</solid></title>', {
+        effect: 'ascii',
+        themeStyle: 'blue',
+        fontSize: 96,
+    })
+    const surface = context.events.find((event) => event.type === 'background').color
+    const badgeText = context.events.find((event) => event.type === 'text').color
+    assert.notEqual(surface, theme.solidSurface)
+    assert.ok(relativeLuminance(surface) < relativeLuminance(theme.solidSurface))
+    assert.equal(badgeText, '#FFFFFF')
+    assert.ok(contrastRatio(badgeText, surface) >= 4.5)
+})
+
+test('aurora title styling matches the default styling', () => {
+    const markup = '<title>Build Apps</title>'
+    const background = createImageData(1200, 630, 128)
+    const explicit = createContext()
+    const implicit = createContext()
+    drawCoverTitle(explicit, background, markup, { effect: 'aurora', fontSize: 96 })
+    drawCoverTitle(implicit, background, markup, { fontSize: 96 })
+    assert.deepEqual(explicit.events, implicit.events)
 })
