@@ -9,7 +9,6 @@ import './assets/colors.css'
 import './plugins/material3.ts'
 import { appStoreActions } from './stores/app.ts'
 import { userStoreActions } from './stores/user.ts'
-import { loadCoreAssets } from './utils/assetLoader.js'
 import { hydrateCachedPlayerCardTheme } from './composables/usePlayerCardTheme.ts'
 import { initUiPreferences, setHomeRouteActive } from './composables/useUiPreferences.ts'
 
@@ -27,20 +26,6 @@ const queryClient = new QueryClient({
     },
 })
 
-function updateAssetLoader(percent: number): void {
-    const normalizedPercent = Math.min(Math.max(percent, 0), 100)
-    const percentText = document.getElementById('asset-loader-percent')
-    const progressBar = document.getElementById('asset-loader-bar')
-
-    if (percentText) {
-        percentText.textContent = `${normalizedPercent}%`
-    }
-
-    if (progressBar) {
-        progressBar.style.width = `${normalizedPercent}%`
-    }
-}
-
 function hideAssetLoader(): void {
     const loader = document.getElementById('asset-loader')
     if (!loader) return
@@ -49,8 +34,6 @@ function hideAssetLoader(): void {
 }
 
 async function bootstrap(): Promise<void> {
-    await loadCoreAssets(updateAssetLoader)
-
     appStoreActions.init()
     userStoreActions.init()
 

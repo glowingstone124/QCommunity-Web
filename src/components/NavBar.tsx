@@ -340,7 +340,7 @@ export function NavBar() {
                         {isModernUi ? <md-ripple /> : null}
                         <img
                             className="logo-mark"
-                            src="/images/qhub_icon_square_4096.png"
+                            src="/images/qhub-icon-144.png"
                             alt=""
                             aria-hidden="true"
                         />

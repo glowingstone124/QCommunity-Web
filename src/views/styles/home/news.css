@@ -49,7 +49,8 @@
  opacity 420ms var(--ease-out) calc(var(--reveal-order, 0) * 55ms),
  transform 420ms var(--ease-out) calc(var(--reveal-order, 0) * 55ms),
  border-color 220ms var(--ease-out),
- background-color 220ms var(--ease-out);
+ background-color 220ms var(--ease-out),
+ box-shadow 220ms var(--ease-out);
 }
 
 .reveal-item.is-visible {
@@ -169,7 +170,7 @@
 }
 
 .news-meta {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
 	justify-content: flex-start;
 	margin-top: 0.75rem;

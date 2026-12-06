@@ -64,8 +64,7 @@ export function App() {
 
     useEffect(() => {
         const title = routeMeta.pageTitleKey ? t(routeMeta.pageTitleKey) : ''
-        document.title = title ? `QHub | ${title}` : 'QHub'
-        setPageTitle(title)
+        setPageTitle(title || 'QuantumOriginal')
     }, [routeMeta.pageTitleKey, t, i18n.resolvedLanguage])
 
     return (
