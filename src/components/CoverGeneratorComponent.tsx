@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import BlogArticleStudio from './BlogArticleStudio.tsx'
+import { ARTICLE_STYLES, articlePalette, getArticleCoverTitle } from '@/utils/articleStudio.js'
 import UiButton from '@/components/ui/UiButton.tsx'
 import UiStatePanel from '@/components/ui/UiStatePanel.tsx'
 import { useUiPreferences } from '@/composables/useUiPreferences.ts'
@@ -82,6 +84,7 @@ export function CoverGeneratorComponent() {
         getCoverTitleEffectFontSize('aurora')
     )
     const [titleFont, setTitleFont] = useState('auto')
+    const [articleStyle, setArticleStyle] = useState<keyof typeof ARTICLE_STYLES>('modern')
     const [titleAnchor, setTitleAnchor] = useState('center')
     const [subtitleAnchor, setSubtitleAnchor] = useState('center')
     const [subtitleSize, setSubtitleSize] = useState(100)
@@ -149,6 +152,7 @@ export function CoverGeneratorComponent() {
 
     const titleDocument = parsedTitleState.doc
     const titleMarkupError = parsedTitleState.error
+    const articleTitle = useMemo(() => getArticleCoverTitle(resolveCoverTitleRuns(titleDocument)), [titleDocument])
     const effectiveSeed = seed.trim() || 'cover'
     const colorConfig = useMemo<ColorConfig>(
         () => ({
@@ -181,6 +185,9 @@ export function CoverGeneratorComponent() {
 
     const fontFamily = getCoverTitleFontFamily(effect, titleFont)
     const fontReady = loadedFontFamily === fontFamily || !title.trim()
+    const articleFont = fontFamily.startsWith('"Newsreader"') ? 'newsreader'
+        : fontFamily.startsWith('"SpaceMono"') ? 'spaceMono'
+        : fontFamily.startsWith('"JetBrains Mono"') ? 'jetbrains' : 'inter'
 
     useEffect(() => {
         let cancelled = false
@@ -295,6 +302,7 @@ export function CoverGeneratorComponent() {
 
                 drawComposition(context, bgData, validFontSize)
                 setRenderError('')
+                return true
             } catch (error) {
                 const message = error instanceof Error ? error.message : String(error)
                 setRenderError(t('coverPage.renderError', { message }))
@@ -314,6 +322,40 @@ export function CoverGeneratorComponent() {
             validFontSize,
         ]
     )
+
+    const captureArticleCover = useCallback(() => {
+        if (!renderCover(false)) return null
+        const canvas = canvasRef.current
+        if (!canvas) return null
+        const scale = Math.min(1, 1200 / Math.max(canvas.width, canvas.height))
+        const preview = document.createElement('canvas')
+        preview.width = Math.max(1, Math.round(canvas.width * scale))
+        preview.height = Math.max(1, Math.round(canvas.height * scale))
+        const context = preview.getContext('2d')
+        if (!context) return null
+        context.drawImage(canvas, 0, 0, preview.width, preview.height)
+        return preview.toDataURL('image/png')
+    }, [renderCover])
+
+    const chooseEffect = (nextEffect: string) => {
+        const previousDefault = effectDefaultFontSizeRef.current
+        const nextDefault = getCoverTitleEffectFontSize(nextEffect)
+        setDownloadError('')
+        setTitleFontSize((current) => current === previousDefault ? nextDefault : current)
+        effectDefaultFontSizeRef.current = nextDefault
+        setEffect(nextEffect)
+    }
+
+    const applyArticleStyle = (styleName: keyof typeof ARTICLE_STYLES) => {
+        setArticleStyle(styleName)
+        setTitleFont(ARTICLE_STYLES[styleName].font)
+        chooseEffect(ARTICLE_STYLES[styleName].effect)
+    }
+
+    const chooseTheme = (nextTheme: 'light' | 'dark') => {
+        if (isDiamondWave) setDiamondTheme(nextTheme)
+        else setBaseTheme(nextTheme)
+    }
 
     const prevBgDepsRef = useRef<string>('')
     const hasMountedRenderRef = useRef<boolean>(false)
@@ -625,8 +667,45 @@ export function CoverGeneratorComponent() {
 
     const coverEffects = COVER_EFFECTS as string[]
 
+    const renderSharedControls = (inArticle: boolean) => (
+        <div className="article-style-picker" aria-label={t('articleStudio.sharedStyle')}>
+            <label>
+                <span>{t('articleStudio.sharedStyle')}</span>
+                <select value={articleStyle} onChange={(event) =>
+                    applyArticleStyle(event.target.value as keyof typeof ARTICLE_STYLES)}>
+                    <option value="modern">{t('articleStudio.modern')}</option>
+                    <option value="editorial">{t('articleStudio.editorial')}</option>
+                    <option value="wireframe">{t('articleStudio.wireframe')}</option>
+                </select>
+            </label>
+            <label>
+                <span>{t('articleStudio.palette')}</span>
+                <input type="color" value={sourceColor} onChange={(event) => setSourceColor(event.target.value)} />
+            </label>
+            <div className="article-style-picker__swatches" aria-label={t('articleStudio.swatches')}>
+                {COVER_SOURCE_PRESETS.map((preset) => (
+                    <button key={preset.name} type="button"
+                        aria-label={t(`coverPage.${preset.name}`, { defaultValue: preset.name })}
+                        aria-pressed={sourceColor.toLowerCase() === preset.sourceColor.toLowerCase()}
+                        style={{ background: preset.sourceColor }}
+                        onClick={() => setSourceColor(preset.sourceColor)} />
+                ))}
+            </div>
+            <label>
+                <span>{t('articleStudio.appearance')}</span>
+                <select value={theme} onChange={(event) => chooseTheme(event.target.value as 'light' | 'dark')}>
+                    <option value="light">{t('articleStudio.light')}</option>
+                    <option value="dark">{t('articleStudio.dark')}</option>
+                </select>
+            </label>
+            <a href={inArticle ? "#blog-cover-studio" : "#blog-article-studio"}>
+                {t(inArticle ? 'articleStudio.backToCover' : 'articleStudio.open')}
+            </a>
+        </div>
+    )
+
     return (
-        <section className="cover-panel">
+        <section className="cover-panel" id="blog-cover-studio">
             <div className="tool-bar">
                 <div className="tool-bar__copy">
                     <h2>{t('coverPage.heading')}</h2>
@@ -635,6 +714,7 @@ export function CoverGeneratorComponent() {
                 <span className="local-badge">{t('coverPage.localBadge')}</span>
             </div>
 
+            {renderSharedControls(false)}
             <div className="generator-grid">
                 <section className="preview-panel" aria-label={t('coverPage.preview')}>
                     <header className="preview-header">
@@ -788,6 +868,7 @@ export function CoverGeneratorComponent() {
                         >
                             <option value="auto">{t('coverPage.titleFontAuto')}</option>
                             <option value="inter">Inter</option>
+                            <option value="newsreader">Newsreader</option>
                             <option value="jetbrains">JetBrains Mono</option>
                             <option value="spaceMono">Space Mono</option>
                         </select>
@@ -1078,19 +1159,7 @@ export function CoverGeneratorComponent() {
                                         name="cover-effect"
                                         value={coverEffect}
                                         checked={effect === coverEffect}
-                                        onChange={(event) => {
-                                            const nextEffect = event.target.value
-                                            const nextDefault =
-                                                getCoverTitleEffectFontSize(nextEffect)
-                                            setDownloadError('')
-                                            setTitleFontSize((current) =>
-                                                current === effectDefaultFontSizeRef.current
-                                                    ? nextDefault
-                                                    : current
-                                            )
-                                            effectDefaultFontSizeRef.current = nextDefault
-                                            setEffect(nextEffect)
-                                        }}
+                                        onChange={(event) => chooseEffect(event.target.value)}
                                     />
                                     <span className="style-option-face">
                                         <span>{t(`coverPage.${coverEffect}`)}</span>
@@ -1296,6 +1365,9 @@ export function CoverGeneratorComponent() {
                     ) : null}
                 </div>
             </div>
+            <BlogArticleStudio coverTitle={articleTitle} styleName={articleStyle}
+                palette={articlePalette(colorRamp)} font={articleFont} fontFamily={fontFamily}
+                captureCover={captureArticleCover} sharedControls={renderSharedControls(true)} />
         </section>
     )
 }

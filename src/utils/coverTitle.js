@@ -8,6 +8,7 @@ import {
 
 const COVER_TITLE_FONT_FAMILIES = Object.freeze({
     inter: COVER_TITLE_FONT_FAMILY,
+    newsreader: '"Newsreader", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", SimSun, Georgia, serif',
     jetbrains: COVER_TITLE_MONO_FAMILY,
     spaceMono: `"SpaceMono", ${COVER_TITLE_MONO_FAMILY}`,
 })
