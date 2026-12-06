@@ -55,7 +55,7 @@ export function articlePalette(ramp) {
     }
 }
 
-export function createStandaloneArticle({ title, bodyHtml, palette, style, font, fontData, css, cover, lang }) {
+export function createStandaloneArticle({ title, bodyHtml, palette, style, font, fontData, css, cover, lang, fontLicense = '' }) {
     const preset = Object.hasOwn(ARTICLE_STYLES, style) ? style : 'modern'
     const face = ['inter', 'newsreader', 'jetbrains', 'spaceMono'].includes(font) ? font : 'inter'
     const data = /^data:font\/(?:woff2|ttf);base64,[a-z0-9+/=]+$/i.test(fontData) ? fontData : ''
@@ -80,5 +80,7 @@ body{margin:0;background:${hexColor(palette['--article-paper'], '#ffffff')};padd
 <body><article class="article-sheet article-sheet--${preset}">
 ${image}<header class="article-sheet__header"><h1>${escapeHtml(title)}</h1></header>
 <div class="article-sheet__body">${bodyHtml}</div>
-</article></body></html>`
+</article>
+${data && fontLicense ? `<template id="article-font-license"><pre>${escapeHtml(fontLicense)}</pre></template>` : ''}
+</body></html>`
 }

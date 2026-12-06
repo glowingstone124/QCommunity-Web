@@ -28,7 +28,7 @@ test('standalone HTML includes the shared palette, blocks active loads, and vali
         title: '<Article>', bodyHtml: '<p>Body</p>', palette: articlePalette({
             background: '#202020', foreground: '#eeeeee', sourceColor: '#4466aa',
         }), style: 'wireframe', font: 'jetbrains', fontData: 'data:font/woff2;base64,YQ==',
-        css: '.article-sheet{}', cover: 'data:image/png;base64,YQ==', lang: 'zh-CN',
+        css: '.article-sheet{}', cover: 'data:image/png;base64,YQ==', lang: 'zh-CN', fontLicense: 'SIL OFL',
     })
     assert.match(result, /lang="zh"/)
     assert.match(result, /&lt;Article&gt;/)
@@ -36,6 +36,7 @@ test('standalone HTML includes the shared palette, blocks active loads, and vali
     assert.match(result, /--article-accent:#4466aa/)
     assert.match(result, /default-src 'none'/)
     assert.match(result, /src="data:image\/png;base64,YQ=="/)
+    assert.match(result, /article-font-license.*SIL OFL/)
     assert.match(result, /src:url\(data:font\/woff2;base64,YQ==\)/)
     assert.doesNotMatch(createStandaloneArticle({
         title: 'T', bodyHtml: '', palette: {}, style: 'unknown', font: 'unknown',

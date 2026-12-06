@@ -7,6 +7,7 @@ import interUrl from '@/assets/Inter-VariableFont_opsz,wght.ttf?url'
 import jetBrainsUrl from '@/assets/fonts/jetbrains-mono/jetbrains-mono-latin-wght-normal.woff2?url'
 import newsUrl from '@/assets/fonts/newsreader/newsreader-variable.woff2?url'
 import spaceUrl from '@/assets/SpaceMono-Regular.ttf?url'
+import licenseTemplate from '@/assets/fonts/newsreader/OFL.txt?raw'
 import articleCss from './BlogArticleStudio.css?raw'
 import './BlogArticleStudio.css'
 
@@ -16,6 +17,14 @@ const FONT_ASSETS = {
 } as const
 
 type ArticleFont = keyof typeof FONT_ASSETS
+
+const FONT_COPYRIGHT = {
+    inter: 'Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)',
+    jetbrains: 'Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)',
+    newsreader: 'Copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader)',
+    spaceMono: 'Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)',
+} satisfies Record<ArticleFont, string>
+
 
 interface Props {
     coverTitle: string
@@ -104,6 +113,7 @@ export default function BlogArticleStudio({ coverTitle, styleName, palette, font
             const article = createStandaloneArticle({
                 title, bodyHtml: html, palette, style: styleName, font, fontData,
                 css: articleCss, cover: image, lang: i18n.resolvedLanguage,
+                fontLicense: licenseTemplate.replace(/^[^\r\n]*/, FONT_COPYRIGHT[font]),
             })
             downloadText(article, `${filename}.html`, 'text/html;charset=utf-8')
         } catch {
