@@ -53,6 +53,8 @@ function createContext() {
         save() {},
         restore() {},
         beginPath() {},
+        rect() {},
+        clip() {},
         moveTo() {},
         lineTo() {},
         arcTo() {},
@@ -1274,4 +1276,41 @@ test('typewriter reveals whole graphemes and keeps badges hidden until text appe
     assert.equal(later.visibleText.get(second), 'e\u0301')
     const end = getTypewriterRuns([first, second], 1, 1.5)
     assert.equal(end.visibleText.get(second), second.text)
+})
+
+test('rising and pushing typewriters start empty, animate on the right axis and settle exactly', () => {
+    const render = (mode, progress, markup = 'ABCD') => {
+        const context = createContext()
+        drawCoverTitle(context, createImageData(800, 400, 15), markup, {
+            fontSize: 80, textAnimation: mode, animationProgress: progress,
+        })
+        return context.events.filter((event) => event.type === 'text').map(({ color, ...event }) => ({
+            ...event, color: typeof color === 'string' ? color : color.stops,
+        }))
+    }
+    const plain = render('typewriter', 0.24)
+    const rise = render('typewriterRise', 0.24)
+    const earlyPush = render('typewriterPush', 0.12)
+    const laterPush = render('typewriterPush', 0.24)
+    assert.deepEqual(rise.map((event) => event.text), ['A', 'B'])
+    assert.equal(rise[0].y, plain[0].y)
+    assert.ok(rise[1].y > plain[0].y)
+    assert.equal(earlyPush[0].text, 'A')
+    assert.equal(laterPush[0].text, 'AB')
+    assert.ok(earlyPush[0].x > laterPush[0].x)
+    assert.ok(laterPush[0].x > plain[0].x)
+    for (const mode of ['typewriterRise', 'typewriterPush']) {
+        assert.deepEqual(render(mode, 0), [])
+        const full = '<title>AB <solid><accent>CD</accent></solid></title><newline/><subtitle>EF</subtitle>'
+        assert.deepEqual(render(mode, 0.9, full), render('none', undefined, full))
+    }
+})
+
+test('rising typewriter gives late graphemes time to settle', async () => {
+    const { getTypewriterRuns } = await import('./coverComposition.js')
+    const run = { text: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ👍🏽', solidId: null }
+    const late = getTypewriterRuns([run], 0.70, 1.5, 'typewriterRise')
+    assert.equal(late.finished, false)
+    assert.ok(late.entering.get(run).units.some((unit) => unit.text === '👍🏽' && unit.phase < 1))
+    assert.equal(getTypewriterRuns([run], 0.72, 1.5, 'typewriterRise').finished, true)
 })

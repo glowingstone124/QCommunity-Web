@@ -149,6 +149,8 @@
         "animationNone": "None",
         "animationWords": "Word by word",
         "animationTypewriter": "Typewriter",
+        "animationTypewriterRise": "Typewriter · Rise",
+        "animationTypewriterPush": "Typewriter · Push left",
         "logoUpload": "SVG logo",
         "logoHint": "Choose a static SVG up to 256 KB. It stays in your browser.",
         "logoError": "SVG could not be loaded. Use a simple SVG with no scripts or external resources.",

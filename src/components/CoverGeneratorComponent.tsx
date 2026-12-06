@@ -855,6 +855,8 @@ export function CoverGeneratorComponent() {
                             <option value="none">{t('coverPage.animationNone')}</option>
                             <option value="words">{t('coverPage.animationWords')}</option>
                             <option value="typewriter">{t('coverPage.animationTypewriter')}</option>
+                            <option value="typewriterRise">{t('coverPage.animationTypewriterRise')}</option>
+                            <option value="typewriterPush">{t('coverPage.animationTypewriterPush')}</option>
                         </select>
                     </label>
                     <label className="field">

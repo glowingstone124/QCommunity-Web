@@ -149,6 +149,8 @@
         "animationNone": "无",
         "animationWords": "逐词浮现",
         "animationTypewriter": "打字机（逐字显示）",
+        "animationTypewriterRise": "打字机（逐字上浮）",
+        "animationTypewriterPush": "打字机（从右加入，向左推挤）",
         "logoUpload": "SVG Logo",
         "logoHint": "选择不超过 256 KB 的静态 SVG。文件只在本机处理。",
         "logoError": "无法读取 SVG，请使用不含脚本和外部资源的简单 SVG。",

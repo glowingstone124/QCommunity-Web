@@ -45,23 +45,44 @@ export function getTitleAreas(width, height, options, hasTitle, hasSubtitle) {
 const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
 const graphemes = (text) => segmenter ? Array.from(segmenter.segment(text), (part) => part.segment) : Array.from(text)
 
-export function getTypewriterRuns(runs, progress, speed = 1.5) {
+export const isTypewriter = (mode) => ['typewriter', 'typewriterRise', 'typewriterPush'].includes(mode)
+
+export function getTypewriterRuns(runs, progress, speed = 1.5, mode = 'typewriter') {
     const parts = runs.map((run) => run.text.trim() ? graphemes(run.text) : [])
     const count = parts.reduce((total, units) => total + units.length, 0)
     const end = Math.max(0.35, Math.min(0.9, 0.95 - (Number(speed) || 1.5) * 0.16))
-    let remaining = Math.floor(Math.max(0, Math.min(1, progress / end)) * count)
+    const duration = mode === 'typewriterRise' ? Math.min(3, Math.max(1, count / 10)) : 1
+    const lastStep = count ? count + duration - 1 : 0
+    const step = Math.max(0, Math.min(1, progress / end)) * lastStep
+    const animated = mode === 'typewriterRise' || mode === 'typewriterPush'
+    let remaining = Math.min(count, animated && step > 0 ? Math.ceil(step) : Math.floor(step))
     const visibleText = new Map()
     const visibleBadges = new Set()
+    const entering = new Map()
+    let firstIndex = 0
     runs.forEach((run, index) => {
         const units = parts[index]
         const revealed = Math.min(remaining, units.length)
         if (revealed > 0) {
             visibleText.set(run, units.slice(0, revealed).join(''))
             if (run.solidId !== null) visibleBadges.add(run.solidId)
+            if (animated) {
+                const stable = Math.max(0, Math.min(revealed, Math.floor(step - duration - firstIndex) + 1))
+                if (stable < revealed) {
+                    entering.set(run, {
+                        prefix: units.slice(0, stable).join(''),
+                        units: units.slice(stable, revealed).map((text, index) => ({
+                            text,
+                            phase: Math.min(1, (step - firstIndex - stable - index) / duration),
+                        })),
+                    })
+                }
+            }
         }
         remaining -= revealed
+        firstIndex += units.length
     })
-    return { visibleText, visibleBadges }
+    return { visibleText, visibleBadges, entering, finished: step >= lastStep }
 }
 
 export function drawCoverLogo(context, image, width, height, options = {}) {

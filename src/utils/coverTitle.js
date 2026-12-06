@@ -1,4 +1,4 @@
-import { coverAnchor, getTitleAreas, getTypewriterRuns } from './coverComposition.js'
+import { coverAnchor, getTitleAreas, getTypewriterRuns, isTypewriter } from './coverComposition.js'
 import {
     COVER_TITLE_FONT_FAMILY,
     COVER_TITLE_MONO_FAMILY,
@@ -766,6 +766,7 @@ function layoutSegments(segments, context, width, height, baseSize, maxWidth, sc
                     left: x,
                     top: baseline - atom.glyphAscent - atom.paddingY,
                     width: atom.width,
+                    paddingX: atom.paddingX,
                     height: atom.glyphAscent + atom.glyphDescent + atom.paddingY * 2,
                     radius: Math.min(
                         atom.maxFontSize * atom.radiusScale,
@@ -1095,7 +1096,7 @@ function createAccentGradient(context, bounds, colors) {
 function getWordMotion(layout, wordIndex, options) {
     const progress = Number(options.animationProgress)
     if (!Number.isFinite(progress) || options.textAnimation === 'none' ||
-        options.textAnimation === 'typewriter' || wordIndex === null || wordIndex === undefined) {
+        isTypewriter(options.textAnimation) || wordIndex === null || wordIndex === undefined) {
         return { offset: 0, alpha: 1 }
     }
 
@@ -1123,11 +1124,47 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
     for (const layout of layouts ?? []) drawTitleLayout(context, imageData, layout, options)
 }
 
+function setRunFont(context, run) {
+    context.font = `${run.fontWeight} ${run.fontSize}px ${run.fontFamily}`
+    context.letterSpacing = `${run.letterSpacing}px`
+}
+
+const easeTypewriter = (phase) => 1 - (1 - phase) ** 3
+
 function drawTitleLayout(context, imageData, layout, options) {
-    const typewriter = options.textAnimation === 'typewriter' &&
-        Number.isFinite(options.animationProgress) && options.animationProgress < 1
-        ? getTypewriterRuns(layout.runs, options.animationProgress, options.animationSpeed)
+    const reveal = isTypewriter(options.textAnimation) && Number.isFinite(options.animationProgress)
+        ? getTypewriterRuns(layout.runs, options.animationProgress, options.animationSpeed, options.textAnimation)
         : null
+    const typewriter = reveal?.finished ? null : reveal
+    const pushing = options.textAnimation === 'typewriterPush' && typewriter
+    const rising = options.textAnimation === 'typewriterRise' && typewriter
+    const lineOffsets = new Map()
+    const badgeRights = new Map()
+    if (pushing) {
+        const badgeRects = new Map(layout.solidRects.map((rect) => [rect.solidId, rect]))
+        const visibleEnds = new Map()
+        for (const run of layout.runs) {
+            const visible = typewriter.visibleText.get(run)
+            if (!visible?.trim()) continue
+            const active = typewriter.entering.get(run)
+            if (visible !== run.text || active?.prefix) setRunFont(context, run)
+            const right = run.x + (visible === run.text ? run.width : context.measureText(visible).width)
+            const phase = active ? easeTypewriter(active.units[0].phase) : 1
+            const rect = badgeRects.get(run.solidId)
+            const padding = rect?.paddingX ?? 0
+            const previous = visibleEnds.get(run.lineIndex)
+            const before = active?.prefix
+                ? run.x + context.measureText(active.prefix).width + padding
+                : previous ?? right + padding
+            const shownRight = right + padding
+            visibleEnds.set(run.lineIndex, before + (shownRight - before) * phase)
+            if (rect) badgeRights.set(run.solidId, shownRight)
+        }
+        for (const line of layout.lines) {
+            const right = visibleEnds.get(line.index)
+            if (right !== undefined) lineOffsets.set(line.index, Math.max(0, line.x + line.width - right))
+        }
+    }
     const effectStyle = getEffectStyle(options.effect)
     const theme = applyEffectTheme(getTheme(options.themeStyle, options.colorRamp), effectStyle)
     const smallestRunSize = Math.min(
@@ -1217,7 +1254,14 @@ function drawTitleLayout(context, imageData, layout, options) {
             context.globalAlpha = motion.alpha
         }
         context.fillStyle = colorToHex(solidPaint.backgroundColor)
-        roundedRect(context, rect)
+        if (pushing) {
+            const line = layout.lines[rect.lineIndex]
+            const left = rect.left + (lineOffsets.get(rect.lineIndex) ?? 0)
+            const right = Math.min(line.x + line.width, left + badgeRights.get(rect.solidId) - rect.left)
+            if (right > left) roundedRect(context, { ...rect, left, width: right - left })
+        } else {
+            roundedRect(context, rect)
+        }
         context.restore()
     }
 
@@ -1310,15 +1354,43 @@ function drawTitleLayout(context, imageData, layout, options) {
             context.translate(0, motion.offset)
             context.globalAlpha = motion.alpha
         }
-        context.font = `${run.fontWeight} ${run.fontSize}px ${run.fontFamily}`
-        context.letterSpacing = `${run.letterSpacing}px`
+        setRunFont(context, run)
         context.textAlign = 'left'
         context.textBaseline = 'alphabetic'
         context.fillStyle = accentFill?.gradient || colorToHex(textColor)
         context.shadowColor = `rgba(${shadowRgb}, ${shadowAlpha})`
         context.shadowBlur = shadowAlpha ? 4 : 0
         context.shadowOffsetY = shadowAlpha ? 1 : 0
-        context.fillText(text, run.x, run.baseline)
+        const active = typewriter?.entering.get(run)
+        if (rising && active) {
+            let prefix = active.prefix
+            if (prefix.trim()) context.fillText(prefix, run.x, run.baseline)
+            for (const { text: unit, phase } of active.units) {
+                if (unit.trim() && phase > 0) {
+                    // Keep settled text shaped as a single run. Only letters in
+                    // flight are drawn individually, using their prefix advance.
+                    const dx = context.measureText(prefix + unit).width - context.measureText(unit).width
+                    const distance = run.fontSize * (run.solidId === null ? 0.28 : 0.16)
+                    context.globalAlpha = Math.min(1, phase * 1.8)
+                    context.fillText(unit, run.x + dx, run.baseline + distance * (1 - easeTypewriter(phase)))
+                }
+                prefix += unit
+            }
+        } else if (pushing) {
+            const line = layout.lines[run.lineIndex]
+            const x = run.x + (lineOffsets.get(run.lineIndex) ?? 0)
+            if (active) {
+                // The incoming letter joins at the right edge instead of
+                // overshooting it while the visible prefix slides left.
+                const right = line.x + line.width + run.fontSize * 0.04
+                context.beginPath()
+                context.rect(0, 0, right, imageData.height)
+                context.clip()
+            }
+            context.fillText(text, x, run.baseline)
+        } else {
+            context.fillText(text, run.x, run.baseline)
+        }
         context.restore()
     }
 }
