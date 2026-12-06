@@ -1,4 +1,4 @@
-import 'material-symbols/rounded.css'
+import '../assets/material-symbols.css'
 import '@material/web/ripple/ripple.js'
 import '@material/web/focus/md-focus-ring.js'
 import '@material/web/elevation/elevation.js'
