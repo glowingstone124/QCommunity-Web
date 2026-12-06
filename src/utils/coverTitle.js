@@ -1,3 +1,4 @@
+import { coverAnchor, getTitleAreas, getTypewriterRuns } from './coverComposition.js'
 import {
     COVER_TITLE_FONT_FAMILY,
     COVER_TITLE_MONO_FAMILY,
@@ -697,7 +698,7 @@ function createLineMetrics(atoms, baseSize, scale) {
     }
 }
 
-function layoutSegments(segments, context, width, height, baseSize, maxWidth, scale) {
+function layoutSegments(segments, context, width, height, baseSize, maxWidth, scale, area) {
     const lines = segments.flatMap((segment) =>
         wrapSegment(segment, context, baseSize, scale, maxWidth)
     )
@@ -715,7 +716,7 @@ function layoutSegments(segments, context, width, height, baseSize, maxWidth, sc
         lineGaps.reduce((total, gap) => total + gap, 0) +
         (lineMetrics[0]?.topOverflow ?? 0) +
         (lineMetrics.at(-1)?.bottomOverflow ?? 0)
-    const top = (height - totalHeight) / 2
+    const top = coverAnchor(area.y, area.height, totalHeight, area.row)
     const positionedLines = []
     const runs = []
     const solidRects = []
@@ -726,7 +727,7 @@ function layoutSegments(segments, context, width, height, baseSize, maxWidth, sc
     lines.forEach((atoms, lineIndex) => {
         const metrics = lineMetrics[lineIndex]
         const lineWidth = atoms.reduce((total, atom) => total + atom.width, 0)
-        const left = (width - lineWidth) / 2
+        const left = coverAnchor(area.x, area.width, lineWidth, area.column)
         const baseline = lineTop + metrics.ascent
         const line = {
             index: lineIndex,
@@ -833,7 +834,7 @@ function layoutSegments(segments, context, width, height, baseSize, maxWidth, sc
         textWidth: maxLineWidth,
         textHeight: totalHeight,
         textRect: {
-            left: Math.max(0, Math.floor((width - maxLineWidth) / 2)),
+            left: Math.max(0, Math.floor(coverAnchor(area.x, area.width, maxLineWidth, area.column))),
             top: Math.max(0, Math.floor(top)),
             width: Math.min(width, Math.ceil(maxLineWidth)),
             height: Math.min(height, Math.ceil(totalHeight)),
@@ -842,28 +843,44 @@ function layoutSegments(segments, context, width, height, baseSize, maxWidth, sc
     }
 }
 
-export function layoutCoverTitle(context, markup, width, height, options = {}) {
+export function layoutCoverTitleGroups(context, markup, width, height, options = {}) {
     const document = typeof markup === 'string' ? parseCoverTitleMarkup(markup) : markup
     const effectStyle = getEffectStyle(options.effect)
     const sourceRuns = resolveCoverTitleRuns(document, {
         ...effectStyle.typography,
         fontFamily: options.fontFamily || getCoverTitleFontFamily(options.effect),
+        subtitleScale: options.subtitleScale,
     })
     if (!sourceRuns.some((run) => run.type === 'text' && run.value.trim())) return null
 
-    const segments = [[]]
+    const hasRole = (role) => sourceRuns.some(
+        (run) => run.type === 'text' && run.style.role === role && run.value.trim()
+    )
+    const areas = getTitleAreas(width, height, options, hasRole('title'), hasRole('subtitle'))
+    return areas.map((area) => layoutTitleArea(context, sourceRuns, width, height, options, effectStyle, area))
+}
+
+export function layoutCoverTitle(context, markup, width, height, options = {}) {
+    return layoutCoverTitleGroups(context, markup, width, height, options)?.[0] ?? null
+}
+
+function layoutTitleArea(context, sourceRuns, width, height, options, effectStyle, area) {
+    let segments = [[]]
     for (const run of sourceRuns) {
         if (run.type === 'newline') {
             segments.push([])
-        } else {
+        } else if (!area.role || run.style.role === area.role) {
             segments[segments.length - 1].push(run)
         }
+    }
+    if (area.role) {
+        segments = segments.filter((segment) => segment.some((run) => run.value.trim()))
     }
 
     const sizeScale = Math.max(0.7, Math.min(1.35, Number(options.sizeScale) || 1))
     const requestedFontSize = Number(options.fontSize)
     const baseSize =
-        Number.isFinite(requestedFontSize) && requestedFontSize >= 16
+        Number.isFinite(requestedFontSize) && requestedFontSize > 0
             ? requestedFontSize
             : Math.max(
                   16,
@@ -871,10 +888,10 @@ export function layoutCoverTitle(context, markup, width, height, options = {}) {
                       Math.min(Math.floor(height * 0.145), Math.floor(width * 0.09)) * sizeScale
                   )
               )
-    const maxWidth = width * effectStyle.maxWidthRatio
-    const maxHeight = height * effectStyle.maxHeightRatio
+    const maxWidth = Math.min(width * effectStyle.maxWidthRatio, area.width)
+    const maxHeight = Math.min(height * effectStyle.maxHeightRatio, area.height)
     let scale = 1
-    let layout = layoutSegments(segments, context, width, height, baseSize, maxWidth, scale)
+    let layout = layoutSegments(segments, context, width, height, baseSize, maxWidth, scale, area)
 
     for (
         let attempt = 0;
@@ -885,7 +902,7 @@ export function layoutCoverTitle(context, markup, width, height, options = {}) {
         const widthFit = maxWidth / Math.max(1, layout.textWidth)
         const fitScale = Math.min(heightFit, widthFit)
         scale *= Math.min(0.9, Math.max(0.12, fitScale * 0.94))
-        layout = layoutSegments(segments, context, width, height, baseSize, maxWidth, scale)
+        layout = layoutSegments(segments, context, width, height, baseSize, maxWidth, scale, area)
     }
 
     return layout
@@ -1077,7 +1094,8 @@ function createAccentGradient(context, bounds, colors) {
 
 function getWordMotion(layout, wordIndex, options) {
     const progress = Number(options.animationProgress)
-    if (!Number.isFinite(progress) || wordIndex === null || wordIndex === undefined) {
+    if (!Number.isFinite(progress) || options.textAnimation === 'none' ||
+        options.textAnimation === 'typewriter' || wordIndex === null || wordIndex === undefined) {
         return { offset: 0, alpha: 1 }
     }
 
@@ -1101,9 +1119,15 @@ function getWordMotion(layout, wordIndex, options) {
 }
 
 export function drawCoverTitle(context, imageData, markup, options = {}) {
-    const layout = layoutCoverTitle(context, markup, imageData.width, imageData.height, options)
-    if (!layout) return
+    const layouts = layoutCoverTitleGroups(context, markup, imageData.width, imageData.height, options)
+    for (const layout of layouts ?? []) drawTitleLayout(context, imageData, layout, options)
+}
 
+function drawTitleLayout(context, imageData, layout, options) {
+    const typewriter = options.textAnimation === 'typewriter' &&
+        Number.isFinite(options.animationProgress) && options.animationProgress < 1
+        ? getTypewriterRuns(layout.runs, options.animationProgress, options.animationSpeed)
+        : null
     const effectStyle = getEffectStyle(options.effect)
     const theme = applyEffectTheme(getTheme(options.themeStyle, options.colorRamp), effectStyle)
     const smallestRunSize = Math.min(
@@ -1184,6 +1208,7 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
     for (const rect of layout.solidRects) {
         const solidPaint = chooseSolidPaint(theme)
         solidColors.set(rect.solidId, solidPaint)
+        if (typewriter && !typewriter.visibleBadges.has(rect.solidId)) continue
         const motion = getWordMotion(layout, rect.wordIndex, options)
         const animated = motion.offset !== 0 || motion.alpha !== 1
         context.save()
@@ -1260,7 +1285,8 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
     }
 
     for (const run of layout.runs) {
-        if (!run.text.trim()) continue
+        const text = typewriter ? typewriter.visibleText.get(run) : run.text
+        if (!text?.trim()) continue
         const accentFill = run.accentId === null ? null : accentFills.get(getAccentGroupKey(run, theme.rampBound))
         const solidColor = run.solidId === null ? null : solidColors.get(run.solidId)
         const textColor = solidColor?.foreground || baseForeground
@@ -1292,7 +1318,7 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
         context.shadowColor = `rgba(${shadowRgb}, ${shadowAlpha})`
         context.shadowBlur = shadowAlpha ? 4 : 0
         context.shadowOffsetY = shadowAlpha ? 1 : 0
-        context.fillText(run.text, run.x, run.baseline)
+        context.fillText(text, run.x, run.baseline)
         context.restore()
     }
 }

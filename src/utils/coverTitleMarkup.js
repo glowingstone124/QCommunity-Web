@@ -291,17 +291,21 @@ export function resolveCoverTitleRuns(document, typography = {}) {
             }
 
             const style = {
+                role: inheritedStyle.role,
                 typography: { ...inheritedStyle.typography },
                 paint: { ...inheritedStyle.paint },
             }
             if (node.name === 'title') {
+                style.role = 'title'
                 style.typography.sizeScale = 1
                 style.typography.fontWeight = 570
                 Object.assign(style.typography, typography.title)
             } else if (node.name === 'subtitle') {
+                style.role = 'subtitle'
                 style.typography.sizeScale = 0.7
                 style.typography.fontWeight = 500
                 Object.assign(style.typography, typography.subtitle)
+                style.typography.sizeScale *= typography.subtitleScale ?? 1
             } else if (node.name === 'solid') {
                 if (style.paint.solidId === null) {
                     style.paint.solid = true
@@ -332,6 +336,7 @@ export function resolveCoverTitleRuns(document, typography = {}) {
     flatten(
         document.children,
         {
+            role: 'title',
             typography: {
                 fontFamily: COVER_TITLE_FONT_FAMILY,
                 sizeScale: 1,

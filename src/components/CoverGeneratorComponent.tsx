@@ -18,6 +18,8 @@ import {
 import type { ColorConfig } from '@/utils/coverColorRamp.js'
 import { drawCoverTitle, getCoverTitleEffectFontSize, getCoverTitleFontFamily } from '@/utils/coverTitle.js'
 import { parseCoverTitleMarkup, resolveCoverTitleRuns } from '@/utils/coverTitleMarkup.js'
+import { COVER_ANCHORS, drawCoverLogo } from '@/utils/coverComposition.js'
+import { loadCoverLogo } from '@/utils/coverLogo.ts'
 import './CoverGeneratorComponent.css'
 
 const DEFAULT_COVER_WIDTH = 2560
@@ -80,6 +82,17 @@ export function CoverGeneratorComponent() {
         getCoverTitleEffectFontSize('aurora')
     )
     const [titleFont, setTitleFont] = useState('auto')
+    const [titleAnchor, setTitleAnchor] = useState('center')
+    const [subtitleAnchor, setSubtitleAnchor] = useState('center')
+    const [subtitleSize, setSubtitleSize] = useState(100)
+    const [edgeInset, setEdgeInset] = useState(6)
+    const [textAnimation, setTextAnimation] = useState('words')
+    const [logo, setLogo] = useState<{ image: HTMLImageElement; name: string } | null>(null)
+    const [logoAnchor, setLogoAnchor] = useState('topRight')
+    const [logoSize, setLogoSize] = useState(14)
+    const [logoMotion, setLogoMotion] = useState(true)
+    const [logoError, setLogoError] = useState(false)
+    const logoRequest = useRef(0)
     const [loadedFontFamily, setLoadedFontFamily] = useState<string | null>(null)
     const [titleColorMode, setTitleColorMode] = useState<string>('auto')
     const [titleColor, setTitleColor] = useState<string>('#173A59')
@@ -207,6 +220,36 @@ export function CoverGeneratorComponent() {
     const previewDimensions = `${previewWidth} × ${previewHeight}`
     const canvasAspectRatio = dimensions ? `${dimensions.width} / ${dimensions.height}` : '16 / 9'
 
+    const drawComposition = useCallback((
+        context: CanvasRenderingContext2D, frame: ImageData, fontSize: number, progress?: number
+    ) => {
+        const options = {
+            fontSize, fontFamily, colorMode: titleColorMode, textColor: titleColor, colorRamp,
+            effect, titleAnchor, subtitleAnchor, subtitleScale: subtitleSize / 100,
+            edgeMargin: edgeInset / 100, textAnimation, animationProgress: progress,
+            animationSpeed, wordDuration: 0.44 / animationSpeed, wordStagger: 0.12 / animationSpeed,
+            logoAnchor, logoSize: logoSize / 100, logoMotion,
+        }
+        context.putImageData(frame, 0, 0)
+        drawCoverLogo(context, logo?.image, frame.width, frame.height, options)
+        drawCoverTitle(context, frame, titleDocument, options)
+    }, [
+        fontFamily, titleColorMode, titleColor, colorRamp, effect, titleAnchor, subtitleAnchor, subtitleSize,
+        edgeInset, textAnimation, animationSpeed, logoAnchor, logoSize, logoMotion, logo, titleDocument,
+    ])
+
+    const importLogo = async (file: File) => {
+        const request = ++logoRequest.current
+        try {
+            const image = await loadCoverLogo(file)
+            if (!mountedRef.current || request !== logoRequest.current) return
+            setLogo({ image, name: file.name })
+            setLogoError(false)
+        } catch {
+            if (mountedRef.current && request === logoRequest.current) setLogoError(true)
+        }
+    }
+
     const renderCover = useCallback(
         (regenerateBackground = false) => {
             if (titleMarkupError || !fontReady) return
@@ -250,15 +293,7 @@ export function CoverGeneratorComponent() {
                 const bgData = backgroundImageDataRef.current
                 if (!bgData) throw new Error(t('coverPage.canvasUnavailable'))
 
-                context.putImageData(bgData, 0, 0)
-                drawCoverTitle(context, bgData, titleDocument, {
-                    fontSize: validFontSize,
-                    fontFamily,
-                    colorMode: titleColorMode,
-                    textColor: titleColor,
-                    colorRamp,
-                    effect,
-                })
+                drawComposition(context, bgData, validFontSize)
                 setRenderError('')
             } catch (error) {
                 const message = error instanceof Error ? error.message : String(error)
@@ -271,12 +306,9 @@ export function CoverGeneratorComponent() {
             dimensions,
             effect,
             effectiveSeed,
-            fontFamily,
+            drawComposition,
             fontReady,
             t,
-            titleColor,
-            titleColorMode,
-            titleDocument,
             titleMarkupError,
             glitchMode,
             validFontSize,
@@ -348,7 +380,7 @@ export function CoverGeneratorComponent() {
         }
     }, [])
 
-    const showMotion = isDiamondWave && playMotion && !isRecording && fontReady &&
+    const showMotion = playMotion && !isRecording && fontReady &&
         !!dimensions && !titleMarkupError && validFontSize !== null
     const previewLoopMs = videoDuration >= 2 && videoDuration <= 12 ? videoDuration * 1000 : 4000
 
@@ -373,16 +405,11 @@ export function CoverGeneratorComponent() {
         let requestId = 0
         const animate = (now: number) => {
             if (now - lastFrame >= 49) {
-                const frame = background.renderFrame(null, ((now - startedAt) % previewLoopMs) / previewLoopMs)
-                context.putImageData(frame, 0, 0)
-                drawCoverTitle(context, frame, titleDocument, {
-                    fontSize: Math.max(1, validFontSize * scale),
-                    fontFamily,
-                    colorMode: titleColorMode,
-                    textColor: titleColor,
-                    colorRamp,
-                    effect,
-                })
+                const progress = ((now - startedAt) % previewLoopMs) / previewLoopMs
+                const angle = (Number.isFinite(lightAngle) ? lightAngle : 35) +
+                    Math.sin(progress * Math.PI * 2) * (Number.isFinite(lightSweep) ? lightSweep : 180) / 2
+                const frame = background.renderFrame(angle, progress)
+                drawComposition(context, frame, validFontSize * scale, progress)
                 lastFrame = now
             }
             requestId = requestAnimationFrame(animate)
@@ -391,7 +418,7 @@ export function CoverGeneratorComponent() {
         return () => cancelAnimationFrame(requestId)
     }, [
         showMotion, dimensions, validFontSize, effectiveSeed, effect, colorRamp, glitchMode,
-        previewLoopMs, titleDocument, fontFamily, titleColorMode, titleColor,
+        previewLoopMs, drawComposition, lightAngle, lightSweep,
     ])
 
     const setVideoPreview = (blob: Blob, formatName: string) => {
@@ -497,18 +524,7 @@ export function CoverGeneratorComponent() {
                     const progress = duration ? elapsed / (duration * 1000) : 1
                     const angle = baseAngle + Math.sin(progress * Math.PI * 2) * (sweep / 2)
                     const frameImageData = background.renderFrame(angle, progress)
-                    context.putImageData(frameImageData, 0, 0)
-                    drawCoverTitle(context, frameImageData, titleDocument, {
-                        fontSize: validFontSize,
-                        fontFamily,
-                        colorMode: titleColorMode,
-                        textColor: titleColor,
-                        colorRamp,
-                        effect,
-                        animationProgress: progress,
-                        wordDuration: 0.44 / Number(animationSpeed),
-                        wordStagger: 0.12 / Number(animationSpeed),
-                    })
+                    drawComposition(context, frameImageData, validFontSize, progress)
                     setVideoProgress(progress)
                     if (progress >= 1) {
                         recorder.stop()
@@ -647,8 +663,7 @@ export function CoverGeneratorComponent() {
                             />
                         ) : null}
                     </div>
-                    {isDiamondWave ? (
-                        <div className="cover-motion-controls">
+                    <div className="cover-motion-controls">
                             <UiButton
                                 variant="tonal"
                                 size="sm"
@@ -658,7 +673,7 @@ export function CoverGeneratorComponent() {
                             >
                                 {t(playMotion ? 'coverPage.pauseMotion' : 'coverPage.playMotion')}
                             </UiButton>
-                            <label className="field cover-glitch-picker">
+                            {isDiamondWave ? <label className="field cover-glitch-picker">
                                 <span>{t('coverPage.glitchEffect')}</span>
                                 <select
                                     value={glitch}
@@ -669,9 +684,8 @@ export function CoverGeneratorComponent() {
                                     <option value="strips">{t('coverPage.glitchStrips')}</option>
                                     <option value="melt">{t('coverPage.glitchMelt')}</option>
                                 </select>
-                            </label>
-                        </div>
-                    ) : null}
+                            </label> : null}
+                    </div>
                     <p className="preview-caption" aria-live="polite">
                         {t('coverPage.seedCaption', { seed: effectiveSeed })}
                     </p>
@@ -807,6 +821,83 @@ export function CoverGeneratorComponent() {
                                 }}
                             />
                         </label>
+                    ) : null}
+
+                    <h3 className="control-section-heading">{t('coverPage.composition')}</h3>
+                    <div className="cover-composition-grid">
+                        {[
+                            { label: 'titlePosition', value: titleAnchor, set: setTitleAnchor },
+                            { label: 'subtitlePosition', value: subtitleAnchor, set: setSubtitleAnchor },
+                        ].map((position) => (
+                            <label className="field" key={position.label}>
+                                <span>{t(`coverPage.${position.label}`)}</span>
+                                <select value={position.value} onChange={(event) => position.set(event.target.value)}>
+                                    {COVER_ANCHORS.map((anchor) => (
+                                        <option value={anchor} key={anchor}>{t(`coverPage.anchor.${anchor}`)}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        ))}
+                        <label className="field range-field">
+                            <span>{t('coverPage.subtitleSize')} <output>{subtitleSize}%</output></span>
+                            <input type="range" min={50} max={160} step={5} value={subtitleSize}
+                                onChange={(event) => setSubtitleSize(Number(event.target.value))} />
+                        </label>
+                        <label className="field range-field">
+                            <span>{t('coverPage.edgeInset')} <output>{edgeInset}%</output></span>
+                            <input type="range" min={2} max={15} step={1} value={edgeInset}
+                                onChange={(event) => setEdgeInset(Number(event.target.value))} />
+                        </label>
+                    </div>
+                    <label className="field">
+                        <span>{t('coverPage.textAnimation')}</span>
+                        <select value={textAnimation} onChange={(event) => setTextAnimation(event.target.value)}>
+                            <option value="none">{t('coverPage.animationNone')}</option>
+                            <option value="words">{t('coverPage.animationWords')}</option>
+                            <option value="typewriter">{t('coverPage.animationTypewriter')}</option>
+                        </select>
+                    </label>
+                    <label className="field">
+                        <span>{t('coverPage.logoUpload')}</span>
+                        <input type="file" accept="image/svg+xml,.svg" onChange={(event) => {
+                            const file = event.currentTarget.files?.[0]
+                            if (file) void importLogo(file)
+                            event.currentTarget.value = ''
+                        }} />
+                    </label>
+                    <small>{t('coverPage.logoHint')}</small>
+                    {logoError ? <p className="title-markup-error" role="alert">{t('coverPage.logoError')}</p> : null}
+                    {logo ? (
+                        <>
+                            <div className="cover-logo-file">
+                                <span>{logo.name}</span>
+                                <button type="button" className="title-example-button" onClick={() => {
+                                    logoRequest.current += 1
+                                    setLogo(null)
+                                    setLogoError(false)
+                                }}>{t('coverPage.logoRemove')}</button>
+                            </div>
+                            <div className="cover-composition-grid">
+                                <label className="field">
+                                    <span>{t('coverPage.logoPosition')}</span>
+                                    <select value={logoAnchor} onChange={(event) => setLogoAnchor(event.target.value)}>
+                                        {COVER_ANCHORS.map((anchor) => (
+                                            <option value={anchor} key={anchor}>{t(`coverPage.anchor.${anchor}`)}</option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <label className="field range-field">
+                                    <span>{t('coverPage.logoSize')} <output>{logoSize}%</output></span>
+                                    <input type="range" min={5} max={45} step={1} value={logoSize}
+                                        onChange={(event) => setLogoSize(Number(event.target.value))} />
+                                </label>
+                            </div>
+                            <label className="cover-logo-motion">
+                                <input type="checkbox" checked={logoMotion}
+                                    onChange={(event) => setLogoMotion(event.target.checked)} />
+                                {t('coverPage.logoMotion')}
+                            </label>
+                        </>
                     ) : null}
 
                     <h3 className="control-section-heading">

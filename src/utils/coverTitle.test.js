@@ -1220,3 +1220,58 @@ test('uppercase badge ink has equal top and bottom padding without a phantom des
     assert.equal(run.glyphDescent, 0)
     assert.ok(Math.abs(inkTop - badge.top - (badge.top + badge.height - inkBottom)) < 1e-6)
 })
+
+test('title and subtitle can sit in separate padded corners without colliding', async () => {
+    const { layoutCoverTitleGroups } = await import('./coverTitle.js')
+    const ranges = [
+        ['topLeft', 'bottomRight'],
+        ['middleLeft', 'middleRight'],
+        ['topCenter', 'center'],
+    ]
+    for (const [titleAnchor, subtitleAnchor] of ranges) {
+        const [title, subtitle] = layoutCoverTitleGroups(
+            createContext(),
+            '<title>Long main title that wraps</title><newline/><subtitle><solid>Secondary line</solid></subtitle>',
+            640, 360, { fontSize: 120, titleAnchor, subtitleAnchor, edgeMargin: 0.06 }
+        )
+        const a = title.textRect
+        const b = subtitle.textRect
+        assert.ok(a.left + a.width <= b.left || a.top + a.height <= b.top)
+        for (const { textRect: r } of [title, subtitle]) {
+            assert.ok(r.left >= 37 && r.top >= 20)
+            assert.ok(r.left + r.width <= 603 && r.top + r.height <= 340)
+        }
+        assert.match(title.runs.map((run) => run.text).join(''), /Long/)
+        assert.match(subtitle.runs.map((run) => run.text).join(''), /Secondary/)
+    }
+})
+
+test('shared anchor preserves the rich text stack and subtitle can scale independently', async () => {
+    const { layoutCoverTitleGroups } = await import('./coverTitle.js')
+    const title = '<title>Heading</title><newline/><subtitle>Sub</subtitle>'
+    const [original] = layoutCoverTitleGroups(createContext(), title, 1200, 720, { fontSize: 80 })
+    const [custom] = layoutCoverTitleGroups(createContext(), title, 1200, 720, {
+        fontSize: 80, titleAnchor: 'bottomLeft', subtitleAnchor: 'bottomLeft', subtitleScale: 1.25,
+    })
+    assert.equal(custom.lines.length, 2)
+    assert.equal(custom.runs[0].fontSize, original.runs[0].fontSize)
+    assert.equal(custom.runs.at(-1).fontSize, original.runs.at(-1).fontSize * 1.25)
+    assert.equal(custom.lines[0].x, custom.lines[1].x)
+    assert.ok(custom.blockTop > original.blockTop)
+})
+
+test('typewriter reveals whole graphemes and keeps badges hidden until text appears', async () => {
+    const { getTypewriterRuns } = await import('./coverComposition.js')
+    const first = { text: '👩🏽‍💻中', solidId: 1 }
+    const second = { text: 'e\u0301!', solidId: null }
+    const start = getTypewriterRuns([first, second], 0, 1.5)
+    assert.equal(start.visibleBadges.size, 0)
+    const partial = getTypewriterRuns([first, second], 0.18, 1.5)
+    assert.equal(partial.visibleText.get(first), '👩🏽‍💻')
+    assert.equal(partial.visibleText.has(second), false)
+    assert.ok(partial.visibleBadges.has(1))
+    const later = getTypewriterRuns([first, second], 0.64, 1.5)
+    assert.equal(later.visibleText.get(second), 'e\u0301')
+    const end = getTypewriterRuns([first, second], 1, 1.5)
+    assert.equal(end.visibleText.get(second), second.text)
+})

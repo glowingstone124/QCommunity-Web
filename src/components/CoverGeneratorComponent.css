@@ -590,3 +590,26 @@
  --md-linear-progress-active-indicator-height: 6px;
  --md-linear-progress-track-shape: 999px;
 }
+
+.cover-composition-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.cover-logo-file, .cover-logo-motion {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.cover-logo-file span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+    .cover-composition-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
