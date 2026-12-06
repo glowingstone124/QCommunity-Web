@@ -5,6 +5,18 @@ import {
     resolveCoverTitleRuns,
 } from './coverTitleMarkup.js'
 
+const COVER_TITLE_FONT_FAMILIES = Object.freeze({
+    inter: COVER_TITLE_FONT_FAMILY,
+    jetbrains: COVER_TITLE_MONO_FAMILY,
+    spaceMono: `"SpaceMono", ${COVER_TITLE_MONO_FAMILY}`,
+})
+
+export function getCoverTitleFontFamily(effect, font = 'auto') {
+    return Object.hasOwn(COVER_TITLE_FONT_FAMILIES, font)
+        ? COVER_TITLE_FONT_FAMILIES[font]
+        : getEffectStyle(effect).typography.fontFamily || COVER_TITLE_FONT_FAMILY
+}
+
 export const COVER_TITLE_THEMES = Object.freeze({
     blue: Object.freeze({
         darkForeground: '#173A59',
@@ -47,7 +59,7 @@ const SOLID_LINE_GAP_SCALE = 0.1
 
 export const COVER_TITLE_EFFECTS = Object.freeze({
     aurora: Object.freeze({
-        defaultFontSize: 208,
+        defaultFontSize: 168,
         maxWidthRatio: 0.76,
         maxHeightRatio: 0.76,
         foreground: 'auto',
@@ -55,8 +67,17 @@ export const COVER_TITLE_EFFECTS = Object.freeze({
         typography: Object.freeze({}),
         themeLightness: null,
     }),
+    diamondWave: Object.freeze({
+        defaultFontSize: 156,
+        maxWidthRatio: 0.75,
+        maxHeightRatio: 0.72,
+        foreground: 'auto',
+        stabilize: 1,
+        typography: Object.freeze({}),
+        themeLightness: null,
+    }),
     ascii: Object.freeze({
-        defaultFontSize: 176,
+        defaultFontSize: 140,
         maxWidthRatio: 0.72,
         maxHeightRatio: 0.68,
         foreground: 'light',
@@ -77,7 +98,7 @@ export const COVER_TITLE_EFFECTS = Object.freeze({
         themeColors: Object.freeze({ lightForeground: '#FFF3E0' }),
     }),
     pixel: Object.freeze({
-        defaultFontSize: 200,
+        defaultFontSize: 160,
         maxWidthRatio: 0.78,
         maxHeightRatio: 0.72,
         foreground: 'auto',
@@ -94,7 +115,7 @@ export const COVER_TITLE_EFFECTS = Object.freeze({
         themeLightness: null,
     }),
     halftone: Object.freeze({
-        defaultFontSize: 184,
+        defaultFontSize: 148,
         maxWidthRatio: 0.72,
         maxHeightRatio: 0.7,
         foreground: 'dark',
@@ -113,7 +134,7 @@ export const COVER_TITLE_EFFECTS = Object.freeze({
         }),
     }),
     contour: Object.freeze({
-        defaultFontSize: 192,
+        defaultFontSize: 152,
         maxWidthRatio: 0.74,
         maxHeightRatio: 0.72,
         foreground: 'auto',
@@ -350,6 +371,29 @@ function adjustGradientForContrast(samples, gradientStops) {
     return bestColors
 }
 
+function chooseRampAccent(samples, foreground, tint, targetContrast) {
+    // The ramp stops describe the background, not a readable foreground. Start
+    // from the corresponding text ink and allow only as much tint as will fit.
+    for (const strength of [0.16, 0.08, 0.04]) {
+        const colors = [0, strength / 2, strength].map((amount) =>
+            foreground.map((channel, index) =>
+                Math.round(channel + (tint[index] - channel) * amount)
+            )
+        )
+        const lower = foreground.map((channel, index) => Math.min(channel, colors[2][index]))
+        const upper = foreground.map((channel, index) => Math.max(channel, colors[2][index]))
+        const lowLuminance = relativeLuminance(...lower)
+        const highLuminance = relativeLuminance(...upper)
+        const readable = samples.every((background) =>
+            (background > highLuminance && contrastFromLuminance(background, highLuminance) >= targetContrast) ||
+            (background < lowLuminance && contrastFromLuminance(background, lowLuminance) >= targetContrast)
+        )
+        if (readable) return colors
+    }
+
+    return null
+}
+
 function resolveLetterSpacing(typography, fontSize) {
     const em = Number(typography.letterSpacingEm)
     if (Number.isFinite(em) && em !== 0) return em * fontSize
@@ -379,14 +423,14 @@ function measureRun(context, text, typography, fontSize) {
         fontMetrics.fontBoundingBoxDescent >= 0
             ? fontMetrics.fontBoundingBoxDescent
             : descent
-    const glyphAscent =
-        Number.isFinite(measured.actualBoundingBoxAscent) && measured.actualBoundingBoxAscent > 0
-            ? measured.actualBoundingBoxAscent
-            : ascent
-    const glyphDescent =
-        Number.isFinite(measured.actualBoundingBoxDescent) && measured.actualBoundingBoxDescent > 0
-            ? measured.actualBoundingBoxDescent
-            : descent
+    // Glyph bounds can be zero or signed. For example, uppercase Latin has no
+    // descender, so using the reference glyph's descent would add false padding.
+    const glyphAscent = Number.isFinite(measured.actualBoundingBoxAscent)
+        ? measured.actualBoundingBoxAscent
+        : ascent
+    const glyphDescent = Number.isFinite(measured.actualBoundingBoxDescent)
+        ? measured.actualBoundingBoxDescent
+        : descent
     return {
         text,
         fontSize,
@@ -475,6 +519,8 @@ function createTextAtoms(sourceRun, context, baseSize, scale) {
 function createSolidAtom(sourceRuns, context, baseSize, scale) {
     const parts = sourceRuns.map((sourceRun) => createRun(sourceRun, context, baseSize, scale))
     const contentWidth = parts.reduce((total, part) => total + part.width, 0)
+    const inkParts = parts.filter((part) => part.text.trim())
+    const boundsParts = inkParts.length ? inkParts : parts
     const maxFontSize = Math.max(...parts.map((part) => part.fontSize))
     const solidStyle = sourceRuns[0].style.paint
     const paddingX = maxFontSize * solidStyle.paddingX
@@ -495,8 +541,8 @@ function createSolidAtom(sourceRuns, context, baseSize, scale) {
         descent,
         fontAscent,
         fontDescent,
-        glyphAscent: Math.max(...parts.map((part) => part.glyphAscent)),
-        glyphDescent: Math.max(...parts.map((part) => part.glyphDescent)),
+        glyphAscent: Math.max(...boundsParts.map((part) => part.glyphAscent)),
+        glyphDescent: Math.max(...boundsParts.map((part) => part.glyphDescent)),
         lineHeight: Math.max(...parts.map((part) => part.lineHeight)),
         maxFontSize,
         solidId: solidStyle.solidId,
@@ -799,7 +845,10 @@ function layoutSegments(segments, context, width, height, baseSize, maxWidth, sc
 export function layoutCoverTitle(context, markup, width, height, options = {}) {
     const document = typeof markup === 'string' ? parseCoverTitleMarkup(markup) : markup
     const effectStyle = getEffectStyle(options.effect)
-    const sourceRuns = resolveCoverTitleRuns(document, effectStyle.typography)
+    const sourceRuns = resolveCoverTitleRuns(document, {
+        ...effectStyle.typography,
+        fontFamily: options.fontFamily || getCoverTitleFontFamily(options.effect),
+    })
     if (!sourceRuns.some((run) => run.type === 'text' && run.value.trim())) return null
 
     const segments = [[]]
@@ -1012,8 +1061,9 @@ function roundedRect(context, rect) {
     context.fill()
 }
 
-function getAccentGroupKey(run) {
-    return `${run.accentId}:${run.lineIndex}`
+function getAccentGroupKey(run, rampBound) {
+    const key = `${run.accentId}:${run.lineIndex}`
+    return rampBound ? `${key}:${run.solidId}` : key
 }
 
 function createAccentGradient(context, bounds, colors) {
@@ -1149,7 +1199,7 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
     const accentGroups = new Map()
     for (const run of layout.runs) {
         if (run.accentId === null || !run.text.trim()) continue
-        const key = getAccentGroupKey(run)
+        const key = getAccentGroupKey(run, theme.rampBound)
         let group = accentGroups.get(key)
         if (!group) {
             group = {
@@ -1182,7 +1232,20 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
 
     const accentFills = new Map()
     for (const [key, group] of accentGroups) {
-        const gradientColors = adjustGradientForContrast(group.samples, theme.accentGradient)
+        const badge = solidColors.get(group.runs[0].solidId)
+        const accentForeground = badge?.foreground || parseHexColor(options.colorRamp?.foreground)
+        const gradientColors = theme.rampBound
+            ? chooseRampAccent(
+                  group.samples,
+                  accentForeground,
+                  parseHexColor(theme.accentGradient[1]),
+                  badge ? TITLE_MIN_CONTRAST : (options.colorRamp.contrastRatio ?? TITLE_MIN_CONTRAST)
+              )
+            : adjustGradientForContrast(group.samples, theme.accentGradient)
+        if (!gradientColors) {
+            accentFills.set(key, { gradient: colorToHex(accentForeground), representative: accentForeground })
+            continue
+        }
         const gradient = createAccentGradient(
             context,
             {
@@ -1198,7 +1261,7 @@ export function drawCoverTitle(context, imageData, markup, options = {}) {
 
     for (const run of layout.runs) {
         if (!run.text.trim()) continue
-        const accentFill = run.accentId === null ? null : accentFills.get(getAccentGroupKey(run))
+        const accentFill = run.accentId === null ? null : accentFills.get(getAccentGroupKey(run, theme.rampBound))
         const solidColor = run.solidId === null ? null : solidColors.get(run.solidId)
         const textColor = solidColor?.foreground || baseForeground
         const paintedColor = accentFill?.representative || textColor

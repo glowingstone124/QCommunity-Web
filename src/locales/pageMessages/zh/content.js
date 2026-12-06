@@ -127,6 +127,7 @@ export default {
 		avatarAlt: '玩家头像', ping: 'Ping：{value}ms', health: '生命值：{value}', position: '位置：({x}, {y}, {z})',
 	},
 	coverPage: {
+		titleFont: '标题字体', titleFontAuto: '跟随背景风格',
 		title: '标题', titlePlaceholder: '输入新闻或指南标题', seed: '种子', seedPlaceholder: '留空使用标题',
 		theme: '背景明暗', dark: '深色', light: '浅色', layout: '布局', left: '左下', center: '居中', right: '右下',
 		colorRamp: '单色渐变', sourceColor: '主色', presets: '预置色',
@@ -135,7 +136,7 @@ export default {
 		rampPreview: '单色渐变预览',
 		contrastTarget: '前景对比度目标：{ratio}:1', chroma: '彩度', toneRange: '明度跨度', hueShift: '色相偏移',
 		effect: '背景效果', aurora: '流动渐变', ascii: '字符画', pixel: '像素块',
-		halftone: '半调网点', contour: '等高线',
+		playMotion: '播放动态', pauseMotion: '暂停动态', glitchEffect: '故障效果', glitchOff: '关闭', glitchMelt: '融化故障 (Melting Glitch)', glitchStrips: '故障条带', diamondWave: '菱形点阵', halftone: '半调网点', contour: '等高线',
 		shuffle: '换一张', download: '下载 PNG', defaultTitle: 'Quantum Original 官方网站视觉更新',
 	},
 	homeCampaign: {

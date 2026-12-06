@@ -127,6 +127,7 @@ export default {
 		avatarAlt: 'Player avatar', ping: 'Ping: {value}ms', health: 'Health: {value}', position: 'Position: ({x}, {y}, {z})',
 	},
 	coverPage: {
+		titleFont: 'Title font', titleFontAuto: 'Match background style',
 		title: 'Title', titlePlaceholder: 'Enter a news or guide title', seed: 'Seed', seedPlaceholder: 'Leave blank to use the title',
 		theme: 'Background tone', dark: 'Dark', light: 'Light', layout: 'Layout', left: 'Bottom left', center: 'Center', right: 'Bottom right',
 		colorRamp: 'Color ramp', sourceColor: 'Source color', presets: 'Presets',
@@ -135,7 +136,7 @@ export default {
 		rampPreview: 'Monochromatic color ramp preview',
 		contrastTarget: 'Foreground contrast target: {ratio}:1', chroma: 'Chroma', toneRange: 'Tone range', hueShift: 'Hue shift',
 		effect: 'Background effect', aurora: 'Flowing gradient', ascii: 'ASCII art',
-		pixel: 'Pixel blocks', halftone: 'Halftone', contour: 'Contour lines',
+		pixel: 'Pixel blocks', playMotion: 'Play motion', pauseMotion: 'Pause motion', glitchEffect: 'Glitch effect', glitchOff: 'Off', glitchMelt: 'Melting Glitch', glitchStrips: 'Glitch strips', diamondWave: 'Diamond wave', halftone: 'Halftone', contour: 'Contour lines',
 		shuffle: 'Shuffle', download: 'Download PNG', defaultTitle: 'Quantum Original visual refresh',
 	},
 	homeCampaign: {

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import { after, test } from 'node:test'
+import path from 'node:path'
+import { createServer } from 'vite'
 
 import { COVER_EFFECTS, generateCoverBackground } from './coverGenerator.js'
 import {
@@ -7,6 +9,7 @@ import {
     COVER_TITLE_THEMES,
     drawCoverTitle,
     getCoverTitleEffectFontSize,
+    getCoverTitleFontFamily,
     layoutCoverTitle,
 } from './coverTitle.js'
 import {
@@ -15,6 +18,17 @@ import {
     resolveCoverTitleRuns,
     tokenizeCoverTitleMarkup,
 } from './coverTitleMarkup.js'
+
+const vite = await createServer({
+    configFile: false,
+    root: path.resolve('src'),
+    appType: 'custom',
+    server: { middlewareMode: true },
+    optimizeDeps: { noDiscovery: true, entries: [] },
+    ssr: { noExternal: ['@material/material-color-utilities'] },
+})
+const { generateColorRamp } = await vite.ssrLoadModule('/utils/coverColorRamp.js')
+after(() => vite.close())
 
 if (!globalThis.ImageData) {
     globalThis.ImageData = class ImageData {
@@ -83,6 +97,7 @@ function createContext() {
                 B: [0.68, 0.19],
                 C: [0.61, 0.02],
                 Hg: [0.78, 0.22],
+                'QHUB DEVLOG': [0.72, 0],
                 Ill: [0.4, 0.02],
                 Wgy: [0.74, 0.2],
             }[text] || [0.61, 0.07]
@@ -1037,18 +1052,19 @@ test('markup only changes title rendering, never the seeded background', () => {
     assert.deepEqual(first.data, repeated.data)
 })
 
-test('every cover effect ships a title style with its own default size', () => {
+test('every cover effect defines a smaller default title size', () => {
+    const expected = { aurora: 168, diamondWave: 156, ascii: 140, pixel: 160, halftone: 148, contour: 152 }
     for (const effect of COVER_EFFECTS) {
         assert.ok(COVER_TITLE_EFFECTS[effect], `${effect} title style`)
         const fontSize = getCoverTitleEffectFontSize(effect)
-        assert.ok(Number.isInteger(fontSize) && fontSize >= 16, `${effect} default font size`)
+        assert.equal(fontSize, expected[effect], `${effect} default font size`)
     }
 })
 
 test('effects switch the title font family and letter spacing', () => {
     const markup = '<title>Build Apps Using AI</title>'
     const monoEffects = new Set(['ascii', 'pixel'])
-    const spacingEm = { aurora: 0, ascii: 0.02, pixel: 0.02, halftone: 0.01, contour: 0.015 }
+    const spacingEm = { aurora: 0, diamondWave: 0, ascii: 0.02, pixel: 0.02, halftone: 0.01, contour: 0.015 }
 
     for (const effect of COVER_EFFECTS) {
         const context = createContext()
@@ -1130,4 +1146,77 @@ test('aurora title styling matches the default styling', () => {
     drawCoverTitle(explicit, background, markup, { effect: 'aurora', fontSize: 96 })
     drawCoverTitle(implicit, background, markup, { fontSize: 96 })
     assert.deepEqual(explicit.events, implicit.events)
+})
+
+test('automatic accents meet the ramp contrast target on light and dark generated covers', () => {
+    const markup = '<title>Rendering with <accent>Iris</accent></title>'
+    for (const theme of ['light', 'dark']) {
+        const ramp = generateColorRamp({ theme })
+        for (const effect of ['aurora', 'halftone']) {
+            const background = generateCoverBackground(640, 360, '44a047122622eecf', effect, ramp)
+            const layout = layoutCoverTitle(createContext(), markup, 640, 360, { effect })
+            const run = layout.runs.find(({ text }) => text === 'Iris')
+            const context = createContext()
+            drawCoverTitle(context, background, markup, { effect, colorRamp: ramp })
+            const accent = context.events.find(({ text }) => text === 'Iris').color
+            const colors = typeof accent === 'string' ? [accent] : accent.stops.map(({ color }) => color)
+            for (const color of colors) {
+                const foreground = relativeLuminance(color)
+                let minimum = Infinity
+                for (let y = Math.floor(run.y); y < Math.ceil(run.y + run.height); y += 1) {
+                    for (let x = Math.floor(run.x); x < Math.ceil(run.x + run.width); x += 1) {
+                        const offset = 4 * (y * background.width + x)
+                        const pixel = relativeLuminanceFromChannels(background.data.subarray(offset, offset + 3))
+                        minimum = Math.min(minimum, (Math.max(pixel, foreground) + 0.05) /
+                            (Math.min(pixel, foreground) + 0.05))
+                    }
+                }
+                assert.ok(minimum >= ramp.contrastRatio, `${theme} ${effect}: ${minimum.toFixed(2)}:1`)
+            }
+        }
+    }
+})
+
+test('accents fall back to solid foreground when no tint can meet the contrast target', () => {
+    const context = createContext()
+    const ramp = generateColorRamp({ theme: 'light', contrastRatio: 21 })
+    drawCoverTitle(context, createImageData(640, 360, 255), '<title><accent>Iris</accent></title>', {
+        colorRamp: ramp,
+    })
+    assert.equal(context.events.find(({ text }) => text === 'Iris').color, '#000000')
+})
+
+test('cover fonts follow the effect by default and a selected font overrides rich text', () => {
+    assert.match(getCoverTitleFontFamily('aurora'), /^"Inter"/)
+    assert.match(getCoverTitleFontFamily('ascii'), /^"JetBrains Mono"/)
+    for (const [selection, family] of [
+        ['inter', '"Inter"'],
+        ['jetbrains', '"JetBrains Mono"'],
+        ['spaceMono', '"SpaceMono"'],
+    ]) {
+        const fontFamily = getCoverTitleFontFamily('ascii', selection)
+        assert.ok(fontFamily.startsWith(family), selection)
+        const layout = layoutCoverTitle(
+            createContext(),
+            '<title>Title</title><newline/><subtitle><solid>Subtitle</solid></subtitle>',
+            640, 360, { effect: 'ascii', fontFamily }
+        )
+        assert.ok(layout.runs.every((run) => run.fontFamily === fontFamily), selection)
+    }
+})
+
+test('uppercase badge ink has equal top and bottom padding without a phantom descender', () => {
+    const layout = layoutCoverTitle(
+        createContext(),
+        '<subtitle><solid>QHUB DEVLOG</solid></subtitle><newline/><title>Model Rendering</title>',
+        640,
+        360,
+        { effect: 'ascii' }
+    )
+    const badge = layout.solidRects[0]
+    const run = layout.runs.find((item) => item.text === 'QHUB DEVLOG')
+    const inkTop = run.baseline - run.glyphAscent
+    const inkBottom = run.baseline
+    assert.equal(run.glyphDescent, 0)
+    assert.ok(Math.abs(inkTop - badge.top - (badge.top + badge.height - inkBottom)) < 1e-6)
 })
