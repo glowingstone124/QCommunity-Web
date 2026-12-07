@@ -8,6 +8,7 @@ import jetBrainsUrl from '@/assets/fonts/jetbrains-mono/jetbrains-mono-latin-wgh
 import newsUrl from '@/assets/fonts/newsreader/newsreader-variable.woff2?url'
 import spaceUrl from '@/assets/SpaceMono-Regular.ttf?url'
 import licenseTemplate from '@/assets/fonts/newsreader/OFL.txt?raw'
+import ArticleSlideExportDialog, { downloadArticleFile } from './ArticleSlideExportDialog.tsx'
 import articleCss from './BlogArticleStudio.css?raw'
 import './BlogArticleStudio.css'
 
@@ -37,14 +38,7 @@ interface Props {
 }
 
 function downloadText(content: string, name: string, type: string) {
-    const url = URL.createObjectURL(new Blob([content], { type }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = name
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 2000)
+    downloadArticleFile(new Blob([content], { type }), name)
 }
 
 async function embedFont(font: ArticleFont): Promise<string> {
@@ -69,7 +63,8 @@ export default function BlogArticleStudio({ coverTitle, styleName, palette, font
     const [draft, setDraft] = useState('')
     const [includeCover, setIncludeCover] = useState(false)
     const [cover, setCover] = useState<string | null>(null)
-    const [busy, setBusy] = useState(false)
+    const [busy, setBusy] = useState<'html' | 'slides' | null>(null)
+    const [slideExport, setSlideExport] = useState<{ slides: HTMLCanvasElement[], filename: string } | null>(null)
     const [error, setError] = useState('')
     const [confirmRewrite, setConfirmRewrite] = useState(false)
     const defaultTitle = coverTitle || t('articleStudio.untitled')
@@ -101,7 +96,7 @@ export default function BlogArticleStudio({ coverTitle, styleName, palette, font
     }
 
     const saveHtml = async () => {
-        setBusy(true)
+        setBusy('html')
         setError('')
         try {
             const image = includeCover ? captureCover() : null
@@ -119,7 +114,32 @@ export default function BlogArticleStudio({ coverTitle, styleName, palette, font
         } catch {
             setError(t('articleStudio.exportError'))
         } finally {
-            setBusy(false)
+            setBusy(null)
+        }
+    }
+
+    const prepareSlides = async () => {
+        setBusy('slides')
+        setError('')
+        try {
+            const image = includeCover ? captureCover() : null
+            if (includeCover && !image) {
+                setError(t('articleStudio.coverUnavailable'))
+                return
+            }
+            const { renderArticleSlides } = await import('@/utils/articleSlides.ts')
+            const slides = await renderArticleSlides({
+                title, bodyHtml: html, cover: image, fontFamily, style: styleName,
+                colors: {
+                    paper: palette['--article-paper'], ink: palette['--article-ink'], accent: palette['--article-accent'],
+                },
+            })
+            if (!slides.length) throw new Error('No slides')
+            setSlideExport({ slides, filename })
+        } catch {
+            setError(t('articleStudio.slidePrepareError'))
+        } finally {
+            setBusy(null)
         }
     }
 
@@ -174,8 +194,11 @@ export default function BlogArticleStudio({ coverTitle, styleName, palette, font
                         <button type="button" disabled={!hasDraft} onClick={() => downloadText(
                             buildArticleMarkdown(title, draft), `${filename}.md`, 'text/markdown;charset=utf-8'
                         )}>{t('articleStudio.exportMarkdown')}</button>
-                        <button type="button" disabled={!hasDraft || busy} onClick={() => void saveHtml()}>
-                            {t(busy ? 'articleStudio.exportingHtml' : 'articleStudio.exportHtml')}
+                        <button type="button" disabled={!hasDraft || !!busy} onClick={() => void saveHtml()}>
+                            {t(busy === 'html' ? 'articleStudio.exportingHtml' : 'articleStudio.exportHtml')}
+                        </button>
+                        <button type="button" disabled={!hasDraft || !!busy} onClick={() => void prepareSlides()}>
+                            {t(busy === 'slides' ? 'articleStudio.preparingSlides' : 'articleStudio.exportSlides')}
                         </button>
                     </div>
                     {error && <p role="alert">{error}</p>}
@@ -190,6 +213,7 @@ export default function BlogArticleStudio({ coverTitle, styleName, palette, font
                         : <div className="article-sheet__body"><p>{t('articleStudio.empty')}</p></div>}
                 </article>
             </div>
+            {slideExport && <ArticleSlideExportDialog {...slideExport} onClose={() => setSlideExport(null)} />}
         </section>
     )
 }
