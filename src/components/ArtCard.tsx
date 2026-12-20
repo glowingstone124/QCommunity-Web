@@ -13,6 +13,8 @@ const ColorThiefCtor = ColorThief as unknown as new () => BrowserColorThief
 
 export interface ArtCardProps {
     scale?: number
+    appliedCard?: { file_url: string; rarity: number; special: string }
+    savedAvatarUrl?: string
 }
 
 interface CardStatisticItem {
@@ -27,7 +29,7 @@ const LEVEL_DIC: Record<number, string> = {
     4: 'limited',
 }
 
-export function ArtCard({ scale = 1.0 }: ArtCardProps) {
+export function ArtCard({ scale = 1.0, appliedCard, savedAvatarUrl }: ArtCardProps) {
     const { t } = useTranslation()
     const avatarImgRef = useRef<HTMLImageElement | null>(null)
 
@@ -133,8 +135,10 @@ export function ArtCard({ scale = 1.0 }: ArtCardProps) {
         }
     }, [])
 
-    const levelClassName = LEVEL_DIC[level] || ''
-    const levelLabelKey = LEVEL_DIC[level] || 'unknownRarity'
+    const previewLevel = appliedCard ? Number(appliedCard.rarity) : level
+    const levelClassName = LEVEL_DIC[previewLevel] || ''
+    const levelLabelKey = LEVEL_DIC[previewLevel] || 'unknownRarity'
+    const previewAvatarUrl = savedAvatarUrl ?? avatarUrl
 
     return (
         <div
@@ -144,13 +148,13 @@ export function ArtCard({ scale = 1.0 }: ArtCardProps) {
                 transformOrigin: 'top left',
             }}
         >
-            <div className="background" style={{ backgroundImage: `url('${backgroundUrl}')` }}>
+            <div className="background" style={{ backgroundImage: `url('${appliedCard?.file_url ?? backgroundUrl}')` }}>
                 <div className="top">
                     <div className="section-1" style={{ backgroundImage: gradient }}>
-                        {avatarUrl && (
+                        {previewAvatarUrl && (
                             <img
                                 ref={avatarImgRef}
-                                src={avatarUrl}
+                                src={previewAvatarUrl}
                                 alt={t('playerCard.avatarAlt')}
                                 crossOrigin="anonymous"
                                 onLoad={extractColor}
@@ -179,7 +183,7 @@ export function ArtCard({ scale = 1.0 }: ArtCardProps) {
                 <div className="information">
                     <p className="card-username">{username}</p>
                     <div className="from">
-                        <p>{collection}</p>
+                        <p>{appliedCard?.special ?? collection}</p>
                     </div>
                     <div className={`level${levelClassName ? ` ${levelClassName}` : ''}`}>
                         <div className="cube" />

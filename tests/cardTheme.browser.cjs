@@ -5,8 +5,8 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-const root = path.resolve('dist');
-const PREVIEW_DIR =
+const root = path.resolve(process.env.BUILD_DIR || 'dist');
+const PREVIEW_DIR = process.env.PREVIEW_DIR ||
 	'/Users/glowingstone/.gemini/antigravity/brain/672f07ff-4033-49d6-8264-a706f53c6616/previews';
 
 const MIME = {
@@ -116,9 +116,13 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 		const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 		const errors = [];
 		let cardPngRequests = 0;
+		const customizationRequests = [];
+		let rejectCustomization = false;
 		page.on('pageerror', (err) => errors.push(err.message));
 
-		await page.route('https://qoriginal.vip/**', async (route) => {
+		const fixtureRoutes = [];
+		const mock = async (url, handler) => { fixtureRoutes.push([url, handler]); await page.route(url, handler); };
+		await mock('https://qoriginal.vip/**', async (route) => {
 			let file = path.resolve(root, '.' + new URL(route.request().url()).pathname);
 			if (file !== root && !file.startsWith(root + path.sep)) return route.abort();
 			try {
@@ -132,7 +136,7 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 			});
 		});
 
-		await page.route('https://bucket.glowingstone.cn/**', async (route) => {
+		await mock('https://bucket.glowingstone.cn/**', async (route) => {
 			const pathname = new URL(route.request().url()).pathname;
 			const isCard = pathname.includes('/cards/');
 			if (isCard) cardPngRequests += 1;
@@ -146,7 +150,7 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 			});
 		});
 
-		await page.route('https://api.qoriginal.vip/**', async (route) => {
+		await mock('https://api.qoriginal.vip/**', async (route) => {
 			const url = new URL(route.request().url());
 			const json = (body, status = 200) => route.fulfill({ status, json: body });
 
@@ -168,7 +172,18 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 					code: 0,
 				});
 			}
+			if (url.pathname === '/qo/authorization/account/card/custom') {
+				customizationRequests.push(route.request().postDataJSON());
+				return json({ result: !rejectCustomization });
+			}
+			if (url.pathname === '/qo/authorization/avatars/all') {
+				return json([{ id: 'neon', url: 'https://bucket.glowingstone.cn/avatars/neon.png' }]);
+			}
 			if (url.pathname === '/qo/authorization/cards/info') {
+				if (url.searchParams.get('id') === '8') {
+					return json({ id: 8, name: 'Night Train', special: 'City Collection', rarity: 3,
+						file_url: 'https://bucket.glowingstone.cn/cards/night_train.png' });
+				}
 				return json({
 					id: 7,
 					name: 'Sunset Horizon',
@@ -178,7 +193,7 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 				});
 			}
 			if (url.pathname === '/qo/authorization/cards/obtained') {
-				return json([{ cardId: 7 }]);
+				return json([{ cardId: 7 }, { cardId: 8 }]);
 			}
 			if (url.pathname === '/qo/authorization/cards/all') {
 				return json([
@@ -209,7 +224,7 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 		const termsMarkdown = await fs.readFile(path.join(root, 'content/terms/user_notice.md'));
 		const termsVersion = crypto.createHash('sha256').update(termsMarkdown).digest('hex');
 
-		await page.addInitScript((acceptedVersion) => {
+		const seedSession = (acceptedVersion) => {
 			if (sessionStorage.getItem('__card_theme_seeded')) return;
 			sessionStorage.setItem('__card_theme_seeded', '1');
 			localStorage.setItem('token', 'card-theme-test-token');
@@ -217,7 +232,75 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 			localStorage.setItem('qhub.ui-mode', 'modern');
 			localStorage.setItem('theme', 'light');
 			localStorage.setItem('qcommunity.terms.accepted.cardtester', acceptedVersion);
-		}, termsVersion);
+		};
+		await page.addInitScript(seedSession, termsVersion);
+
+		async function testPersonalization(testPage, touch) {
+			await testPage.goto('https://qoriginal.vip/account?tab=cards');
+			const workspace = testPage.locator('.cards-workspace');
+			const avatarPanel = workspace.locator('.avatar-panel');
+			const cardPanel = workspace.locator('.customizationFatherContainer');
+			const preview = workspace.locator('.card-stage .background');
+			await cardPanel.waitFor();
+			assert.equal(await avatarPanel.isVisible(), false, 'Inactive avatar panel must be hidden');
+			await testPage.waitForFunction(() =>
+				document.querySelector('.card-stage .background')?.style.backgroundImage.includes('sunset_horizon'));
+			const chooseTab = (index) => workspace.locator('.customizationSelectTabs button').nth(index);
+			const avatarImage = preview.locator('.top img');
+			await avatarImage.waitFor();
+			const navigate = async (locator) => touch ? locator.tap() : locator.click();
+			await navigate(chooseTab(1));
+			await avatarPanel.waitFor();
+			assert.equal(await cardPanel.isVisible(), false);
+			const avatar = avatarPanel.locator('.avatar-item').first();
+			const avatarSave = avatarPanel.locator('.save-avatar-btn');
+			assert.equal(await avatarSave.isDisabled(), true);
+			await navigate(avatar);
+			assert.equal(await avatar.getAttribute('aria-pressed'), 'true');
+			rejectCustomization = true;
+			await navigate(avatarSave);
+			await testPage.getByText(/Failed to save avatar|保存头像失败/).waitFor();
+			assert.match(await avatarImage.getAttribute('src'), /default/);
+			rejectCustomization = false;
+			await navigate(avatarSave);
+			await testPage.waitForFunction(() => document.querySelector('.card-stage .top img')?.src.endsWith('/neon.png'));
+			assert.deepEqual(customizationRequests.slice(-2), [{ avatar: 'neon' }, { avatar: 'neon' }]);
+			await navigate(chooseTab(0));
+			assert.equal(await avatarPanel.isVisible(), false);
+			const filters = workspace.locator('.cardFilterTabs');
+			await navigate(filters.locator('button').nth(1));
+			const target = cardPanel.locator('.owned-card').filter({ hasText: 'Night Train' });
+			const apply = target.locator('.apply');
+			await apply.waitFor();
+			assert.equal(await apply.evaluate(el => getComputedStyle(el.parentElement).opacity), '1');
+			rejectCustomization = true;
+			await navigate(apply);
+			await testPage.getByText(/Could not apply the card|卡面应用失败/).waitFor();
+			assert.match(await preview.getAttribute('style'), /sunset_horizon/);
+			rejectCustomization = false;
+			await navigate(apply);
+			await testPage.waitForFunction(() =>
+				document.querySelector('.card-stage .background')?.style.backgroundImage.includes('night_train'));
+			assert.deepEqual(customizationRequests.slice(-2), [{ cardId: 8 }, { cardId: 8 }]);
+			assert.match(await avatarImage.getAttribute('src'), /neon/);
+			assert.equal(await apply.isVisible(), true, 'Applying must leave the user on My cards');
+		}
+
+		async function testPersonalizationOnDesktopAndMobile() {
+			await testPersonalization(page, false);
+			const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+			// Reuse the same fixture routes and seeded session on an actual touch context.
+			for (const [url, handler] of fixtureRoutes) await mobile.route(url, handler);
+			await mobile.addInitScript(seedSession, termsVersion);
+			await testPersonalization(mobile, true);
+			console.log('PERSONALIZATION_BROWSER_PASS desktop and touch');
+			await mobile.close();
+		}
+
+		if (process.env.PERSONALIZATION_ONLY) {
+			await testPersonalizationOnDesktopAndMobile();
+			return;
+		}
 
 		await page.goto('https://qoriginal.vip/');
 		const themeBar = page.getByTestId('home-card-theme-bar');
@@ -341,6 +424,7 @@ const avatarPng = createSamplePng(32, 32, (x, y) => [
 		);
 
 		assert.ok(pngCountBeforeReturn >= 1);
+		await testPersonalizationOnDesktopAndMobile();
 		assert.deepEqual(errors, []);
 		console.log('CARD_THEME_BROWSER_PASS swatches=' + swatchCount + ' seed=' + switchedSeed);
 	} finally {

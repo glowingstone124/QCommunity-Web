@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
 import { useTranslation } from 'react-i18next'
+import { notificationActions } from '@/stores/notification.ts'
 import UiButton from '@/components/ui/UiButton.tsx'
 import { getSpecialImage, groupCardsBySpecial, rarityMap } from '@/utils/cards.ts'
 import { syncAppliedPlayerCard } from '@/composables/usePlayerCardTheme.ts'
@@ -16,7 +17,7 @@ export interface ObtainedCardItem {
     file_url: string
 }
 
-export function MyCardsComponent() {
+export function MyCardsComponent({ onApplied }: { onApplied: (card: ObtainedCardItem) => void }) {
     const { t } = useTranslation()
     const [cards, setCards] = useState<ObtainedCardItem[]>([])
     const [loading, setLoading] = useState<boolean>(true)
@@ -70,7 +71,7 @@ export function MyCardsComponent() {
         if (applyingId !== null) return
         setApplyingId(card.id)
         try {
-            await axios.post(
+            const { data } = await axios.post<{ result: boolean }>(
                 'https://api.qoriginal.vip/qo/authorization/account/card/custom',
                 { cardId: card.id },
                 {
@@ -79,10 +80,16 @@ export function MyCardsComponent() {
                     },
                 }
             )
-            await syncAppliedPlayerCard(card)
-            window.location.reload()
+            if (data?.result !== true) throw new Error('Card update rejected')
+            onApplied(card)
+            notificationActions.success(t('cardsPage.applied'))
+            await syncAppliedPlayerCard(card).catch(error => {
+                console.error('Failed to refresh the card palette:', error)
+            })
         } catch (error) {
             console.error('Failed to apply player card:', error)
+            notificationActions.error(t('cardsPage.applyFailed'))
+        } finally {
             setApplyingId(null)
         }
     }
@@ -121,28 +128,30 @@ export function MyCardsComponent() {
                                 )[card.rarity]
                                 const rarityStyle = rarityEntry?.style || 'unknownRarity'
                                 return (
-                                    <div key={card.id} className="card">
-                                        <img src={card.file_url} alt={card.name} />
-                                        <div className="name-bar">
-                                            <p className="card-name">{card.name}</p>
+                                    <div key={card.id} className="owned-card">
+                                        <div className="card">
+                                            <img src={card.file_url} alt={card.name} />
+                                            <div className="name-bar">
+                                                <p className="card-name">{card.name}</p>
+                                            </div>
+                                            <div className="overlay">
+                                                <p>{card.special}</p>
+                                                <span className={`rarity ${rarityEntry?.style || ''}`}>
+                                                    <p>{t(`cardsPage.${rarityStyle}`)}</p>
+                                                </span>
+                                            </div>
                                         </div>
-                                        <div className="overlay">
-                                            <p>{card.special}</p>
-                                            <span className={`rarity ${rarityEntry?.style || ''}`}>
-                                                <p>{t(`cardsPage.${rarityStyle}`)}</p>
-                                            </span>
-                                            <UiButton
-                                                type="button"
-                                                size="sm"
-                                                variant="filled"
-                                                className="apply"
-                                                loading={applyingId === card.id}
-                                                disabled={applyingId !== null}
-                                                onClick={() => void applyCard(card)}
-                                            >
-                                                {t('cardsPage.apply')}
-                                            </UiButton>
-                                        </div>
+                                        <UiButton
+                                            type="button"
+                                            size="sm"
+                                            variant="filled"
+                                            className="apply"
+                                            loading={applyingId === card.id}
+                                            disabled={applyingId !== null}
+                                            onClick={() => void applyCard(card)}
+                                        >
+                                            {t('cardsPage.apply')}
+                                        </UiButton>
                                     </div>
                                 )
                             })}

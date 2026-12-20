@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent } fro
 import { useTranslation } from 'react-i18next'
 import ArtCard from '@/components/ArtCard.tsx'
 import AllCardsComponent from '@/components/AllCardsComponent.tsx'
-import MyCardsComponent from '@/components/MyCardsComponent.tsx'
+import MyCardsComponent, { type ObtainedCardItem } from '@/components/MyCardsComponent.tsx'
 import ChangeAvatarComponent from '@/components/ChangeAvatarComponent.tsx'
 import UiButton from '@/components/ui/UiButton.tsx'
 import UiSwitch from '@/components/ui/UiSwitch.tsx'
@@ -24,6 +24,8 @@ export function PlayerCardsListComponent() {
     const { t } = useTranslation()
     const [selectedIndex, setSelectedIndex] = useState<0 | 1>(0)
     const [selectModule, setSelectModule] = useState<0 | 1>(0)
+    const [appliedCard, setAppliedCard] = useState<ObtainedCardItem>()
+    const [savedAvatarUrl, setSavedAvatarUrl] = useState<string>()
 
     const { homeCardThemeEnabled, isModernUi, setHomeCardThemeEnabled } = useUiPreferences()
     const { playerCardTheme } = usePlayerCardTheme()
@@ -103,7 +105,7 @@ export function PlayerCardsListComponent() {
                         </div>
                         <div className="card-stage">
                             <div className="card-viewport">
-                                <ArtCard scale={previewScale} />
+                                <ArtCard scale={previewScale} appliedCard={appliedCard} savedAvatarUrl={savedAvatarUrl} />
                             </div>
                         </div>
                         {isModernUi && playerCardTheme?.swatches?.length ? (
@@ -208,14 +210,18 @@ export function PlayerCardsListComponent() {
                             <UiTabs
                                 value={selectedIndex}
                                 items={cardFilterTabs}
-                                variant="chips"
+                                variant="segmented"
                                 ariaLabel={t('cardsPage.library')}
                                 className="cardFilterTabs"
                                 onChange={key => setSelectedIndex(Number(key) === 1 ? 1 : 0)}
                             />
                         </div>
                         <div className="section-body">
-                            {selectedIndex === 0 ? <AllCardsComponent /> : <MyCardsComponent />}
+                            {selectedIndex === 0 ? (
+                                <AllCardsComponent />
+                            ) : (
+                                <MyCardsComponent onApplied={setAppliedCard} />
+                            )}
                         </div>
                     </section>
 
@@ -227,7 +233,7 @@ export function PlayerCardsListComponent() {
                             </div>
                         </div>
                         <div className="avatar-edit">
-                            <ChangeAvatarComponent />
+                            <ChangeAvatarComponent onSaved={setSavedAvatarUrl} />
                         </div>
                     </section>
                 </section>
