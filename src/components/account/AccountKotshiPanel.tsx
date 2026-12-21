@@ -13,6 +13,9 @@ export interface KotshiQuota {
     used?: number
     paid_credits?: number
     reset_at?: number | string
+    quota_5h?:
+        | { exempt: true }
+        | { exempt: false; limit: number; used: number; remaining: number; reset_at: number | null }
 }
 
 export interface KotshiUsageSummary {
@@ -120,6 +123,7 @@ export function AccountKotshiPanel({
     const remaining = Number(quota?.remaining || 0)
     const used = Number(quota?.used || 0)
     const paidCredits = Number(quota?.paid_credits || 0)
+    const fiveHourQuota = quota?.quota_5h
 
     const remainingPercent = limit ? Math.min(Math.max((remaining / limit) * 100, 0), 100) : 0
     const usedPercent = limit ? Math.min(Math.max((used / limit) * 100, 0), 100) : 0
@@ -393,6 +397,7 @@ export function AccountKotshiPanel({
                                 </span>
                             </div>
                             <p>{t('kotshiPage.quotaDescription')}</p>
+                            {fiveHourQuota?.exempt && <p>{t('kotshiPage.fiveHourExempt')}</p>}
                             <div className="card-footer-info">
                                 <small>
                                     {t('kotshiPage.resetAt', { time: formatTime(quota?.reset_at) })}
@@ -402,6 +407,28 @@ export function AccountKotshiPanel({
                                 </small>
                             </div>
                         </section>
+
+                        {fiveHourQuota && !fiveHourQuota.exempt && (
+                            <section className="summary-card quota-card">
+                                <h3 className="summary-card-title">{t('kotshiPage.fiveHourTitle')}</h3>
+                                <div className="quota-value">
+                                    <strong>{formatNumber(fiveHourQuota.remaining)}</strong>
+                                    <span>/ {formatNumber(fiveHourQuota.limit)}</span>
+                                </div>
+                                <small>
+                                    {fiveHourQuota.reset_at
+                                        ? t('kotshiPage.resetAt', { time: formatTime(fiveHourQuota.reset_at) })
+                                        : t('kotshiPage.fiveHourNotStarted')}
+                                </small>
+                                {fiveHourQuota.remaining <= 0 && (
+                                    <div className="card-footer-info">
+                                        <UiButton to="/register" variant="tonal" size="sm">
+                                            {t('kotshiPage.fiveHourRegister')}
+                                        </UiButton>
+                                    </div>
+                                )}
+                            </section>
+                        )}
 
                         <section className="summary-card paid-card">
                             <div className="card-head-row">
