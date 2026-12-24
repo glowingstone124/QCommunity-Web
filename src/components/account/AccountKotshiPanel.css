@@ -231,18 +231,6 @@
     transition: width 180ms var(--ease-out);
 }
 
-.kotshi-panel .quota-meta-split {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 0.6rem;
-    font-size: 0.82rem;
-    color: var(--text-secondary);
-}
-
-.kotshi-panel .quota-meta-split strong {
-    color: var(--text-main);
-}
-
 .kotshi-panel .summary-card p {
     margin: 0.75rem 0 0;
     color: var(--text-secondary);

@@ -64,6 +64,28 @@ export interface AccountKotshiPanelProps {
     onUpdateQbotActiveResponseEnabled: (enabled: boolean) => void
 }
 
+function quotaPercent(value: number | undefined, limit: number | undefined): number | null {
+    if (
+        typeof value !== 'number' ||
+        typeof limit !== 'number' ||
+        !Number.isFinite(value) ||
+        !Number.isFinite(limit) ||
+        limit <= 0
+    ) {
+        return null
+    }
+    return Math.max(0, (value / limit) * 100)
+}
+
+function formatQuotaPercent(value: number | null): string {
+    return value === null ? '—' : `${value.toFixed(1)}%`
+}
+
+function remainingQuotaPercent(value: number | undefined, limit: number | undefined): number | null {
+    const percent = quotaPercent(value, limit)
+    return percent === null ? null : Math.min(percent, 100)
+}
+
 export function AccountKotshiPanel({
     quota = null,
     usage = null,
@@ -119,14 +141,17 @@ export function AccountKotshiPanel({
         [t]
     )
 
-    const limit = Number(quota?.limit || 0)
-    const remaining = Number(quota?.remaining || 0)
-    const used = Number(quota?.used || 0)
-    const paidCredits = Number(quota?.paid_credits || 0)
+    const paidCredits = quota?.paid_credits
     const fiveHourQuota = quota?.quota_5h
 
-    const remainingPercent = limit ? Math.min(Math.max((remaining / limit) * 100, 0), 100) : 0
-    const usedPercent = limit ? Math.min(Math.max((used / limit) * 100, 0), 100) : 0
+    const remainingPercent = remainingQuotaPercent(quota?.remaining, quota?.limit)
+    const usedPercent = quotaPercent(quota?.used, quota?.limit)
+    const fiveHourRemainingPercent = fiveHourQuota && !fiveHourQuota.exempt
+        ? remainingQuotaPercent(fiveHourQuota.remaining, fiveHourQuota.limit)
+        : null
+    const paidBalance = typeof paidCredits !== 'number' || !Number.isFinite(paidCredits)
+        ? '—'
+        : formatNumber(paidCredits)
 
     const totalRequests = Number(usage?.requests || 0)
     const completedRequests = Number(usage?.completed || 0)
@@ -366,36 +391,35 @@ export function AccountKotshiPanel({
                         <section className="summary-card quota-card">
                             <div className="card-head-row">
                                 <h3 className="summary-card-title">{t('kotshiPage.quotaTitle')}</h3>
-                                <span className="quota-pill">
-                                    {t('kotshiPage.usageRatio', { ratio: usedPercent.toFixed(1) })}
-                                </span>
+                                {usedPercent !== null && (
+                                    <span className="quota-pill">
+                                        {t('kotshiPage.usageRatio', { ratio: usedPercent.toFixed(1) })}
+                                    </span>
+                                )}
                             </div>
                             <div className="quota-value">
-                                <strong>{formatNumber(remaining)}</strong>
-                                <span>/ {formatNumber(limit)}</span>
+                                <strong>{formatQuotaPercent(remainingPercent)}</strong>
+                                <span>{t('kotshiPage.remainingQuota')}</span>
                             </div>
-                            {isModernUi ? (
+                            {remainingPercent !== null && (isModernUi ? (
                                 <md-linear-progress
-                                    value={Math.max(0, Math.min(1, remainingPercent / 100))}
-                                    title={`剩余: ${formatNumber(remaining)} (${remainingPercent.toFixed(1)}%)`}
+                                    value={remainingPercent / 100}
+                                    aria-label={t('kotshiPage.remainingQuota')}
+                                    title={`${t('kotshiPage.remainingQuota')}: ${formatQuotaPercent(remainingPercent)}`}
                                 />
                             ) : (
                                 <div
                                     className="quota-track"
-                                    title={`剩余: ${formatNumber(remaining)} (${remainingPercent.toFixed(1)}%)`}
+                                    role="progressbar"
+                                    aria-label={t('kotshiPage.remainingQuota')}
+                                    aria-valuemin={0}
+                                    aria-valuemax={100}
+                                    aria-valuenow={remainingPercent}
+                                    title={`${t('kotshiPage.remainingQuota')}: ${formatQuotaPercent(remainingPercent)}`}
                                 >
                                     <span style={{ width: `${remainingPercent}%` }} />
                                 </div>
-                            )}
-                            <div className="quota-meta-split">
-                                <span>
-                                    {t('kotshiPage.usedCredits')}: <strong>{formatNumber(used)}</strong>
-                                </span>
-                                <span>
-                                    {t('kotshiPage.weeklyQuota')}:{' '}
-                                    <strong>{formatNumber(limit)}</strong>
-                                </span>
-                            </div>
+                            ))}
                             <p>{t('kotshiPage.quotaDescription')}</p>
                             {fiveHourQuota?.exempt && <p>{t('kotshiPage.fiveHourExempt')}</p>}
                             <div className="card-footer-info">
@@ -412,8 +436,8 @@ export function AccountKotshiPanel({
                             <section className="summary-card quota-card">
                                 <h3 className="summary-card-title">{t('kotshiPage.fiveHourTitle')}</h3>
                                 <div className="quota-value">
-                                    <strong>{formatNumber(fiveHourQuota.remaining)}</strong>
-                                    <span>/ {formatNumber(fiveHourQuota.limit)}</span>
+                                    <strong>{formatQuotaPercent(fiveHourRemainingPercent)}</strong>
+                                    <span>{t('kotshiPage.remainingQuota')}</span>
                                 </div>
                                 <small>
                                     {fiveHourQuota.reset_at
@@ -436,7 +460,7 @@ export function AccountKotshiPanel({
                                 <span className="paid-pill">Credits</span>
                             </div>
                             <div className="quota-value">
-                                <strong>{formatNumber(paidCredits)}</strong>
+                                <strong>{paidBalance}</strong>
                             </div>
                             <p>{t('kotshiPage.paidDescription')}</p>
                             <div className="rules-box">
